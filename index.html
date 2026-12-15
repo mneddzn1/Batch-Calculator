@@ -185,7 +185,7 @@
       <div class="hero-copy">
         <span class="mono eyebrow">For small-batch drink makers</span>
         <h1 class="serif">Precisely calculate what <span class="accent-italic">makes your blend</span> profitable.</h1>
-        <p class="mono">Type what goes into one 500 ml bottle and how the shop sells it. Get exactly what to buy, what it costs today, and what each bottle really costs you.</p>
+        <p class="mono">Pick your bottle size, type what goes into one bottle and how the shop sells it. Get exactly what to buy, what it costs today, and what each bottle really costs you.</p>
         <div class="actions">
           <a href="#inputs" class="btn primary">Start batching</a>
           <a href="#results" class="btn">See shopping list</a>
@@ -194,7 +194,7 @@
     </div>
     <div class="specs-bar">
       <div class="group">
-        <div class="mono"><small>Format</small>500 ml std</div>
+        <div class="mono"><small>Format</small>Any bottle size</div>
         <div class="mono"><small>Units</small>mg · g · kg · ml · L · pcs</div>
       </div>
       <div class="mono eyebrow">Rounds up · never short</div>
@@ -210,8 +210,16 @@
       <h2 class="serif">Set the <span class="accent-italic">batch size.</span></h2>
       <div class="row">
         <div class="field">
-          <label for="bottles">Bottles to make (500 ml each)</label>
+          <label for="bottles">Bottles to make</label>
           <input id="bottles" type="number" min="1" step="1" value="100" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="bottleMl">Bottle size (ml)</label>
+          <input id="bottleMl" type="number" min="1" step="any" value="500" inputmode="decimal" list="bottle-sizes">
+          <datalist id="bottle-sizes">
+            <option value="250"></option><option value="330"></option><option value="500"></option>
+            <option value="750"></option><option value="1000"></option><option value="1500"></option>
+          </datalist>
         </div>
         <div class="field">
           <label for="overage">Extra for spills / breakage (%)</label>
@@ -286,7 +294,7 @@
     { name: 'Sweetener', amount: '', unit: 'mg', packUnit: 'g' },
     { name: 'Acid (e.g. citric)', amount: '', unit: 'g', packUnit: 'g' },
     { name: 'Flavor', amount: '', unit: 'ml', packUnit: 'ml' },
-    { name: 'Bottle (500 ml)', amount: '1', unit: 'pcs', packUnit: 'pcs' },
+    { name: 'Bottle', amount: '1', unit: 'pcs', packUnit: 'pcs' },
     { name: 'Lid', amount: '1', unit: 'pcs', packUnit: 'pcs' },
     { name: 'Label', amount: '1', unit: 'pcs', packUnit: 'pcs' }
   ];
@@ -347,6 +355,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         bottles: $('bottles').value,
+        bottleMl: $('bottleMl').value,
         overage: $('overage').value,
         currency: $('currency').value,
         ingredients: readIngredients()
@@ -378,6 +387,7 @@
     try {
       lastResult = BatchCalc.calculateBatch({
         bottles: Number($('bottles').value),
+        bottleMl: $('bottleMl').value,
         overagePct: Number($('overage').value || 0),
         ingredients: readIngredients()
       });
@@ -387,7 +397,7 @@
     }
     var r = lastResult;
     var priced = r.rows.length - r.unpricedCount;
-    addStat('Bottles', fmt(r.bottles));
+    addStat('Bottles', fmt(r.bottles) + ' × ' + fmt(r.bottleMl) + ' ml');
     addStat('Total liquid', fmt(r.totalLiquidL) + ' L');
     addStat('Spend at the shop', priced ? moneyText(r.spend) : '–', true);
     addStat('Cost per bottle', priced ? moneyText(r.costPerBottle) : '–', true);
@@ -421,7 +431,7 @@
 
   function shoppingText() {
     if (!lastResult || !lastResult.rows.length) return '';
-    var lines = ['Shopping list for ' + lastResult.bottles + ' bottles (500 ml):'];
+    var lines = ['Shopping list for ' + lastResult.bottles + ' bottles (' + fmt(lastResult.bottleMl) + ' ml):'];
     lastResult.rows.forEach(function (row) {
       var buy = row.packs
         ? row.packs.count + ' x ' + fmt(row.packs.size.amount) + ' ' + row.packs.size.unit
@@ -452,6 +462,7 @@
   $('reset').addEventListener('click', function () {
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     $('bottles').value = 100;
+    $('bottleMl').value = 500;
     $('overage').value = 5;
     $('currency').value = 'EGP';
     loadRows(EXAMPLE);
@@ -474,6 +485,7 @@
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { saved = null; }
   if (saved && Array.isArray(saved.ingredients)) {
     $('bottles').value = saved.bottles;
+    $('bottleMl').value = saved.bottleMl || 500;
     $('overage').value = saved.overage;
     $('currency').value = saved.currency || '';
     loadRows(saved.ingredients);

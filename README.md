@@ -1,6 +1,6 @@
 # Batch Calculator
 
-A one-page tool for small-batch drink makers. Type what goes into one 500 ml bottle and how the shop sells each item, choose how many bottles, and get:
+A one-page tool for small-batch drink makers. Pick your bottle size, type what goes into one bottle and how the shop sells each item, choose how many bottles, and get:
 
 - a shopping list in whole packs (with leftovers),
 - the total you'll spend at the shop,
