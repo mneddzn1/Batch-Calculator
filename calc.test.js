@@ -144,3 +144,20 @@ test('calculateBatch gives packs without price, and rejects mismatched pack unit
   }), /Flavor: amount/);
 });
  
+test('calculateBatch uses the bottle size for total liquid (default 500 ml)', () => {
+  const ing = [{ name: 'X', amount: '1', unit: 'g' }];
+  assert.equal(calc.calculateBatch({ bottles: 100, ingredients: ing }).totalLiquidL, 50);
+  const r = calc.calculateBatch({ bottles: 100, bottleMl: '330', ingredients: ing });
+  assert.equal(r.bottleMl, 330);
+  assert.equal(r.totalLiquidL, 33);
+  assert.equal(calc.calculateBatch({ bottles: 24, bottleMl: 250, ingredients: ing }).totalLiquidL, 6);
+  // amounts are per bottle, so bottle size does not change ingredient totals
+  assert.deepEqual(r.rows[0].exact, { amount: 100, unit: 'g' });
+});
+ 
+test('calculateBatch rejects a bottle size of 0 or less', () => {
+  const ing = [{ name: 'X', amount: '1', unit: 'g' }];
+  assert.throws(() => calc.calculateBatch({ bottles: 10, bottleMl: 0, ingredients: ing }), /Bottle size/);
+  assert.throws(() => calc.calculateBatch({ bottles: 10, bottleMl: -330, ingredients: ing }), /Bottle size/);
+});
+ 
