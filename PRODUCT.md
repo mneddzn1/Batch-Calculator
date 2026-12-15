@@ -1,20 +1,22 @@
-# PRODUCT.md: CR8 Batch Calculator
+# PRODUCT.md: Batch Calculator
 
-**1. One sentence:** For small-batch makers of CR8 (a sugar-free functional energy drink made in Egypt for gym-goers, gamers and students), this product helps turn "amount per bottle" into an exact, rounded-up shopping list for any batch size, so a production run never stops halfway because an ingredient ran out.
+**1. One sentence:** For people who make and sell drinks in small batches, this tool helps them know exactly what to buy for any number of bottles, what the shop trip will cost, and what each bottle really costs to make.
 
-**2. Core loop:** Choose how many 500 ml bottles to make → type the amount of each ingredient per bottle → read the "Buy" column → buy the ingredients → make the batch → come back next time with a new bottle count (saved amounts load automatically).
+**2. Core loop:** Enter how many 500 ml bottles to make → type the amount of each ingredient and packaging item per bottle, plus how the shop sells it (pack size and price) → get a shopping list in whole packs with the total cost and cost per bottle → buy and make the batch → next time, just change the bottle count (everything else is remembered).
 
 **3. Must-have features:**
-- Bottle count and per-bottle amounts (mg, g, kg, ml, L) turn into exact batch totals.
-- Shopping-friendly rounding that always rounds **up**, plus an adjustable waste/spill % (overage).
-- Private by design: no recipe ships in the code; amounts are saved only in the user's own browser (localStorage).
-- One-click "Copy shopping list" to paste into WhatsApp or notes, plus print.
+- Bottle count × amount per bottle = exact total for every ingredient and packaging item (mg, g, kg, ml, L, pieces), plus a % extra for spills and breakage.
+- Tells you how many **whole packs** to buy (e.g. 3 × 250 g bags) and how much will be left over; without a pack size it rounds **up** to easy shopping amounts.
+- Shows **money spent at the shop** and **cost per bottle**, so you can set a price that makes a profit.
+- Remembers your items, amounts and prices automatically, so next time you only change the bottle count. No sign-up needed.
+- One click to copy the shopping list (for WhatsApp or notes), or print it.
 
 **4. Not now:**
-- Ingredient prices and cost-per-bottle.
-- Supplier links or ordering.
-- User accounts, cloud sync or sharing recipes between devices.
-- Nutrition labels, dosage advice or health claims.
-- Arabic interface.
+- Supplier links or online ordering.
+- Accounts or syncing between phone and laptop.
+- Selling price and profit margin suggestions.
+- Bottle sizes other than 500 ml.
+- Nutrition labels or health advice.
+- Arabic version.
 
-**5. Done when:** The calculator is live at a public URL (GitHub Pages or Vercel), the automated tests pass (`node --test`), and 3 real people (for example a gym friend, a gamer friend and a student friend who make or plan drinks) have used it to make a shopping list for a real batch size.
+**5. Done when:** The calculator is live at a public URL, the automated tests pass (`node --test`), and 3 real people who make drinks, juices or smoothies to sell have used it to plan a real batch and found their cost per bottle.
