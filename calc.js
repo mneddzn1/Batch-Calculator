@@ -1,11 +1,11 @@
 // calc.js - the math behind the batch calculator.
 // Works in the browser (window.BatchCalc) and in Node (require('./calc.js')).
- 
+ 
 (function (root) {
   'use strict';
- 
-  var BOTTLE_ML = 500;
- 
+ 
+  var DEFAULT_BOTTLE_ML = 500;
+ 
   // How each unit converts to its "base" unit:
   // grams for weight, ml for volume, pieces (pcs) for countable items like lids.
   var UNITS = {
@@ -16,29 +16,29 @@
     L: { base: 'ml', factor: 1000 },
     pcs: { base: 'pcs', factor: 1 }
   };
- 
+ 
   function isNonNegativeNumber(x) {
     return typeof x === 'number' && isFinite(x) && x >= 0;
   }
- 
+ 
   function isBlank(x) {
     return x === '' || x === null || x === undefined;
   }
- 
+ 
   // Remove floating point noise like 0.30000000000000004.
   function clean(x) {
     return Math.round(x * 1e6) / 1e6;
   }
- 
+ 
   function money(x) {
     return Math.round(x * 100) / 100;
   }
- 
+ 
   // Round up, but don't push exact values up because of float noise.
   function ceilClean(x) {
     return Math.ceil(clean(x) - 1e-9) || 0; // "|| 0" turns -0 into 0
   }
- 
+ 
   // Convert an amount to its base unit (g, ml or pcs).
   function toBase(amount, unit) {
     var u = UNITS[unit];
@@ -46,7 +46,7 @@
     if (!isNonNegativeNumber(amount)) throw new Error('Amount must be a number 0 or more');
     return { amount: clean(amount * u.factor), unit: u.base };
   }
- 
+ 
   // Total for a whole batch: per-bottle amount x bottles, plus an optional
   // extra percentage for spills, waste and breakage (overage).
   function batchTotal(perBottle, bottles, overagePct) {
@@ -56,7 +56,7 @@
     if (!isNonNegativeNumber(pct) || pct > 100) throw new Error('Extra % must be between 0 and 100');
     return clean(perBottle * bottles * (1 + pct / 100));
   }
- 
+ 
   // Pick a shopping-friendly step for a base amount (g or ml).
   // Small amounts get fine steps, big amounts get round ones.
   function purchaseStep(baseAmount) {
@@ -66,7 +66,7 @@
     if (baseAmount <= 1000) return 50;
     return 100;
   }
- 
+ 
   // Round UP (never down: you can't buy too little) to a sensible step,
   // then show big amounts as kg / L. Pieces always round up to a whole number.
   function purchaseRound(baseAmount, baseUnit) {
@@ -81,7 +81,7 @@
     }
     return { amount: rounded, unit: baseUnit };
   }
- 
+ 
   // How many packs to buy when the shop sells it in fixed sizes
   // (e.g. a 250 g bag). Also returns what is left over after the batch.
   function packsNeeded(needBase, packBase) {
@@ -90,22 +90,24 @@
     var count = ceilClean(needBase / packBase);
     return { count: count, leftover: clean(count * packBase - needBase) };
   }
- 
+ 
   // Main entry: takes the form data, returns one row per ingredient plus totals.
   // input = {
-  //   bottles, overagePct,
+  //   bottles, bottleMl (optional, default 500), overagePct,
   //   ingredients: [{ name, amount, unit, packSize, packUnit, packPrice }]
   // }
   // packSize / packUnit / packPrice are optional.
   // Rows with an empty name or empty amount are skipped.
   function calculateBatch(input) {
     var bottles = input.bottles;
+    var bottleMl = isBlank(input.bottleMl) ? DEFAULT_BOTTLE_ML : Number(input.bottleMl);
+    if (!isNonNegativeNumber(bottleMl) || bottleMl === 0) throw new Error('Bottle size must be more than 0 ml');
     var overagePct = input.overagePct || 0;
     var rows = [];
     var spend = 0;
     var usedCost = 0;
     var unpriced = 0;
- 
+ 
     (input.ingredients || []).forEach(function (ing) {
       var name = String(ing.name || '').trim();
       if (!name || isBlank(ing.amount)) return;
@@ -122,7 +124,7 @@
         cost: null,
         usedCost: null
       };
- 
+ 
       if (!isBlank(ing.packSize)) {
         var packSize = Number(ing.packSize);
         if (!isNonNegativeNumber(packSize) || packSize === 0) throw new Error(name + ': pack size must be more than 0');
@@ -149,10 +151,11 @@
       if (row.cost === null) unpriced++;
       rows.push(row);
     });
- 
+ 
     return {
       bottles: bottles,
-      totalLiquidL: clean((bottles * BOTTLE_ML) / 1000),
+      bottleMl: bottleMl,
+      totalLiquidL: clean((bottles * bottleMl) / 1000),
       rows: rows,
       // Money you pay at the shop today (whole packs).
       spend: money(spend),
@@ -161,9 +164,9 @@
       unpricedCount: unpriced
     };
   }
- 
+ 
   var api = {
-    BOTTLE_ML: BOTTLE_ML,
+    DEFAULT_BOTTLE_ML: DEFAULT_BOTTLE_ML,
     UNITS: Object.keys(UNITS),
     toBase: toBase,
     batchTotal: batchTotal,
@@ -172,11 +175,11 @@
     packsNeeded: packsNeeded,
     calculateBatch: calculateBatch
   };
- 
+ 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
     root.BatchCalc = api;
   }
 })(typeof window !== 'undefined' ? window : this);
- 
+ 
