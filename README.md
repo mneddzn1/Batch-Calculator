@@ -1,17 +1,20 @@
 # Batch Calculator
 
-A small one-page tool for small-batch drink makers: type how much of each ingredient goes in one 500 ml bottle, choose how many bottles, and get a rounded-up shopping list.
+A one-page tool for small-batch drink makers. Type what goes into one 500 ml bottle and how the shop sells each item, choose how many bottles, and get:
 
-- **Use it:** open `index.html` in any browser (or visit the live link once it's published).
-- **Private:** no recipe is included. Your amounts are saved only in your own browser.
-- **Test it:** with Node 18+ installed, run `node --test` in this folder.
+- a shopping list in whole packs (with leftovers),
+- the total you'll spend at the shop,
+- the real cost per bottle.
+
+**Use it:** open `index.html` in any browser, or visit the live link.
+**No sign-up:** your list is saved automatically in your browser, so it is still there next time.
+**Test it:** with Node 18+ installed, run `node --test` in this folder.
 
 | File | What it is |
 |------|------------|
 | `index.html` | The calculator page |
 | `calc.js` | The math (used by the page and the tests) |
 | `calc.test.js` | Automated tests |
+| `package.json` | Lets you run the tests with `npm test` too |
 | `SPEC.md` | Goal, constraints and how to verify |
 | `PRODUCT.md` | Who it's for, core loop, features, not-now, done-when |
-
-Built for CR8, a sugar-free functional energy drink made in Egypt.

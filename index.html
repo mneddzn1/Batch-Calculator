@@ -14,96 +14,119 @@
       margin: 0; background: var(--bg); color: var(--text);
       font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    main { max-width: 860px; margin: 0 auto; padding: 32px 18px 64px; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 18px 64px; }
     h1 { margin: 0 0 4px; font-size: 1.9rem; letter-spacing: -0.02em; }
     h1 span { color: var(--accent); }
-    h2 { font-size: 1.1rem; margin: 0 0 12px; }
+    h2 { font-size: 1.1rem; margin: 0 0 4px; }
+    .hint { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
     .lead { color: var(--muted); margin: 0 0 24px; }
     .card {
       background: var(--panel); border: 1px solid var(--line);
       border-radius: 14px; padding: 18px; margin-bottom: 18px;
     }
     .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
-    label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+    label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 3px; }
     input, select {
       background: #0f120e; color: var(--text); border: 1px solid var(--line);
-      border-radius: 8px; padding: 9px 10px; font: inherit; width: 100%;
+      border-radius: 8px; padding: 8px 9px; font: inherit; width: 100%; min-width: 0;
     }
     input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .field { flex: 1 1 160px; }
+    .field { flex: 1 1 150px; }
+
+    /* Item rows: a grid on desktop, stacked cards on phones */
+    .ing-head, .ing {
+      display: grid; gap: 8px; align-items: end;
+      grid-template-columns: 2.2fr 1fr .8fr 1fr .8fr 1fr auto;
+    }
+    .ing-head { font-size: .78rem; color: var(--muted); font-weight: 600; padding: 0 2px 4px; }
+    .ing { padding: 8px 0; border-top: 1px solid var(--line); }
+    .ing label { display: none; }
+    @media (max-width: 720px) {
+      .ing-head { display: none; }
+      .ing { grid-template-columns: 1fr 1fr 1fr; padding: 12px 0; }
+      .ing .name-cell { grid-column: 1 / -1; }
+      .ing label { display: block; }
+      .ing .remove-cell { grid-column: 3; justify-self: end; }
+    }
+
     table { width: 100%; border-collapse: collapse; }
-    th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 600; padding: 6px 6px; }
-    td { padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+    th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 600; padding: 6px; }
     th.num { text-align: right; }
+    td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: top; }
     td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td small { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
     .buy { color: var(--accent); font-weight: 700; }
     button {
       font: inherit; border-radius: 8px; padding: 9px 14px; cursor: pointer;
       border: 1px solid var(--line); background: #20261e; color: var(--text);
     }
     button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
-    button.icon { padding: 6px 10px; color: var(--muted); }
+    button.icon { padding: 7px 10px; color: var(--muted); }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     .note { font-size: .85rem; color: var(--muted); margin-top: 10px; }
-    .error { color: var(--warn); font-size: .9rem; min-height: 1.4em; }
+    .error { color: var(--warn); font-size: .9rem; min-height: 1.4em; margin: 8px 0 0; }
     .empty { color: var(--muted); padding: 14px 6px; }
-    .summary { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 10px; color: var(--muted); }
-    .summary b { color: var(--text); }
-    @media (max-width: 560px) {
-      .ing-table th:nth-child(3), .ing-table td:nth-child(3) { width: 80px; }
-    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 14px; }
+    .stat { background: #0f120e; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .stat.hi b { color: var(--accent); }
     @media print {
       body { background: #fff; color: #000; }
-      .card { border-color: #ccc; background: #fff; }
+      .card, .stat { border-color: #ccc; background: #fff; }
       #inputs, .actions, .note { display: none; }
-      .buy { color: #000; }
+      .buy, .stat.hi b { color: #000; }
     }
   </style>
 </head>
 <body>
 <main>
   <h1>Batch <span>Calculator</span></h1>
-  <p class="lead">Type how much of each ingredient goes in one 500&nbsp;ml bottle. Get the total you need to buy for the whole batch, rounded up to easy shopping amounts.</p>
+  <p class="lead">For small-batch drink makers. Type what goes into one 500&nbsp;ml bottle and how the shop sells it. Get exactly what to buy, what it costs today, and what each bottle really costs you.</p>
 
   <section class="card" id="inputs">
-    <h2>1. Batch size</h2>
-    <div class="row">
+    <h2>1. Batch</h2>
+    <div class="row" style="margin-top:10px">
       <div class="field">
-        <label for="bottles">Number of bottles (500 ml each)</label>
+        <label for="bottles">Bottles to make (500 ml each)</label>
         <input id="bottles" type="number" min="1" step="1" value="100" inputmode="numeric">
       </div>
       <div class="field">
-        <label for="overage">Extra for spills / waste (%)</label>
+        <label for="overage">Extra for spills / breakage (%)</label>
         <input id="overage" type="number" min="0" max="100" step="1" value="5" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="currency">Currency</label>
+        <input id="currency" type="text" value="EGP" maxlength="6">
       </div>
     </div>
 
-    <h2 style="margin-top:22px">2. Amount per bottle</h2>
-    <table class="ing-table">
-      <thead><tr><th>Ingredient</th><th>Per bottle</th><th>Unit</th><th></th></tr></thead>
-      <tbody id="ingredients"></tbody>
-    </table>
-    <div class="actions">
-      <button type="button" id="add">+ Add ingredient</button>
-      <button type="button" id="save">Save in this browser</button>
-      <button type="button" id="reset">Reset to blank example</button>
+    <h2 style="margin-top:22px">2. Ingredients and packaging</h2>
+    <p class="hint">Amount per bottle is required. Pack size and price are optional: fill them in to get packs to buy and costs.</p>
+    <div class="ing-head">
+      <div>Item</div><div>Per bottle</div><div>Unit</div><div>Shop pack size</div><div>Pack unit</div><div>Pack price</div><div></div>
     </div>
-    <p class="note">Your amounts are never sent anywhere. "Save" keeps them only in this browser on this device (localStorage).</p>
+    <div id="ingredients"></div>
+    <div class="actions">
+      <button type="button" id="add">+ Add item</button>
+      <button type="button" id="reset">Start over (blank example)</button>
+    </div>
+    <p class="note">Your list is saved automatically in this browser, so it is still here next time. "Start over" clears it.</p>
     <p class="error" id="error" role="alert"></p>
   </section>
 
   <section class="card">
     <h2>3. Shopping list</h2>
-    <div class="summary" id="summary"></div>
+    <div class="stats" id="stats"></div>
     <table>
-      <thead><tr><th>Ingredient</th><th class="num">Exact total</th><th class="num">Buy</th></tr></thead>
+      <thead><tr><th>Item</th><th class="num">You need</th><th class="num">Buy</th><th class="num">Cost</th></tr></thead>
       <tbody id="results"></tbody>
     </table>
     <div class="actions">
       <button type="button" class="primary" id="copy">Copy shopping list</button>
       <button type="button" id="print">Print</button>
     </div>
-    <p class="note" id="copied"></p>
+    <p class="note" id="status" aria-live="polite"></p>
   </section>
 </main>
 
@@ -111,63 +134,104 @@
 <script>
 (function () {
   'use strict';
-  var STORAGE_KEY = 'batch-calculator-v1';
+  var STORAGE_KEY = 'batch-calculator-v2';
 
-  // Generic example rows. Amounts are blank on purpose: no real recipe here.
+  // Example rows shown on first visit. Packaging is 1 per bottle, so those are filled in.
   var EXAMPLE = [
-    { name: 'Active ingredient 1', amount: '', unit: 'g' },
-    { name: 'Active ingredient 2', amount: '', unit: 'mg' },
-    { name: 'Electrolyte salt', amount: '', unit: 'mg' },
-    { name: 'Sweetener', amount: '', unit: 'mg' },
-    { name: 'Acid (e.g. citric)', amount: '', unit: 'g' },
-    { name: 'Flavor', amount: '', unit: 'ml' }
+    { name: 'Active ingredient 1', amount: '', unit: 'g', packUnit: 'g' },
+    { name: 'Active ingredient 2', amount: '', unit: 'mg', packUnit: 'g' },
+    { name: 'Electrolyte salt', amount: '', unit: 'mg', packUnit: 'g' },
+    { name: 'Sweetener', amount: '', unit: 'mg', packUnit: 'g' },
+    { name: 'Acid (e.g. citric)', amount: '', unit: 'g', packUnit: 'g' },
+    { name: 'Flavor', amount: '', unit: 'ml', packUnit: 'ml' },
+    { name: 'Bottle (500 ml)', amount: '1', unit: 'pcs', packUnit: 'pcs' },
+    { name: 'Lid', amount: '1', unit: 'pcs', packUnit: 'pcs' },
+    { name: 'Label', amount: '1', unit: 'pcs', packUnit: 'pcs' }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
-  var tbody = $('ingredients');
+  var list = $('ingredients');
 
-  function fmt(n) {
-    return Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 });
+  function fmt(n, digits) {
+    return Number(n).toLocaleString('en-US', { maximumFractionDigits: digits === undefined ? 3 : digits });
+  }
+  function moneyText(n) {
+    var c = $('currency').value.trim();
+    return fmt(n, 2) + (c ? ' ' + c : '');
+  }
+
+  function unitOptions(selected) {
+    return BatchCalc.UNITS.map(function (u) {
+      return '<option' + (u === selected ? ' selected' : '') + '>' + u + '</option>';
+    }).join('');
   }
 
   function addRow(ing) {
-    var tr = document.createElement('tr');
-    var units = BatchCalc.UNITS.map(function (u) {
-      return '<option' + (u === ing.unit ? ' selected' : '') + '>' + u + '</option>';
-    }).join('');
-    tr.innerHTML =
-      '<td><input class="name" aria-label="Ingredient name"></td>' +
-      '<td><input class="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="amount" aria-label="Amount per bottle"></td>' +
-      '<td><select class="unit" aria-label="Unit">' + units + '</select></td>' +
-      '<td><button type="button" class="icon remove" aria-label="Remove ingredient">✕</button></td>';
+    var div = document.createElement('div');
+    div.className = 'ing';
+    div.innerHTML =
+      '<div class="name-cell"><label>Item</label><input class="name" aria-label="Item name" placeholder="e.g. Flavor"></div>' +
+      '<div><label>Per bottle</label><input class="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="amount" aria-label="Amount per bottle"></div>' +
+      '<div><label>Unit</label><select class="unit" aria-label="Unit">' + unitOptions(ing.unit) + '</select></div>' +
+      '<div><label>Pack size</label><input class="packSize" type="number" min="0" step="any" inputmode="decimal" placeholder="optional" aria-label="Shop pack size"></div>' +
+      '<div><label>Pack unit</label><select class="packUnit" aria-label="Pack unit">' + unitOptions(ing.packUnit || ing.unit) + '</select></div>' +
+      '<div><label>Pack price</label><input class="packPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="optional" aria-label="Pack price"></div>' +
+      '<div class="remove-cell"><button type="button" class="icon remove" aria-label="Remove item">✕</button></div>';
     // Set values with .value (not innerHTML) so typed text is never treated as HTML.
-    tr.querySelector('.name').value = ing.name;
-    tr.querySelector('.amount').value = ing.amount;
-    tbody.appendChild(tr);
+    div.querySelector('.name').value = ing.name || '';
+    div.querySelector('.amount').value = ing.amount || '';
+    div.querySelector('.packSize').value = ing.packSize || '';
+    div.querySelector('.packPrice').value = ing.packPrice || '';
+    list.appendChild(div);
+    return div;
   }
 
   function readIngredients() {
-    return Array.prototype.map.call(tbody.rows, function (tr) {
+    return Array.prototype.map.call(list.children, function (div) {
+      var get = function (c) { return div.querySelector('.' + c).value; };
       return {
-        name: tr.querySelector('.name').value,
-        amount: tr.querySelector('.amount').value,
-        unit: tr.querySelector('.unit').value
+        name: get('name'), amount: get('amount'), unit: get('unit'),
+        packSize: get('packSize'), packUnit: get('packUnit'), packPrice: get('packPrice')
       };
     });
   }
 
-  function loadRows(list) {
-    tbody.innerHTML = '';
-    list.forEach(addRow);
+  function loadRows(rows) {
+    list.innerHTML = '';
+    rows.forEach(addRow);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        bottles: $('bottles').value,
+        overage: $('overage').value,
+        currency: $('currency').value,
+        ingredients: readIngredients()
+      }));
+    } catch (e) { /* private mode or storage full: still works, just not saved */ }
+  }
+
+  function addStat(label, value, hi) {
+    var div = document.createElement('div');
+    div.className = 'stat' + (hi ? ' hi' : '');
+    var span = document.createElement('span');
+    var b = document.createElement('b');
+    span.textContent = label;
+    b.textContent = value;
+    div.appendChild(span);
+    div.appendChild(b);
+    $('stats').appendChild(div);
   }
 
   var lastResult = null;
 
   function render() {
-    var err = $('error');
     var results = $('results');
-    err.textContent = '';
+    $('error').textContent = '';
+    $('status').textContent = '';
     results.innerHTML = '';
+    $('stats').innerHTML = '';
     lastResult = null;
     try {
       lastResult = BatchCalc.calculateBatch({
@@ -176,73 +240,89 @@
         ingredients: readIngredients()
       });
     } catch (e) {
-      err.textContent = e.message;
-      $('summary').textContent = '';
+      $('error').textContent = e.message;
       return;
     }
-    $('summary').innerHTML =
-      '<span>Bottles: <b>' + fmt(lastResult.bottles) + '</b></span>' +
-      '<span>Total liquid: <b>' + fmt(lastResult.totalLiquidL) + ' L</b></span>' +
-      '<span>Extra: <b>' + fmt(Number($('overage').value || 0)) + '%</b></span>';
-    if (!lastResult.rows.length) {
-      results.innerHTML = '<tr><td colspan="3" class="empty">Type an amount per bottle above to see your shopping list.</td></tr>';
+    var r = lastResult;
+    var priced = r.rows.length - r.unpricedCount;
+    addStat('Bottles', fmt(r.bottles));
+    addStat('Total liquid', fmt(r.totalLiquidL) + ' L');
+    addStat('Spend at the shop', priced ? moneyText(r.spend) : '–', true);
+    addStat('Cost per bottle', priced ? moneyText(r.costPerBottle) : '–', true);
+
+    if (!r.rows.length) {
+      results.innerHTML = '<tr><td colspan="4" class="empty">Type an amount per bottle above to see your shopping list.</td></tr>';
       return;
     }
-    lastResult.rows.forEach(function (r) {
+    r.rows.forEach(function (row) {
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td></td><td class="num"></td><td class="num buy"></td>';
-      tr.cells[0].textContent = r.name;
-      tr.cells[1].textContent = fmt(r.exact.amount) + ' ' + r.exact.unit;
-      tr.cells[2].textContent = fmt(r.buy.amount) + ' ' + r.buy.unit;
+      tr.innerHTML = '<td></td><td class="num"></td><td class="num buy"></td><td class="num"></td>';
+      tr.cells[0].textContent = row.name;
+      tr.cells[1].textContent = fmt(row.exact.amount) + ' ' + row.exact.unit;
+      if (row.packs) {
+        tr.cells[2].textContent = row.packs.count + ' × ' + fmt(row.packs.size.amount) + ' ' + row.packs.size.unit;
+        var left = document.createElement('small');
+        left.textContent = fmt(row.packs.leftover.amount) + ' ' + row.packs.leftover.unit + ' left over';
+        tr.cells[2].appendChild(left);
+      } else {
+        tr.cells[2].textContent = fmt(row.buy.amount) + ' ' + row.buy.unit;
+      }
+      tr.cells[3].textContent = row.cost === null ? '–' : moneyText(row.cost);
       results.appendChild(tr);
     });
+    if (!priced) {
+      $('status').textContent = 'Tip: add a pack size and pack price to see what the batch and each bottle cost.';
+    } else if (r.unpricedCount) {
+      $('status').textContent = r.unpricedCount + ' item(s) have no pack price yet, so the costs leave them out.';
+    }
   }
 
   function shoppingText() {
     if (!lastResult || !lastResult.rows.length) return '';
     var lines = ['Shopping list for ' + lastResult.bottles + ' bottles (500 ml):'];
-    lastResult.rows.forEach(function (r) {
-      lines.push('- ' + r.name + ': ' + fmt(r.buy.amount) + ' ' + r.buy.unit);
+    lastResult.rows.forEach(function (row) {
+      var buy = row.packs
+        ? row.packs.count + ' x ' + fmt(row.packs.size.amount) + ' ' + row.packs.size.unit
+        : fmt(row.buy.amount) + ' ' + row.buy.unit;
+      lines.push('- ' + row.name + ': ' + buy + (row.cost !== null ? ' (' + moneyText(row.cost) + ')' : ''));
     });
+    if (lastResult.rows.length > lastResult.unpricedCount) {
+      lines.push('Total: ' + moneyText(lastResult.spend) + ' | cost per bottle: ' + moneyText(lastResult.costPerBottle));
+    }
     return lines.join('\n');
   }
 
+  function update() { render(); save(); }
+
   // Events
-  document.addEventListener('input', render);
-  document.addEventListener('change', render);
-  tbody.addEventListener('click', function (e) {
+  document.addEventListener('input', update);
+  document.addEventListener('change', update);
+  list.addEventListener('click', function (e) {
     if (e.target.classList.contains('remove')) {
-      e.target.closest('tr').remove();
-      render();
+      e.target.closest('.ing').remove();
+      update();
     }
   });
   $('add').addEventListener('click', function () {
-    addRow({ name: '', amount: '', unit: 'g' });
-    tbody.rows[tbody.rows.length - 1].querySelector('.name').focus();
-  });
-  $('save').addEventListener('click', function () {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      bottles: $('bottles').value,
-      overage: $('overage').value,
-      ingredients: readIngredients()
-    }));
-    $('copied').textContent = 'Saved in this browser only.';
+    addRow({ name: '', amount: '', unit: 'g', packUnit: 'g' }).querySelector('.name').focus();
+    save();
   });
   $('reset').addEventListener('click', function () {
-    localStorage.removeItem(STORAGE_KEY);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     $('bottles').value = 100;
     $('overage').value = 5;
+    $('currency').value = 'EGP';
     loadRows(EXAMPLE);
     render();
-    $('copied').textContent = 'Reset. Saved amounts were removed from this browser.';
+    $('status').textContent = 'Started over. Your saved amounts were deleted from this browser.';
   });
   $('copy').addEventListener('click', function () {
     var text = shoppingText();
-    if (!text) { $('copied').textContent = 'Nothing to copy yet.'; return; }
+    if (!text) { $('status').textContent = 'Nothing to copy yet.'; return; }
     navigator.clipboard.writeText(text).then(function () {
-      $('copied').textContent = 'Copied! Paste it into WhatsApp or notes.';
+      $('status').textContent = 'Copied! Paste it into WhatsApp or your notes.';
     }, function () {
-      $('copied').textContent = text;
+      $('status').textContent = text;
     });
   });
   $('print').addEventListener('click', function () { window.print(); });
@@ -253,6 +333,7 @@
   if (saved && Array.isArray(saved.ingredients)) {
     $('bottles').value = saved.bottles;
     $('overage').value = saved.overage;
+    $('currency').value = saved.currency || '';
     loadRows(saved.ingredients);
   } else {
     loadRows(EXAMPLE);
