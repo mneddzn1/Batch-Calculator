@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BATCH. — Small Batch Drink Calculator</title>
+  <title>BATCH. </title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23141C2B'/><text x='29' y='47' font-family='Georgia,Times New Roman,serif' font-size='44' font-weight='700' text-anchor='middle' fill='%23EFE9DD'>B</text><circle cx='51' cy='44' r='5' fill='%236F8FD8'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&display=swap" rel="stylesheet">
@@ -26,7 +27,7 @@
     }
     .accent-italic { font-style: italic; color: var(--accent); }
     a { color: inherit; text-decoration: none; }
-
+ 
     /* Navigation */
     nav {
       position: fixed; top: 0; left: 0; width: 100%; height: 58px; z-index: 100;
@@ -43,7 +44,7 @@
       width: 42px; height: 42px; border: 1px solid var(--hairline);
       display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
-
+ 
     /* Hero */
     .hero {
       min-height: 100vh; background: var(--ground-alt); padding-top: 58px;
@@ -68,7 +69,7 @@
       transition: transform .1s linear;
     }
     .wordmark.faint span { opacity: .1; }
-
+ 
     /* Buttons */
     .btn, button {
       font-family: 'Courier Prime', ui-monospace, monospace; font-size: 11.5px; letter-spacing: .08em;
@@ -81,7 +82,7 @@
     button.primary:hover { background: var(--accent); color: var(--ground); }
     button.icon { padding: 8px 12px; color: var(--muted); }
     .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
-
+ 
     /* Calculator sections */
     .section { padding: 112px 96px; scroll-margin-top: 58px; }
     .section.alt { background: var(--ground-alt); }
@@ -99,7 +100,7 @@
     .section.alt input, .section.alt select { background: var(--ground); }
     input::placeholder { color: var(--muted); }
     input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
-
+ 
     /* Item rows */
     .ing-head, .ing {
       display: grid; gap: 12px; align-items: end;
@@ -109,10 +110,10 @@
     .ing { padding: 12px 0; border-top: 1px solid var(--hairline); }
     #ingredients { border-bottom: 1px solid var(--hairline); }
     .ing label { display: none; }
-
+ 
     .note { color: var(--muted); font-size: 13px; margin-top: 16px; }
     .error { color: var(--warn); min-height: 1.6em; margin: 8px 0 0; }
-
+ 
     /* Results */
     .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin: 8px 0 48px; }
     .stat { border-top: 1px solid var(--hairline); padding: 16px 0; display: flex; align-items: baseline; gap: 16px; }
@@ -129,7 +130,7 @@
     td small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
     .buy { color: var(--accent); font-weight: 700; }
     .empty { color: var(--muted); padding: 24px 8px; }
-
+ 
     /* Footer */
     footer { background: var(--ground-alt); padding: 112px 96px 0; overflow: hidden; }
     footer .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; flex-wrap: wrap; }
@@ -137,7 +138,7 @@
     footer .rule { border-top: 1px solid var(--hairline); margin: 96px 0 48px; }
     footer .wordmark { width: 100%; margin: 0; transform: translateY(48px); }
     footer .wordmark span { transform: none; }
-
+ 
     @media (max-width: 900px) {
       .section, footer { padding-left: 24px; padding-right: 24px; }
       .section { padding-top: 72px; padding-bottom: 72px; }
@@ -179,7 +180,7 @@
       <a href="#inputs" class="go" aria-label="Go to calculator">→</a>
     </div>
   </nav>
-
+ 
   <header class="hero" id="top">
     <div class="hero-body">
       <div class="hero-copy">
@@ -203,7 +204,7 @@
       <span>B</span><span>A</span><span>T</span><span>C</span><span>H</span>
     </div>
   </header>
-
+ 
   <section class="section" id="inputs">
     <div class="wrap">
       <span class="mono eyebrow">01 / Batch</span>
@@ -230,7 +231,7 @@
           <input id="currency" type="text" value="EGP" maxlength="6">
         </div>
       </div>
-
+ 
       <div style="margin-top:96px">
         <span class="mono eyebrow">02 / Ingredients and packaging</span>
         <h2 class="serif">What goes in <span class="accent-italic">one bottle.</span></h2>
@@ -248,7 +249,7 @@
       <p class="error" id="error" role="alert"></p>
     </div>
   </section>
-
+ 
   <section class="section alt" id="results">
     <div class="wrap">
       <span class="mono eyebrow">03 / Shopping list</span>
@@ -265,7 +266,7 @@
       <p class="note" id="status" aria-live="polite"></p>
     </div>
   </section>
-
+ 
   <footer>
     <div class="top">
       <div>
@@ -279,13 +280,13 @@
       <span>B</span><span>A</span><span>T</span><span>C</span><span>H</span>
     </div>
   </footer>
-
+ 
 <script src="calc.js"></script>
 <script>
 (function () {
   'use strict';
   var STORAGE_KEY = 'batch-calculator-v2';
-
+ 
   // Example rows shown on first visit. Packaging is 1 per bottle, so those are filled in.
   var EXAMPLE = [
     { name: 'Active ingredient 1', amount: '', unit: 'g', packUnit: 'g' },
@@ -298,10 +299,10 @@
     { name: 'Lid', amount: '1', unit: 'pcs', packUnit: 'pcs' },
     { name: 'Label', amount: '1', unit: 'pcs', packUnit: 'pcs' }
   ];
-
+ 
   var $ = function (id) { return document.getElementById(id); };
   var list = $('ingredients');
-
+ 
   function fmt(n, digits) {
     return Number(n).toLocaleString('en-US', { maximumFractionDigits: digits === undefined ? 3 : digits });
   }
@@ -309,13 +310,13 @@
     var c = $('currency').value.trim();
     return fmt(n, 2) + (c ? ' ' + c : '');
   }
-
+ 
   function unitOptions(selected) {
     return BatchCalc.UNITS.map(function (u) {
       return '<option' + (u === selected ? ' selected' : '') + '>' + u + '</option>';
     }).join('');
   }
-
+ 
   function addRow(ing) {
     var div = document.createElement('div');
     div.className = 'ing';
@@ -335,7 +336,7 @@
     list.appendChild(div);
     return div;
   }
-
+ 
   function readIngredients() {
     return Array.prototype.map.call(list.children, function (div) {
       var get = function (c) { return div.querySelector('.' + c).value; };
@@ -345,12 +346,12 @@
       };
     });
   }
-
+ 
   function loadRows(rows) {
     list.innerHTML = '';
     rows.forEach(addRow);
   }
-
+ 
   function save() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -362,7 +363,7 @@
       }));
     } catch (e) { /* private mode or storage full: still works, just not saved */ }
   }
-
+ 
   function addStat(label, value, hi) {
     var div = document.createElement('div');
     div.className = 'stat' + (hi ? ' hi' : '');
@@ -374,9 +375,9 @@
     div.appendChild(b);
     $('stats').appendChild(div);
   }
-
+ 
   var lastResult = null;
-
+ 
   function render() {
     var results = $('results-body');
     $('error').textContent = '';
@@ -401,7 +402,7 @@
     addStat('Total liquid', fmt(r.totalLiquidL) + ' L');
     addStat('Spend at the shop', priced ? moneyText(r.spend) : '–', true);
     addStat('Cost per bottle', priced ? moneyText(r.costPerBottle) : '–', true);
-
+ 
     if (!r.rows.length) {
       results.innerHTML = '<tr><td colspan="4" class="empty">Type an amount per bottle above to see your shopping list.</td></tr>';
       return;
@@ -428,7 +429,7 @@
       $('status').textContent = r.unpricedCount + ' item(s) have no pack price yet, so the costs leave them out.';
     }
   }
-
+ 
   function shoppingText() {
     if (!lastResult || !lastResult.rows.length) return '';
     var lines = ['Shopping list for ' + lastResult.bottles + ' bottles (' + fmt(lastResult.bottleMl) + ' ml):'];
@@ -443,9 +444,9 @@
     }
     return lines.join('\n');
   }
-
+ 
   function update() { render(); save(); }
-
+ 
   // Events
   document.addEventListener('input', update);
   document.addEventListener('change', update);
@@ -479,7 +480,7 @@
     });
   });
   $('print').addEventListener('click', function () { window.print(); });
-
+ 
   // Start: load saved data if there is any, else the blank example.
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { saved = null; }
@@ -520,3 +521,4 @@
 </script>
 </body>
 </html>
+ 
