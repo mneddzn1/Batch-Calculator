@@ -1,10 +1,32 @@
 {
   "name": "batch-calculator",
-  "version": "1.0.0",
-  "description": "Small-batch drink calculator: per-bottle amounts to shopping list",
+  "version": "2.0.0",
+  "description": "BATCH: recipe costing, shopping lists and profit for small-batch drink makers",
   "private": true,
   "scripts": {
-    "test": "node --test"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.js tests/*.test.ts"
   },
-  "license": "MIT"
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
 }

@@ -1,0 +1,20 @@
+import { must, withUser } from '@/lib/api';
+import { optionalId, parseRecipe } from '@/lib/validate';
+
+export async function GET() {
+  return withUser(async ({ db }) => ({
+    recipes: must(await db.from('recipes')
+      .select('id, name, bottles, bottle_ml, currency, selling_price, updated_at')
+      .order('updated_at', { ascending: false })),
+  }));
+}
+
+// Creates a recipe, or updates it when the body has a recipeId.
+export async function POST(request: Request) {
+  return withUser(async ({ db }) => {
+    const body = await request.json();
+    const { recipe, items } = parseRecipe(body);
+    const id = must(await db.rpc('save_recipe', { p_id: optionalId(body.recipeId), p_recipe: recipe, p_items: items }));
+    return { id };
+  });
+}
