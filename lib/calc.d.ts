@@ -19,6 +19,7 @@ export type BatchResult = {
   rows: BatchRow[];
   spend: number;
   costPerBottle: number;
+  costPerBottleExact: number;
   unpricedCount: number;
 };
 

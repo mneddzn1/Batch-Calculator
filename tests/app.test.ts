@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import calc from '../lib/calc.js';
 import { DEMOS, firstDemo, randomDemo } from '../lib/demo.ts';
+import { BACKUP_RATES, CURRENCIES, convertDraft, convertPrice, decimals } from '../lib/currency.ts';
 import { InputError, parseBatch, parseId, parsePrices, parseRecipe, safePath, toDraft } from '../lib/validate.ts';
 import type { Draft } from '../lib/types.ts';
 
@@ -9,7 +10,7 @@ const run = (d: Draft) => {
   const batch = calc.calculateBatch({
     bottles: Number(d.bottles), bottleMl: d.bottleMl, overagePct: Number(d.overage), ingredients: d.ingredients,
   });
-  return { batch, profit: calc.calculateProfit({ ...batch, sellingPrice: d.sellingPrice })! };
+  return { batch, profit: calc.calculateProfit({ ...batch, costPerBottle: batch.costPerBottleExact, sellingPrice: d.sellingPrice })! };
 };
 
 test('calculateProfit works out profit, margin and break-even', () => {
@@ -88,4 +89,29 @@ test('ids and redirects are safe', () => {
   assert.throws(() => parseId("1' or 1=1"), InputError);
   assert.equal(safePath('/recipes'), '/recipes');
   for (const p of ['//evil.com', '/\\evil.com', 'https://evil.com', '', null]) assert.equal(safePath(p), '/');
+});
+
+test('every demo works in every currency, with the same margin', () => {
+  for (const demo of [firstDemo(), ...DEMOS.map((d) => randomDemo('', () => (DEMOS.indexOf(d) + 0.5) / DEMOS.length))]) {
+    const margin = run(demo).profit.marginPct!;
+    for (const code of CURRENCIES) {
+      const { batch, profit } = run(convertDraft(demo, code, BACKUP_RATES));
+      assert.equal(batch.unpricedCount, 0, code);
+      assert.ok(Math.abs(profit.marginPct! - margin) < 2.5, `${demo.name} in ${code}: ${profit.marginPct} vs ${margin}`);
+    }
+  }
+});
+
+test('currency conversion is correct and safe', () => {
+  const rates = { date: 'x', rates: { USD: 1, EGP: 50, KWD: 0.3, JPY: 150 } };
+  assert.equal(convertPrice('100', 'EGP', 'USD', rates), '2');
+  assert.equal(convertPrice('100', 'EGP', 'JPY', rates), '300');
+  assert.equal(convertPrice('100', 'EGP', 'KWD', rates), '0.6');
+  assert.equal(convertPrice('', 'EGP', 'USD', rates), '');
+  assert.equal(convertPrice('5', 'EGP', 'EGP', rates), '5');
+  assert.equal(convertPrice('5', 'LE', 'USD', rates), '5');
+  assert.notEqual(convertPrice('0.1', 'EGP', 'USD', rates), '0');
+  assert.equal(decimals('KWD'), 3);
+  assert.equal(decimals('JPY'), 0);
+  assert.equal(decimals('LE'), 2);
 });

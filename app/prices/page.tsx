@@ -12,11 +12,13 @@ export const metadata: Metadata = { title: 'Prices' };
 export default async function PricesPage() {
   const { db } = await requireUser('/prices');
   const prices: Price[] = must(await db.from('ingredient_prices')
-    .select('id, name, pack_size, pack_unit, pack_price, currency').order('name'));
+    .select('id, name, pack_size, pack_unit, pack_price, currency').order('updated_at', { ascending: false }));
+  const startCurrency = prices[0]?.currency || 'EGP'; // the one used last
+  prices.sort((a, b) => a.name.localeCompare(b.name));
   return (
     <PageShell eyebrow="Your price book" title="Know what the" accent="shop charges.">
       <p className="hint">Save each item once, then press &quot;Fill from my prices&quot; in the calculator. To change a price, save the same item again.</p>
-      <PriceForm />
+      <PriceForm startCurrency={startCurrency} />
       {prices.length > 0 && (
         <table className="spaced">
           <thead><tr><th>Item</th><th className="num">Pack</th><th className="num">Price</th><th /></tr></thead>

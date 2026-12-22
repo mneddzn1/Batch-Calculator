@@ -8,7 +8,8 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 
 - **Shopping list** in whole packs, rounded up so you never run short, with what is left over
 - **Cost, profit and margin** per bottle, profit for the batch, and how many bottles earn back the shop trip
-- **Accounts** with email and password
+- **Every currency:** change it at any time and all prices convert at the latest daily rate
+- **Accounts** with email and password, or Google
 - **Saved recipes**, a **price book** you can fill recipes from, and **batch history**
 
 ## How it is built
@@ -31,6 +32,8 @@ Browser  ->  Next.js pages and /api routes  ->  Supabase (Postgres)
 | `lib/calc.js` | All the math, the same file as version 1 plus profit |
 | `lib/validate.ts` | The server's checks on everything the browser sends |
 | `lib/demo.ts` | The demo drinks |
+| `lib/currency.ts`, `lib/rates.ts` | Currencies and daily exchange rates |
+| `skills/` | The AI skill used for the design |
 | `supabase/migrations/` | The database structure |
 | `tests/` | Automated tests |
 
@@ -64,7 +67,17 @@ The calculator also works without the Supabase values. Only accounts need them.
 
 To check the security rules, paste `tests/rls.sql` into the Supabase SQL Editor. It undoes everything it does.
 
+## Switch on Google sign-in
+
+The button appears by itself once Google is enabled in Supabase.
+
+1. In Google Cloud Console, create an OAuth client of type "Web application".
+2. Add this redirect URI: `https://<your-project>.supabase.co/auth/v1/callback`
+3. In Supabase, open Authentication > Sign In / Providers > Google. Paste the client ID and secret, and save.
+4. In Supabase, open Authentication > URL Configuration. Set the Site URL to the live address, and add `https://<live-address>/**` to the redirect URLs.
+
 ## Known limits
 
+- Exchange rates are daily market rates from a free source, not what a bank or shop charges.
 - Demo prices are rough Egyptian estimates, not live prices.
 - Profit covers ingredients and packaging only, not rent, electricity, delivery or time.

@@ -47,6 +47,18 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   redirect(next);
 }
 
+export async function googleSignIn(form: FormData) {
+  const db = await getDb();
+  const next = safePath(form.get('next'));
+  const { data } = db
+    ? await db.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
+      })
+    : { data: { url: null } };
+  redirect(data.url ?? '/login?link=google');
+}
+
 export async function sendReset(_: AuthState, form: FormData): Promise<AuthState> {
   const db = await getDb();
   if (!db) return NOT_READY;

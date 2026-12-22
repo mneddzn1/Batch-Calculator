@@ -1,9 +1,36 @@
 import { Calculator } from '@/components/Calculator';
+import { HeroDemo } from '@/components/HeroDemo';
 import { Wordmark } from '@/components/Wordmark';
+import calc from '@/lib/calc.js';
+import { firstDemo } from '@/lib/demo';
+import { fmt, money } from '@/lib/format';
+import { getRates } from '@/lib/rates';
 import { getSession } from '@/lib/supabase';
 
+/** Real numbers for the hero animation, from the same math and demo as the calculator. */
+function heroExample() {
+  const d = firstDemo();
+  const batch = calc.calculateBatch({
+    bottles: Number(d.bottles), bottleMl: d.bottleMl, overagePct: Number(d.overage), ingredients: d.ingredients,
+  });
+  const profit = calc.calculateProfit({ ...batch, costPerBottle: batch.costPerBottleExact, sellingPrice: d.sellingPrice });
+  const [lemon, sugar] = d.ingredients;
+  return {
+    inputs: [
+      { label: 'Lemon', value: `${lemon.amount} ${lemon.unit}` },
+      { label: 'Sugar', value: `${sugar.amount} ${sugar.unit}` },
+      { label: 'Price', value: `${d.sellingPrice} ${d.currency}` },
+    ],
+    results: [
+      { label: 'Cost', value: money(batch.costPerBottleExact, d.currency) },
+      { label: 'Profit', value: money(profit?.profitPerBottle ?? 0, d.currency) },
+      { label: 'Margin', value: `${fmt(profit?.marginPct ?? 0, 1)}%` },
+    ],
+  };
+}
+
 export default async function Home() {
-  const { user } = await getSession();
+  const [{ user }, rates] = await Promise.all([getSession(), getRates()]);
   return (
     <>
       <header className="hero" id="top">
@@ -17,6 +44,7 @@ export default async function Home() {
               <a href="#results" className="btn">See profit</a>
             </div>
           </div>
+          <HeroDemo {...heroExample()} />
         </div>
         <div className="specs-bar">
           <div className="group">
@@ -27,7 +55,7 @@ export default async function Home() {
         </div>
         <Wordmark />
       </header>
-      <Calculator signedIn={Boolean(user)} />
+      <Calculator signedIn={Boolean(user)} rates={rates} />
       <footer>
         <div className="top">
           <div>

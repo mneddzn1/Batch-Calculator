@@ -102,7 +102,7 @@ export function parseBatch(body: unknown) {
     throw new InputError('Add at least one item with an amount and a pack price first');
   }
   const profit = calc.calculateProfit({
-    costPerBottle: result.costPerBottle, sellingPrice: recipe.selling_price,
+    costPerBottle: result.costPerBottleExact, sellingPrice: recipe.selling_price,
     bottles: result.bottles, spend: result.spend,
   });
   return {
@@ -112,7 +112,7 @@ export function parseBatch(body: unknown) {
     bottle_ml: result.bottleMl,
     currency: recipe.currency,
     spend: result.spend,
-    cost_per_bottle: result.costPerBottle,
+    cost_per_bottle: Math.round(result.costPerBottleExact * 1e4) / 1e4,
     selling_price: recipe.selling_price,
     batch_profit: profit?.batchProfit ?? null,
     margin_pct: profit?.marginPct ?? null,

@@ -9,6 +9,8 @@ export async function GET(request: Request) {
   const db = await getDb();
   const code = params.get('code');
   const tokenHash = params.get('token_hash');
+  // Google sends people back with an error when they press Cancel.
+  if (params.get('error') && !code) redirect(params.get('error') === 'access_denied' && !params.get('error_code') ? '/login?link=google' : '/login?link=expired');
   let ok = false;
   if (db && code) ok = !(await db.auth.exchangeCodeForSession(code)).error;
   else if (db && tokenHash) {

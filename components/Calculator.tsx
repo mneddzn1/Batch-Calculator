@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import calc from '@/lib/calc.js';
 import { api } from '@/lib/client';
+import { canConvert, convertDraft, convertPrice, type Rates } from '@/lib/currency';
 import { firstDemo, randomDemo } from '@/lib/demo';
 import { fmt, money } from '@/lib/format';
 import type { Draft, Item, Price } from '@/lib/types';
+import { CurrencySelect } from './CurrencySelect';
 import { ItemRow } from './ItemRow';
 
 // Same key as the first version of BATCH, so lists people already saved still load.
@@ -15,8 +17,8 @@ const STORAGE_KEY = 'batch-calculator-v2';
 const blankItem = (name = '', unit: Item['unit'] = 'g', amount = ''): Item =>
   ({ name, amount, unit, packSize: '', packUnit: unit === 'mg' ? 'g' : unit, packPrice: '' });
 
-const blankDraft = (): Draft => ({
-  recipeId: null, name: '', bottles: '100', bottleMl: '500', overage: '5', currency: 'EGP', sellingPrice: '',
+const blankDraft = (currency: string): Draft => ({
+  recipeId: null, name: '', bottles: '100', bottleMl: '500', overage: '5', currency, sellingPrice: '',
   ingredients: [
     blankItem('Main ingredient'), blankItem('Sweetener'), blankItem('Flavor', 'ml'),
     blankItem('Bottle', 'pcs', '1'), blankItem('Lid', 'pcs', '1'), blankItem('Label', 'pcs', '1'),
@@ -47,10 +49,13 @@ function writeSaved(draft: Draft) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(draft)); } catch { /* private mode: works, just not saved */ }
 }
 
-export function Calculator({ signedIn }: { signedIn: boolean }) {
+export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rates }) {
   const [draft, setDraft] = useState<Draft>(firstDemo);
   const [isDemo, setIsDemo] = useState(true);
   const [undo, setUndo] = useState<{ draft: Draft; isDemo: boolean } | null>(null);
+  // The prices before any currency change. Every change starts from these, so
+  // switching EGP > USD > EGP brings back exactly the same numbers.
+  const [original, setOriginal] = useState<Draft | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [status, setStatus] = useState<{ text: string; bad?: boolean }>({ text: '' });
@@ -82,6 +87,7 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
     setDraft(next);
     setIsDemo(false);
     setUndo(null);
+    if ('sellingPrice' in change || 'ingredients' in change) setOriginal(null);
     setNote('');
     setStatus({ text: '' });
     writeSaved(next);
@@ -92,6 +98,7 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
   /** Swaps the whole list, and remembers the old one so nothing typed is lost by accident. */
   function replace(next: Draft, demo: boolean, message: string) {
     setUndo({ draft, isDemo });
+    setOriginal(null);
     setDraft(next);
     setIsDemo(demo);
     setOpen(null);
@@ -100,16 +107,35 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
     writeSaved(next);
   }
   function useDemo() {
-    const next = randomDemo(draft.name);
+    const demo = randomDemo(draft.name);
+    // Demo prices are written in EGP. Show them in the currency already chosen.
+    const currency = draft.currency.trim();
+    const next = canConvert(demo.currency, currency, rates) ? convertDraft(demo, currency, rates) : demo;
     replace(next, true, `Demo loaded: ${next.name}, ${next.bottles} bottles.`);
+  }
+  function changeCurrency(to: string) {
+    const from = draft.currency.trim();
+    if (to === from) return;
+    const base = original ?? draft;
+    const hasPrices = Boolean(draft.sellingPrice || draft.ingredients.some((i) => i.packPrice));
+    const converts = hasPrices && canConvert(base.currency.trim(), to, rates);
+    const source = { ...draft, currency: base.currency, sellingPrice: base.sellingPrice, ingredients: base.ingredients };
+    const next = converts ? convertDraft(source, to, rates) : { ...draft, currency: to };
+    setUndo(converts ? { draft, isDemo } : null);
+    setOriginal(converts ? base : null);
+    setDraft(next);
+    setStatus({ text: '' });
+    setNote(converts ? `Prices changed from ${from} to ${to} (rates from ${rates.date}).` : '');
+    writeSaved(next);
   }
   function undoReplace() {
     if (!undo) return;
+    setOriginal(null);
     setDraft(undo.draft);
     setIsDemo(undo.isDemo);
     writeSaved(undo.draft);
     setUndo(null);
-    setNote('Your previous list is back.');
+    setNote('Undone.');
   }
   function addItem() {
     const index = draft.ingredients.length;
@@ -125,7 +151,7 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
         overagePct: Number(draft.overage || 0), ingredients: draft.ingredients,
       });
       const priced = r.rows.length > r.unpricedCount;
-      return { result: r, error: '', profit: priced ? calc.calculateProfit({ ...r, sellingPrice: draft.sellingPrice }) : null };
+      return { result: r, error: '', profit: priced ? calc.calculateProfit({ ...r, costPerBottle: r.costPerBottleExact, sellingPrice: draft.sellingPrice }) : null };
     } catch (e) {
       return { result: null, profit: null, error: e instanceof Error ? e.message : 'Please check your numbers' };
     }
@@ -143,7 +169,7 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
         : `${fmt(row.buy.amount)} ${row.buy.unit}`;
       lines.push(`- ${row.name}: ${buy}${row.cost !== null ? ` (${cash(row.cost)})` : ''}`);
     }
-    if (priced) lines.push(`Total: ${cash(result.spend)} | cost per bottle: ${cash(result.costPerBottle)}`);
+    if (priced) lines.push(`Total: ${cash(result.spend)} | cost per bottle: ${cash(result.costPerBottleExact)}`);
     return lines.join('\n');
   }
   async function copy() {
@@ -191,10 +217,12 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
     let filled = 0;
     const ingredients = draft.ingredients.map((i) => {
       const p = book.get(i.name.trim().toLowerCase());
-      // Skip prices in another currency, or sold by weight when the recipe uses volume.
-      if (!p || p.currency !== draft.currency.trim() || calc.toBase(1, p.pack_unit).unit !== calc.toBase(1, i.unit).unit) return i;
+      const currency = draft.currency.trim();
+      if (!p || (p.currency !== currency && !canConvert(p.currency, currency, rates))) return i;
+      // Skip items sold by weight when the recipe uses volume.
+      if (calc.toBase(1, p.pack_unit).unit !== calc.toBase(1, i.unit).unit) return i;
       filled++;
-      return { ...i, packSize: String(p.pack_size), packUnit: p.pack_unit, packPrice: String(p.pack_price) };
+      return { ...i, packSize: String(p.pack_size), packUnit: p.pack_unit, packPrice: convertPrice(String(p.pack_price), p.currency, currency, rates) };
     });
     if (!filled) return 'No matching items in your price book yet.';
     edit({ ingredients });
@@ -242,7 +270,7 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
             {field('sellingPrice', 'Selling price per bottle', { placeholder: 'e.g. 30' })}
             <div className="field">
               <label htmlFor="currency">Currency</label>
-              <input id="currency" maxLength={6} value={draft.currency} onChange={(e) => edit({ currency: e.target.value })} />
+              <CurrencySelect id="currency" value={draft.currency.trim()} onChange={changeCurrency} />
             </div>
           </div>
 
@@ -265,11 +293,18 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
           <div className="actions">
             <button type="button" id="add" onClick={addItem}>+ Add item</button>
             {signedIn && <button type="button" disabled={busy} onClick={fillPrices}>Fill from my prices</button>}
-            <button type="button" id="reset" onClick={() => replace(blankDraft(), false, 'Started a blank list.')}>Start blank</button>
+            <button type="button" id="reset" onClick={() => replace(blankDraft(draft.currency), false, 'Started a blank list.')}>Start blank</button>
           </div>
           <p className="note">Your list is saved automatically in this browser, so it is still here next time.</p>
           <p className="error" id="error" role="alert">{error}</p>
         </div>
+        {profit && (
+          <a href="#results" className="mini-bar" aria-label="See full results">
+            <span><small>Cost</small>{cash(result!.costPerBottleExact)}</span>
+            <span><small>Profit</small>{cash(profit.profitPerBottle)}</span>
+            <span><small>Margin</small>{profit.marginPct != null ? `${fmt(profit.marginPct, 1)}%` : '–'}</span>
+          </a>
+        )}
       </section>
 
       <section className="section alt" id="results">
@@ -279,7 +314,7 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
           {result && (
             <>
               <div className="stats" id="stats">
-                {stat('Cost per bottle', priced ? cash(result.costPerBottle) : '–', 'hi')}
+                {stat('Cost per bottle', priced ? cash(result.costPerBottleExact) : '–', 'hi')}
                 {stat('Profit per bottle', profit ? cash(profit.profitPerBottle) : '–', profit && profit.profitPerBottle < 0 ? 'hi loss' : 'hi')}
                 {stat('Margin', profit?.marginPct != null ? `${fmt(profit.marginPct, 1)}%` : '–', profit && profit.profitPerBottle < 0 ? 'hi loss' : 'hi')}
                 {stat('Profit on this batch', profit ? cash(profit.batchProfit) : '–', profit && profit.batchProfit < 0 ? 'hi loss' : 'hi')}
@@ -338,14 +373,6 @@ export function Calculator({ signedIn }: { signedIn: boolean }) {
           )}
         </div>
       </section>
-
-      {profit && (
-        <a href="#results" className="mini-bar" aria-label="See full results">
-          <span><small>Cost</small>{cash(result!.costPerBottle)}</span>
-          <span><small>Profit</small>{cash(profit.profitPerBottle)}</span>
-          <span><small>Margin</small>{profit.marginPct != null ? `${fmt(profit.marginPct, 1)}%` : '–'}</span>
-        </a>
-      )}
     </>
   );
 }
