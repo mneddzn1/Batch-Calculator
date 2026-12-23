@@ -414,18 +414,22 @@ textarea::placeholder { color: var(--muted); }
   margin: 0; margin-inline-start: auto; width: min(480px, 100%); max-width: none; height: 100%; max-height: none; padding: 0; border: 0;
   background: var(--ground); color: var(--ink); overflow: auto; overscroll-behavior: contain;
 }
+.menu:focus { outline: none; }
 .menu::backdrop { background: rgba(20, 28, 43, .45); }
 html:has(.menu[open]) { overflow: hidden; }
-.menu-in { padding: 0 32px 40px; min-height: 100%; }
+.menu-in { --edge: 32px; display: flex; flex-direction: column; padding: 0 var(--edge); min-height: 100%; }
 .menu-top { display: flex; align-items: center; justify-content: space-between; height: var(--nav); }
 .menu-top .lang { padding: 8px 0; }
 .menu ol, .menu ul { list-style: none; margin: 0; padding: 0; }
 .menu-sections { margin-top: 16px !important; }
-.menu-sections a { display: flex; align-items: baseline; gap: 18px; padding: 12px 0; border-top: 1px solid var(--hairline); transition: color .2s, padding .35s cubic-bezier(.2, .8, .2, 1); }
+.menu-sections a { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-top: 1px solid var(--hairline); transition: color .2s, padding .35s cubic-bezier(.2, .8, .2, 1); }
 .menu-sections li:last-child a { border-bottom: 1px solid var(--hairline); }
-.menu-sections a:hover { color: var(--accent); padding-inline-start: 10px; }
-.menu-sections small { font-size: 14px; color: var(--muted); }
-.menu-sections span { font-size: 40px; line-height: 1.15; }
+.menu-sections a:hover { padding-inline-start: 10px; }
+.menu-sections small { padding: 1px 6px; background: var(--lemon); color: var(--ink); font-size: 14px; line-height: 1.4; }
+/* A lemon marker is drawn under the name you point at */
+.menu-sections span { font-size: 40px; line-height: 1.15; background: linear-gradient(var(--lemon), var(--lemon)) no-repeat 0 88% / 0 .2em; transition: background-size .35s cubic-bezier(.2, .8, .2, 1); }
+[dir='rtl'] .menu-sections span { background-position-x: 100%; }
+.menu-sections a:is(:hover, :focus-visible) span { background-size: 100% .2em; }
 .menu-label { font: inherit; font-size: 14px; color: var(--muted); margin: 32px 0 4px; }
 .menu-inbox details { border-bottom: 1px solid var(--hairline); }
 .menu-inbox summary { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-size: 26px; line-height: 1.3; cursor: pointer; list-style: none; }
@@ -445,8 +449,13 @@ html:has(.menu[open]) { overflow: hidden; }
 .menu-links a, .menu-links button { display: block; width: 100%; padding: 11px 0; font-size: 18px; text-align: start; text-transform: none; letter-spacing: 0; }
 .menu-links a:hover { color: var(--accent); }
 .menu-links a.menu-go { margin-top: 10px; padding: 13px 12px; background: var(--ink); color: var(--ground); font-size: 21px; line-height: 1.3; text-align: center; transition: background .2s, transform .2s; }
-.menu-links a.menu-go:hover { background: var(--accent); color: var(--ground); }
+.menu-links a.menu-go:hover { background: var(--lemon); color: var(--ink); }
 .menu-links a.menu-go:active { transform: scale(.97); }
+/* Lemonade at the bottom of the menu, always below the last link */
+.menu-pour { position: relative; flex: none; height: 76px; margin: auto calc(var(--edge) * -1) 0; border-top: 24px solid transparent; box-sizing: content-box; overflow: clip; }
+.menu-pour svg { position: absolute; top: 0; left: 0; width: 200%; height: 101%; }
+.menu-pour path { fill: var(--lemon); }
+.menu-pour svg:first-child path { fill: color-mix(in srgb, var(--lemon) 45%, var(--ground)); }
 
 /* ---------- 04 / Contact ---------- */
 .contact {
@@ -573,6 +582,8 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
   .menu-sections li:nth-child(3) { animation-delay: 180ms !important; }
   .menu-sections li:nth-child(4) { animation-delay: 230ms !important; }
   .menu-label, .menu-inbox, .menu-links { animation-delay: 290ms !important; }
+  .menu[open] .menu-pour svg { animation: flow 11s linear infinite; }
+  .menu[open] .menu-pour svg:first-child { animation-duration: 17s; animation-direction: reverse; }
 }
 /* Two jobs: the svg slides sideways, the path inside it is redrawn taller and flatter.
    Stretching the svg instead can look blurry while the scroll bar is being dragged. */
@@ -598,6 +609,8 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
 @keyframes rise { from { transform: translateY(44px); opacity: 0; } }
 @keyframes gather { from { transform: translate(calc(var(--from, 0) * 14 * var(--vw)), 48px); } to { transform: translateY(48px); } }
 @keyframes menu-in { from { transform: translateX(calc(60px * var(--dir))); opacity: 0; } }
+/* One full wave is a quarter of the drawing, so the loop has no jump */
+@keyframes flow { to { transform: translateX(-25%); } }
 @keyframes menu-item { from { transform: translateY(28px); opacity: 0; } }
 
 /* ---------- Titles ---------- */
@@ -747,7 +760,7 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
 
   /* Menu: the whole screen */
   .menu { width: 100%; }
-  .menu-in { padding: 0 var(--side) 40px; }
+  .menu-in { --edge: var(--side); }
   .menu-top { margin-inline-end: -10px; }
   .menu-sections span { font-size: 46px; }
   .menu-sections small, .menu-label { font-size: 16px; }

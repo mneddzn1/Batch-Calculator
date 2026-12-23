@@ -2,7 +2,7 @@
  * The liquid edge at the top of a section. While you scroll, it swells, sways and
  * settles, as if the next section is being poured in. The motion is in globals.css.
  */
-const wave = (y: number, h: number) =>
+export const wave = (y: number, h: number) =>
   `M0 ${y}${'q150-H 300 0t300 0'.replace('H', String(h)).repeat(4)}V122H0Z`;
 
 export function Pour() {

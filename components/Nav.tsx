@@ -75,7 +75,7 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
             </>
           )}
           <button type="button" className="menu-btn" id="menu-btn" aria-haspopup="dialog" aria-expanded={open} aria-controls="menu"
-            aria-label={t.nav.menu} onClick={() => { menu.current?.showModal(); setOpen(true); }}>
+            aria-label={t.nav.menu} onClick={() => { menu.current?.showModal(); menu.current?.focus(); setOpen(true); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
           </button>
         </div>
