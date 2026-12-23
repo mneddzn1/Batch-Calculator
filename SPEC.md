@@ -10,15 +10,20 @@ Version 1 was a single HTML page that saved one list in one browser. Version 2 i
 - **The server trusts nothing from the browser.** It checks every value and recalculates batches itself.
 - **A user can only reach their own data.** The database enforces this with row level security.
 - **Lists saved in version 1 still open.**
+- **Estimates are always marked.** A price the app guessed is never shown as the user's own.
+- **Both languages say the same thing.** A test fails if a text is missing in one of them.
 
 ## The math
 - Packs: `ceil(needed / pack size)`. Left over = packs × pack size − needed.
 - Cost per bottle = (amount used ÷ pack size × pack price), added up, ÷ bottles.
 - Profit per bottle = selling price − cost per bottle.
+- Other costs are for the whole batch and are divided by the bottles.
+- Real profit = bottles sold × price − cost per bottle × all bottles made.
+- Stock after a batch = stock before + bought − used.
 - Margin = profit per bottle ÷ selling price.
-- Earn it back after = shop spend ÷ selling price, rounded up.
+- Earn it back after = (shop spend + other costs) ÷ selling price, rounded up.
 
 ## How to check it
 1. `npm test`, `npm run typecheck` and `npm run build` all pass.
-2. `tests/rls.sql` ends with "all security checks passed".
+2. `tests/rls.sql` and `tests/rls_sharing.sql` both end with "passed".
 3. By hand: press Use demo data, sign up, save the recipe, log the batch, then log in on another device and find both.

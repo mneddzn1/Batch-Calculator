@@ -1,0 +1,40 @@
+import { must, notFound, withUser } from '@/lib/api';
+import { newItemPrice, type PriceAlert } from '@/lib/price-alerts';
+import { getRates } from '@/lib/rates';
+import { parseId, type ItemRow } from '@/lib/validate';
+
+type Context = { params: Promise<{ id: string }> };
+
+// Uses the new price from a price notification in the recipes it lists.
+export async function POST(_: Request, { params }: Context) {
+  return withUser(async ({ db }) => {
+    const [note] = must(await db.from('notifications').select('type, data').eq('id', parseId((await params).id)));
+    if (!note || note.type !== 'price') throw notFound();
+    const alert = note.data as PriceAlert;
+    const ids = alert.recipes.map((r) => parseId(r.id));
+    if (!ids.length) return { updated: 0 };
+    const recipes = must(await db.from('recipes').select('id, currency').in('id', ids));
+    const items = must(await db.from('recipe_items').select('*').in('recipe_id', ids)) as (ItemRow & { id: string; recipe_id: string })[];
+    const rates = await getRates();
+    let updated = 0;
+    for (const recipe of recipes) {
+      let changed = false;
+      for (const item of items.filter((i) => i.recipe_id === recipe.id && i.name.trim().toLowerCase() === alert.item.trim().toLowerCase())) {
+        const next = newItemPrice(item, alert.pack, alert.currency, recipe.currency, rates);
+        if (!next) continue;
+        must(await db.from('recipe_items').update({ ...next, estimated: false }).eq('id', item.id).select('id'));
+        changed = true;
+      }
+      if (changed) updated++;
+    }
+    return { updated };
+  });
+}
+
+export async function DELETE(_: Request, { params }: Context) {
+  return withUser(async ({ db }) => {
+    const rows = must(await db.from('notifications').delete().eq('id', parseId((await params).id)).select('id'));
+    if (!rows.length) throw notFound();
+    return { ok: true };
+  });
+}

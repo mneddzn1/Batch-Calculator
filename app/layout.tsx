@@ -4,23 +4,35 @@ import '@fontsource/courier-prime/latin-400.css';
 import '@fontsource/courier-prime/latin-700.css';
 import '@fontsource-variable/newsreader/opsz.css';
 import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+import '@fontsource-variable/noto-naskh-arabic/index.css';
 import './globals.css';
-import { getSession } from '@/lib/supabase';
+import { I18nProvider } from '@/components/I18n';
 import { Nav } from '@/components/Nav';
+import { getLang } from '@/lib/lang';
+import { getSession, isUpgraded } from '@/lib/supabase';
 
-export const metadata: Metadata = {
-  title: { default: 'BATCH.', template: '%s | BATCH.' },
-  description: 'Shopping lists, real cost per bottle, profit and margin for small-batch drink makers.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getLang();
+  return { title: { default: 'BATCH.', template: '%s | BATCH.' }, description: t.meta };
+}
 export const viewport: Viewport = { themeColor: '#EFE9DD' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { user } = await getSession();
+  const [{ db, user }, { lang }] = await Promise.all([getSession(), getLang()]);
+  const upgraded = user ? await isUpgraded(db) : false;
+  const unread = upgraded
+    ? (await db!.from('notifications').select('id').is('read_at', null).limit(10)).data?.length ?? 0 : 0;
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-scroll-behavior="smooth">
       <body>
-        <Nav signedIn={Boolean(user)} />
-        {children}
+        <I18nProvider lang={lang}>
+          <Nav signedIn={Boolean(user)} upgraded={upgraded} unread={unread} />
+          {children}
+        </I18nProvider>
       </body>
     </html>
   );

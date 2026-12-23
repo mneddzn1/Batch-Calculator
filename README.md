@@ -8,9 +8,14 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 
 - **Shopping list** in whole packs, rounded up so you never run short, with what is left over
 - **Cost, profit and margin** per bottle, profit for the batch, and how many bottles earn back the shop trip
+- **Suggested price** for the margin you want, and **other costs** such as gas, delivery and your work
+- **Upload a recipe** from Excel, Word, PDF, CSV or text, and download it again
 - **Every currency:** change it at any time and all prices convert at the latest daily rate
 - **Accounts** with email and password, or Google
-- **Saved recipes**, a **price book** you can fill recipes from, and **batch history**
+- **Saved recipes**, a **price book**, and **batch history** with real sales
+- **Stock:** leftovers from one batch come off the next shopping list
+- **Sharing** recipes by username, and **notifications** for shared recipes and price changes
+- **English and Arabic**, right to left
 
 ## How it is built
 
@@ -31,6 +36,9 @@ Browser  ->  Next.js pages and /api routes  ->  Supabase (Postgres)
 | `components/` | The calculator and the other interface parts |
 | `lib/calc.js` | All the math, the same file as version 1 plus profit |
 | `lib/validate.ts` | The server's checks on everything the browser sends |
+| `lib/import/` | Reads uploaded recipe files, and the estimated prices |
+| `lib/i18n.ts` | Every text on the site, in English and Arabic |
+| `lib/price-alerts.ts` | Works out what a price change does to each recipe |
 | `lib/demo.ts` | The demo drinks |
 | `lib/currency.ts`, `lib/rates.ts` | Currencies and daily exchange rates |
 | `skills/` | The AI skill used for the design |
@@ -43,6 +51,9 @@ Browser  ->  Next.js pages and /api routes  ->  Supabase (Postgres)
 - `ingredient_prices` is each user's price book, one row per item.
 - `batches` keeps the numbers as they were on the day, so later price changes do not rewrite history.
 
+- `stock_items` is what is left over. `log_batch` and `delete_batch` keep it in step with the history.
+- `profiles` holds usernames. `recipe_shares` holds a copy of each shared recipe, and `notifications` tells people about them.
+
 ### Main API routes
 
 | Route | Methods |
@@ -50,7 +61,11 @@ Browser  ->  Next.js pages and /api routes  ->  Supabase (Postgres)
 | `/api/recipes` | GET, POST |
 | `/api/recipes/[id]` | GET, DELETE |
 | `/api/prices`, `/api/prices/[id]` | GET, POST, DELETE |
-| `/api/batches`, `/api/batches/[id]` | GET, POST, DELETE |
+| `/api/batches`, `/api/batches/[id]` | POST, PATCH (bottles sold), DELETE |
+| `/api/stock`, `/api/stock/[id]` | POST, DELETE |
+| `/api/shares`, `/api/shares/[id]` | GET, POST |
+| `/api/notifications`, `/api/notifications/[id]` | PATCH, POST, DELETE |
+| `/api/import` | POST a file |
 
 ## Run it on your computer
 
@@ -65,7 +80,12 @@ npm test
 
 The calculator also works without the Supabase values. Only accounts need them.
 
-To check the security rules, paste `tests/rls.sql` into the Supabase SQL Editor. It undoes everything it does.
+To set up the database, run the files in `supabase/migrations/` in order, in the Supabase SQL Editor.
+To check the security rules, run `tests/rls.sql` and `tests/rls_sharing.sql` there. They undo everything they do.
+
+## AI help for uploads (optional)
+
+Uploads work without AI. When Vercel AI Gateway is on, AI also reads recipes our own reader cannot, and fills in missing amounts, prices and the selling price. It is used only for signed-in users, at most 20 times a day each. To turn it on, open AI Gateway in the Vercel dashboard and add credit. `AI_MODEL` changes the model.
 
 ## Switch on Google sign-in
 
@@ -79,5 +99,7 @@ The button appears by itself once Google is enabled in Supabase.
 ## Known limits
 
 - Exchange rates are daily market rates from a free source, not what a bank or shop charges.
+- Price alerts come from prices the user saves. There is no live feed of Egyptian shop prices.
+- An uploaded recipe is only as good as the file. Estimated prices are marked, and should be replaced with real ones.
 - Demo prices are rough Egyptian estimates, not live prices.
-- Profit covers ingredients and packaging only, not rent, electricity, delivery or time.
+- Profit covers ingredients and packaging, plus whatever is typed under "Other costs".

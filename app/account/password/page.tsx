@@ -2,15 +2,17 @@ import type { Metadata } from 'next';
 import { changePassword } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
 import { PageShell } from '@/components/PageShell';
+import { getLang } from '@/lib/lang';
 import { requireUser } from '@/lib/require-user';
 
-export const metadata: Metadata = { title: 'New password' };
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.auth.change });
 
 export default async function PasswordPage() {
   await requireUser('/account/password');
+  const { t } = await getLang();
   return (
-    <PageShell eyebrow="Account" title="Choose a new" accent="password." narrow>
-      <AuthForm action={changePassword} button="Change password" email={false} password="new-password" />
+    <PageShell eyebrow={t.auth.eyebrow} title={t.auth.choose} narrow>
+      <AuthForm action={changePassword} button={t.auth.change} email={false} password="new-password" />
     </PageShell>
   );
 }

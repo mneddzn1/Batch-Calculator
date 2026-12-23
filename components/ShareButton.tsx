@@ -1,0 +1,51 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { api, ApiError } from '@/lib/client';
+import { useI18n } from './I18n';
+
+/** Sends a copy of a recipe to a friend, by username. */
+export function ShareButton({ recipeId, name, hasUsername }: { recipeId: string; name: string; hasUsername: boolean }) {
+  const { t, errorText } = useI18n();
+  const r = t.recipes;
+  const [open, setOpen] = useState(false);
+  const [username, setUsername] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ text: string; bad?: boolean; choose?: boolean }>({ text: '' });
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const sent = await api<{ username: string }>('/api/shares', 'POST', { recipeId, username });
+      setStatus({ text: r.sent(sent.username) });
+      setOpen(false);
+      setUsername('');
+    } catch (err) {
+      setStatus({ text: errorText(err), bad: true, choose: err instanceof ApiError && err.code === 'needUsername' });
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!open) {
+    return (
+      <div className="share">
+        <button type="button" className="icon" aria-label={`${r.share}: ${name}`}
+          onClick={() => { setOpen(hasUsername); setStatus(hasUsername ? { text: '' } : { text: t.account.need, choose: true }); }}>{r.share}</button>
+        {status.text && <p className="note" role="status">{status.text} {status.choose && <Link href="/account" className="text-link">{t.account.choose}</Link>}</p>}
+      </div>
+    );
+  }
+  return (
+    <form className="share open" onSubmit={submit}>
+      <label htmlFor={`share-${recipeId}`}>{r.shareWith}</label>
+      <div>
+        <input id={`share-${recipeId}`} dir="ltr" autoFocus required autoCapitalize="none" spellCheck={false} autoComplete="off" maxLength={21} value={username} onChange={(e) => setUsername(e.target.value)} />
+        <button type="submit" className="solid" disabled={busy}>{r.send}</button>
+        <button type="button" onClick={() => setOpen(false)}>{r.cancel}</button>
+      </div>
+      {status.bad && <p className="error" role="alert">{status.text}</p>}
+    </form>
+  );
+}

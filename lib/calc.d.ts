@@ -6,6 +6,7 @@ export type BatchRow = {
   name: string;
   perBottle: Quantity;
   exact: Quantity;
+  fromStock: Quantity;
   buy: Quantity;
   packs: { count: number; size: Quantity; leftover: Quantity } | null;
   cost: number | null;
@@ -20,6 +21,8 @@ export type BatchResult = {
   spend: number;
   costPerBottle: number;
   costPerBottleExact: number;
+  otherCosts: number;
+  stockChanges: { name: string; unit: string; delta: number }[];
   unpricedCount: number;
 };
 
@@ -45,6 +48,8 @@ declare const calc: {
     bottleMl?: number | string;
     overagePct?: number;
     ingredients: Array<Record<string, unknown>>;
+    otherCosts?: number | string;
+    stock?: { name: string; unit: string; amount: number }[];
   }): BatchResult;
   calculateProfit(input: {
     costPerBottle: number;
@@ -52,5 +57,6 @@ declare const calc: {
     bottles: number;
     spend: number;
   }): ProfitResult | null;
+  suggestPrice(costPerBottle: number, marginPct: number, decimals?: number): number | null;
 };
 export default calc;

@@ -1,5 +1,6 @@
 import currencies from './currencies.json' with { type: 'json' };
 import backup from './rates-backup.json' with { type: 'json' };
+import type { Lang } from './i18n.ts';
 import type { Draft } from './types.ts';
 
 /** How much of each currency one US dollar buys. */
@@ -10,9 +11,11 @@ export const BACKUP_RATES: Rates = backup;
 
 // Names and decimals are stored here, not read from the device, because the
 // server and each browser can spell them differently.
-const INFO: Record<string, { name: string; decimals: number }> = currencies;
+const INFO: Record<string, { name: string; ar: string; short?: string; decimals: number }> = currencies;
 export const CURRENCIES = Object.keys(INFO);
-export const currencyName = (code: string) => INFO[code]?.name ?? code;
+export const currencyName = (code: string, lang: Lang = 'en') => (lang === 'ar' ? INFO[code]?.ar : INFO[code]?.name) ?? code;
+/** What stands after an amount: "30 EGP" in English, "30 جنيه" in Arabic. */
+export const currencyShort = (code: string, lang: Lang) => (lang === 'ar' && INFO[code]?.short) || code;
 
 /** Decimal places people use for a currency: 0 for yen, 2 for dollars, 3 for Kuwaiti dinars. */
 export const decimals = (code: string) => INFO[code.trim()]?.decimals ?? 2;
@@ -37,6 +40,7 @@ export function convertDraft(draft: Draft, to: string, rates: Rates): Draft {
     ...draft,
     currency: to,
     sellingPrice: convert(draft.sellingPrice),
+    energyCost: convert(draft.energyCost), deliveryCost: convert(draft.deliveryCost), laborCost: convert(draft.laborCost),
     ingredients: draft.ingredients.map((i) => ({ ...i, packPrice: convert(i.packPrice) })),
   };
 }

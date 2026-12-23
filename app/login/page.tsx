@@ -4,20 +4,22 @@ import { logIn } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PageShell } from '@/components/PageShell';
+import { getLang } from '@/lib/lang';
 import { safePath } from '@/lib/validate';
 
-export const metadata: Metadata = { title: 'Log in' };
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.auth.logIn });
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
+  const { t } = await getLang();
+  const next = safePath(params.next, '/recipes');
   return (
-    <PageShell eyebrow="Account" title="Welcome" accent="back." narrow>
-      <GoogleButton next={safePath(params.next, '/recipes')} />
-      <AuthForm action={logIn} button="Log in" password="current-password" next={safePath(params.next, '/recipes')}
-        notice={params.link === 'expired' ? 'That link has expired or was already used. Log in, or ask for a new one.'
-          : params.link === 'google' ? 'Google sign-in did not work. Please try again, or use your email.' : undefined} />
-      <p className="note"><Link className="text-link" href="/forgot">Forgot your password?</Link></p>
-      <p className="note">New here? <Link className="text-link" href="/signup">Create an account</Link></p>
+    <PageShell eyebrow={t.auth.eyebrow} title={t.auth.welcome} narrow>
+      <GoogleButton next={next} />
+      <AuthForm action={logIn} button={t.auth.logIn} password="current-password" next={next}
+        notice={params.link === 'expired' ? t.auth.expired : params.link === 'google' ? t.auth.googleFailed : undefined} />
+      <p className="note"><Link className="text-link" href="/forgot">{t.auth.forgot}</Link></p>
+      <p className="note">{t.auth.newHere} <Link className="text-link" href="/signup">{t.auth.createOne}</Link></p>
     </PageShell>
   );
 }

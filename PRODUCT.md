@@ -15,10 +15,12 @@
 - Selling price, profit per bottle, margin and break-even.
 - One button that loads realistic demo data.
 - Accounts, saved recipes, a price book and batch history.
+- Suggested price, other costs, stock, real sales.
+- Uploading and downloading recipes, sharing by username, notifications.
+- Arabic version.
 
 **4. Not now:**
 - Supplier links or online ordering.
 - Nutrition labels or health advice.
-- Arabic version.
 
 **5. Done when:** The calculator is live at a public URL, the automated tests pass (`npm test`), and 3 real people who make drinks, juices or smoothies to sell have used it to plan a real batch and found their cost per bottle.

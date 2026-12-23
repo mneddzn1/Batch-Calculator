@@ -1,0 +1,10 @@
+import { must, notFound, withUser } from '@/lib/api';
+import { parseId } from '@/lib/validate';
+
+export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  return withUser(async ({ db }) => {
+    const rows = must(await db.from('stock_items').delete().eq('id', parseId((await params).id)).select('id'));
+    if (!rows.length) throw notFound();
+    return { ok: true };
+  });
+}

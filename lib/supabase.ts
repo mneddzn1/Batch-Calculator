@@ -30,3 +30,15 @@ export async function getSession() {
   const { data } = await db.auth.getUser();
   return { db, user: data.user };
 }
+
+let upgraded = false;
+
+/**
+ * Is the second database update installed (stock, usernames, sharing, notifications)?
+ * Until it is, those parts stay hidden and everything else works as before.
+ */
+export async function isUpgraded(db: Awaited<ReturnType<typeof getDb>>): Promise<boolean> {
+  if (upgraded || !db) return upgraded;
+  const { error } = await db.rpc('username_taken', { p_username: 'x' });
+  return (upgraded = !error);
+}

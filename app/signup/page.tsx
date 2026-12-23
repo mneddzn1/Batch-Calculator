@@ -4,16 +4,20 @@ import { signUp } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PageShell } from '@/components/PageShell';
+import { getLang } from '@/lib/lang';
+import { getDb, isUpgraded } from '@/lib/supabase';
 
-export const metadata: Metadata = { title: 'Sign up' };
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.signUp });
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  const { t } = await getLang();
+  const upgraded = await isUpgraded(await getDb());
   return (
-    <PageShell eyebrow="Account" title="Keep your" accent="recipes." narrow>
-      <p className="hint">Save recipes, build your own price book and see what every batch earned, on any device.</p>
-      <GoogleButton next="/" />
-      <AuthForm action={signUp} button="Create account" password="new-password" next="/" />
-      <p className="note">Already have an account? <Link className="text-link" href="/login">Log in</Link></p>
+    <PageShell eyebrow={t.auth.eyebrow} title={t.auth.keep} narrow>
+      <p className="hint">{t.auth.signupText}</p>
+      <GoogleButton next={upgraded ? '/account' : '/'} />
+      <AuthForm action={signUp} button={t.auth.create} password="new-password" next="/" username={upgraded ? '' : undefined} />
+      <p className="note">{t.auth.have} <Link className="text-link" href="/login">{t.auth.logIn}</Link></p>
     </PageShell>
   );
 }

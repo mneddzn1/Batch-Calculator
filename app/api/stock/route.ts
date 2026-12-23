@@ -1,0 +1,11 @@
+import { must, withUser } from '@/lib/api';
+import { parseStock } from '@/lib/validate';
+
+// Sets how much of an item is in stock. Saving the same item again corrects it.
+export async function POST(request: Request) {
+  return withUser(async ({ db, userId }) => {
+    const row = parseStock(await request.json());
+    must(await db.from('stock_items').upsert({ ...row, user_id: userId }, { onConflict: 'user_id,name_key,unit' }).select('id'));
+    return { ok: true };
+  });
+}

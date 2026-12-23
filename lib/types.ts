@@ -8,6 +8,8 @@ export type Item = {
   packSize: string;
   packUnit: Unit;
   packPrice: string;
+  /** The price is our rough guess, not one the user typed. */
+  estimated?: boolean;
 };
 
 export type Draft = {
@@ -18,6 +20,10 @@ export type Draft = {
   overage: string;
   currency: string;
   sellingPrice: string;
+  /** Costs for the whole batch, besides ingredients and packaging. */
+  energyCost: string;
+  deliveryCost: string;
+  laborCost: string;
   ingredients: Item[];
 };
 
@@ -52,5 +58,19 @@ export type Batch = {
   batch_profit: number | null;
   margin_pct: number | null;
   unpriced_count: number;
+  /** Missing until the second database update is installed. */
+  bottles_sold?: number;
+  other_costs?: number;
   made_at: string;
+};
+
+export type StockItem = { id: string; name: string; amount: number; unit: 'g' | 'ml' | 'pcs' };
+
+export type Notification = {
+  id: string;
+  type: 'share' | 'price' | 'sold';
+  data: Record<string, unknown>;
+  share_id: string | null;
+  read_at: string | null;
+  created_at: string;
 };

@@ -2,14 +2,16 @@ import type { Metadata } from 'next';
 import { sendReset } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
 import { PageShell } from '@/components/PageShell';
+import { getLang } from '@/lib/lang';
 
-export const metadata: Metadata = { title: 'Reset password' };
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.auth.forgot });
 
-export default function ForgotPage() {
+export default async function ForgotPage() {
+  const { t } = await getLang();
   return (
-    <PageShell eyebrow="Account" title="Reset your" accent="password." narrow>
-      <p className="hint">Type your email and we will send you a link to choose a new password.</p>
-      <AuthForm action={sendReset} button="Send reset link" />
+    <PageShell eyebrow={t.auth.eyebrow} title={t.auth.reset} narrow>
+      <p className="hint">{t.auth.resetText}</p>
+      <AuthForm action={sendReset} button={t.auth.sendLink} />
     </PageShell>
   );
 }

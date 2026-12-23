@@ -2,13 +2,16 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import calc from '@/lib/calc.js';
 import { api } from '@/lib/client';
+import type { Unit } from '@/lib/types';
 import { CurrencySelect } from './CurrencySelect';
+import { useI18n } from './I18n';
+import { UnitSelect } from './UnitSelect';
 
-const EMPTY = { name: '', packSize: '', packUnit: 'kg', packPrice: '' };
+const EMPTY = { name: '', packSize: '', packUnit: 'kg' as Unit, packPrice: '' };
 
 export function PriceForm({ startCurrency }: { startCurrency: string }) {
+  const { t, errorText } = useI18n();
   const router = useRouter();
   const [price, setPrice] = useState(EMPTY);
   const [currency, setCurrency] = useState(startCurrency);
@@ -20,12 +23,12 @@ export function PriceForm({ startCurrency }: { startCurrency: string }) {
     e.preventDefault();
     setBusy(true);
     try {
-      await api('/api/prices', 'POST', { prices: [{ ...price, currency }] });
-      setStatus({ text: `Saved ${price.name}.` });
+      const { alerts } = await api<{ alerts: number }>('/api/prices', 'POST', { prices: [{ ...price, currency }] });
+      setStatus({ text: (alerts ? t.prices.savedAlert : t.prices.saved)(price.name) });
       setPrice(EMPTY);
       router.refresh();
     } catch (err) {
-      setStatus({ text: (err as Error).message, bad: true });
+      setStatus({ text: errorText(err), bad: true });
     } finally {
       setBusy(false);
     }
@@ -33,20 +36,18 @@ export function PriceForm({ startCurrency }: { startCurrency: string }) {
   return (
     <form onSubmit={submit}>
       <div className="row">
-        <div className="field wide"><label htmlFor="p-name">Item</label>
-          <input id="p-name" required maxLength={80} placeholder="e.g. Sugar" value={price.name} onChange={(e) => set({ name: e.target.value })} /></div>
-        <div className="field"><label htmlFor="p-size">Pack size</label>
+        <div className="field wide"><label htmlFor="p-name">{t.calc.item}</label>
+          <input id="p-name" required maxLength={80} placeholder={t.prices.eg} value={price.name} onChange={(e) => set({ name: e.target.value })} /></div>
+        <div className="field"><label htmlFor="p-size">{t.calc.packSize}</label>
           <input id="p-size" type="number" min="0" step="any" inputMode="decimal" required value={price.packSize} onChange={(e) => set({ packSize: e.target.value })} /></div>
-        <div className="field"><label htmlFor="p-unit">Pack unit</label>
-          <select id="p-unit" value={price.packUnit} onChange={(e) => set({ packUnit: e.target.value })}>
-            {calc.UNITS.map((u) => <option key={u}>{u}</option>)}
-          </select></div>
-        <div className="field"><label htmlFor="p-price">Pack price</label>
+        <div className="field"><label htmlFor="p-unit">{t.calc.packUnit}</label>
+          <UnitSelect id="p-unit" value={price.packUnit} onChange={(packUnit) => set({ packUnit })} /></div>
+        <div className="field"><label htmlFor="p-price">{t.calc.packPrice}</label>
           <input id="p-price" type="number" min="0" step="any" inputMode="decimal" required value={price.packPrice} onChange={(e) => set({ packPrice: e.target.value })} /></div>
-        <div className="field"><label htmlFor="p-currency">Currency</label>
+        <div className="field"><label htmlFor="p-currency">{t.calc.currency}</label>
           <CurrencySelect id="p-currency" value={currency} onChange={setCurrency} /></div>
       </div>
-      <div className="actions"><button type="submit" className="solid" disabled={busy}>Save price</button></div>
+      <div className="actions"><button type="submit" className="solid" disabled={busy}>{t.prices.save}</button></div>
       <p className={status.bad ? 'error' : 'note'} role="status">{status.text}</p>
     </form>
   );

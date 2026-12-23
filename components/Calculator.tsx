@@ -2,140 +2,196 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import calc from '@/lib/calc.js';
-import { api } from '@/lib/client';
-import { canConvert, convertDraft, convertPrice, type Rates } from '@/lib/currency';
-import { firstDemo, randomDemo } from '@/lib/demo';
-import { fmt, money } from '@/lib/format';
-import type { Draft, Item, Price } from '@/lib/types';
+import { api, ApiError } from '@/lib/client';
+import { canConvert, convertDraft, convertPrice, decimals, type Rates } from '@/lib/currency';
+import { firstDemo, randomDemo, translateDemo } from '@/lib/demo';
+import { downloadRecipe } from '@/lib/export';
+import type { Dict } from '@/lib/i18n';
+import type { Draft, Item, Price, StockItem } from '@/lib/types';
 import { CurrencySelect } from './CurrencySelect';
+import { Heading } from './Heading';
+import { useI18n } from './I18n';
 import { ItemRow } from './ItemRow';
 
 // Same key as the first version of BATCH, so lists people already saved still load.
 const STORAGE_KEY = 'batch-calculator-v2';
+const FILE_TYPES = '.xlsx,.xls,.docx,.doc,.pdf,.csv,.tsv,.txt,.md';
 
 const blankItem = (name = '', unit: Item['unit'] = 'g', amount = ''): Item =>
   ({ name, amount, unit, packSize: '', packUnit: unit === 'mg' ? 'g' : unit, packPrice: '' });
 
-const blankDraft = (currency: string): Draft => ({
+const blankDraft = (currency: string, w: Dict['words']): Draft => ({
   recipeId: null, name: '', bottles: '100', bottleMl: '500', overage: '5', currency, sellingPrice: '',
+  energyCost: '', deliveryCost: '', laborCost: '',
   ingredients: [
-    blankItem('Main ingredient'), blankItem('Sweetener'), blankItem('Flavor', 'ml'),
-    blankItem('Bottle', 'pcs', '1'), blankItem('Lid', 'pcs', '1'), blankItem('Label', 'pcs', '1'),
+    blankItem(w.main), blankItem(w.sweetener), blankItem(w.flavor, 'ml'),
+    blankItem(w.bottle, 'pcs', '1'), blankItem(w.lid, 'pcs', '1'), blankItem(w.label, 'pcs', '1'),
   ],
 });
 
-/** Reads the list saved in this browser. Fills in fields the first version did not have. */
-function readSaved(): Draft | null {
+/** Reads the list saved in this browser. Fills in fields that older versions did not have. */
+function readSaved(): { draft: Draft; isDemo: boolean } | null {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     if (!s || !Array.isArray(s.ingredients)) return null;
     const text = (v: unknown, fallback = '') => (v === undefined || v === null ? fallback : String(v));
+    const unit = (u: unknown): Item['unit'] => (calc.UNITS.includes(u as Item['unit']) ? (u as Item['unit']) : 'g');
     return {
-      recipeId: typeof s.recipeId === 'string' ? s.recipeId : null,
-      name: text(s.name), bottles: text(s.bottles, '100'), bottleMl: text(s.bottleMl, '500'),
-      overage: text(s.overage, '5'), currency: text(s.currency), sellingPrice: text(s.sellingPrice),
-      ingredients: s.ingredients.map((i: Partial<Item>) => ({
-        name: text(i.name), amount: text(i.amount), unit: i.unit ?? 'g',
-        packSize: text(i.packSize), packUnit: i.packUnit ?? i.unit ?? 'g', packPrice: text(i.packPrice),
-      })),
+      isDemo: s.isDemo === true,
+      draft: {
+        recipeId: typeof s.recipeId === 'string' ? s.recipeId : null,
+        name: text(s.name), bottles: text(s.bottles, '100'), bottleMl: text(s.bottleMl, '500'),
+        overage: text(s.overage, '5'), currency: text(s.currency), sellingPrice: text(s.sellingPrice),
+        energyCost: text(s.energyCost), deliveryCost: text(s.deliveryCost), laborCost: text(s.laborCost),
+        ingredients: s.ingredients.map((i: Partial<Item>) => ({
+          name: text(i.name), amount: text(i.amount), unit: unit(i.unit),
+          packSize: text(i.packSize), packUnit: unit(i.packUnit ?? i.unit), packPrice: text(i.packPrice),
+          ...(i.estimated ? { estimated: true } : {}),
+        })),
+      },
     };
   } catch {
     return null;
   }
 }
 
-function writeSaved(draft: Draft) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(draft)); } catch { /* private mode: works, just not saved */ }
+function writeSaved(draft: Draft, isDemo = false) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, isDemo })); } catch { /* private mode: works, just not saved */ }
 }
 
-export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rates }) {
-  const [draft, setDraft] = useState<Draft>(firstDemo);
+export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rates: Rates; stock: StockItem[] }) {
+  const { t, lang, fmt, money, percent, quantity, packs, errorText } = useI18n();
+  const c = t.calc;
+  const router = useRouter();
+  const [draft, setDraft] = useState<Draft>(() => firstDemo(lang));
   const [isDemo, setIsDemo] = useState(true);
   const [undo, setUndo] = useState<{ draft: Draft; isDemo: boolean } | null>(null);
   // The prices before any currency change. Every change starts from these, so
   // switching EGP > USD > EGP brings back exactly the same numbers.
   const [original, setOriginal] = useState<Draft | null>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState<string[]>([]);
   const [status, setStatus] = useState<{ text: string; bad?: boolean }>({ text: '' });
+  const [uploadError, setUploadError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [useStock, setUseStock] = useState(true);
+  const [target, setTarget] = useState('50');
   const itemsRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // On load: open the recipe in the link if there is one, else the list saved in this browser.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('recipe');
     const saved = readSaved();
-    if (saved) { setDraft(saved); setIsDemo(false); }
+    if (saved) { setDraft(saved.isDemo ? translateDemo(saved.draft, lang) : saved.draft); setIsDemo(saved.isDemo); }
     if (!id) return;
     let active = true;
     api<{ draft: Draft }>(`/api/recipes/${encodeURIComponent(id)}`).then(({ draft: loaded }) => {
       if (!active) return;
       setDraft(loaded);
       setIsDemo(false);
-      setNote(`Opened "${loaded.name}".`);
-      if (saved && saved.recipeId !== loaded.recipeId) setUndo({ draft: saved, isDemo: false });
+      setNote([c.opened(loaded.name)]);
+      if (saved && saved.draft.recipeId !== loaded.recipeId) setUndo(saved);
       writeSaved(loaded);
       window.history.replaceState(null, '', '/#inputs');
       document.getElementById('inputs')?.scrollIntoView();
-    }).catch((e: Error) => active && setStatus({ text: e.message, bad: true }));
+    }).catch((e) => active && setUploadError(errorText(e)));
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
   }, []);
 
+  function clearMessages() {
+    setNote([]);
+    setUploadError('');
+    setStatus({ text: '' });
+  }
   function edit(change: Partial<Draft>) {
     const next = { ...draft, ...change };
     setDraft(next);
     setIsDemo(false);
     setUndo(null);
-    if ('sellingPrice' in change || 'ingredients' in change) setOriginal(null);
-    setNote('');
-    setStatus({ text: '' });
+    if (['sellingPrice', 'ingredients', 'energyCost', 'deliveryCost', 'laborCost'].some((k) => k in change)) setOriginal(null);
+    clearMessages();
     writeSaved(next);
   }
   const editItem = (index: number, change: Partial<Item>) =>
-    edit({ ingredients: draft.ingredients.map((it, i) => (i === index ? { ...it, ...change } : it)) });
+    edit({
+      ingredients: draft.ingredients.map((it, i) => {
+        if (i !== index) return it;
+        const next = { ...it, ...change };
+        // Once someone types a price it is theirs, not our estimate.
+        if ('packPrice' in change || 'packSize' in change || 'packUnit' in change) delete next.estimated;
+        return next;
+      }),
+    });
 
   /** Swaps the whole list, and remembers the old one so nothing typed is lost by accident. */
-  function replace(next: Draft, demo: boolean, message: string) {
+  function replace(next: Draft, demo: boolean, messages: string[]) {
     setUndo({ draft, isDemo });
     setOriginal(null);
     setDraft(next);
     setIsDemo(demo);
     setOpen(null);
-    setNote(message);
-    setStatus({ text: '' });
-    writeSaved(next);
+    clearMessages();
+    setNote(messages);
+    writeSaved(next, demo);
   }
   function useDemo() {
-    const demo = randomDemo(draft.name);
+    const demo = randomDemo(draft.name, lang);
     // Demo prices are written in EGP. Show them in the currency already chosen.
     const currency = draft.currency.trim();
     const next = canConvert(demo.currency, currency, rates) ? convertDraft(demo, currency, rates) : demo;
-    replace(next, true, `Demo loaded: ${next.name}, ${next.bottles} bottles.`);
+    replace(next, true, [c.demoLoaded(next.name, Number(next.bottles))]);
+  }
+  async function upload(file: File) {
+    setBusy(true);
+    clearMessages();
+    setNote([c.reading]);
+    try {
+      if (file.size > 3 * 1024 * 1024) throw new ApiError('fileBig', 'Too big');
+      const form = new FormData();
+      form.append('file', file);
+      form.append('currency', draft.currency.trim());
+      form.append('lang', lang);
+      const { draft: next, notes } = await api<{ draft: Draft; notes: { code: string; [k: string]: string | number }[] }>('/api/import', 'POST', form);
+      replace(next, false, [c.imported(next.name, next.ingredients.length), ...notes.map((n) => c.notes[n.code]?.(n) ?? '').filter(Boolean)]);
+    } catch (e) {
+      setNote([]);
+      setUploadError(errorText(e));
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = ''; // so the same file can be chosen again
+    }
   }
   function changeCurrency(to: string) {
     const from = draft.currency.trim();
     if (to === from) return;
     const base = original ?? draft;
-    const hasPrices = Boolean(draft.sellingPrice || draft.ingredients.some((i) => i.packPrice));
+    const hasPrices = Boolean(draft.sellingPrice || draft.energyCost || draft.deliveryCost || draft.laborCost || draft.ingredients.some((i) => i.packPrice));
     const converts = hasPrices && canConvert(base.currency.trim(), to, rates);
-    const source = { ...draft, currency: base.currency, sellingPrice: base.sellingPrice, ingredients: base.ingredients };
+    const source: Draft = {
+      ...draft, currency: base.currency, sellingPrice: base.sellingPrice, ingredients: base.ingredients,
+      energyCost: base.energyCost, deliveryCost: base.deliveryCost, laborCost: base.laborCost,
+    };
     const next = converts ? convertDraft(source, to, rates) : { ...draft, currency: to };
     setUndo(converts ? { draft, isDemo } : null);
     setOriginal(converts ? base : null);
     setDraft(next);
-    setStatus({ text: '' });
-    setNote(converts ? `Prices changed from ${from} to ${to} (rates from ${rates.date}).` : '');
-    writeSaved(next);
+    clearMessages();
+    setNote(converts ? [c.converted(from, to, rates.date)] : []);
+    writeSaved(next, isDemo);
   }
   function undoReplace() {
     if (!undo) return;
     setOriginal(null);
     setDraft(undo.draft);
     setIsDemo(undo.isDemo);
-    writeSaved(undo.draft);
+    writeSaved(undo.draft, undo.isDemo);
     setUndo(null);
-    setNote('Undone.');
+    clearMessages();
+    setNote([c.undone]);
   }
   function addItem() {
     const index = draft.ingredients.length;
@@ -144,40 +200,51 @@ export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rate
     requestAnimationFrame(() => itemsRef.current?.querySelectorAll<HTMLInputElement>('.name')[index]?.focus());
   }
 
+  // Leftovers only matter for items that are in this recipe.
+  const names = new Set(draft.ingredients.map((i) => i.name.trim().toLowerCase()));
+  const matchingStock = stock.filter((s) => names.has(s.name.trim().toLowerCase()));
+  const activeStock = useStock && matchingStock.length ? matchingStock : null;
+
   const { result, profit, error } = useMemo(() => {
     try {
+      const costs = [draft.energyCost, draft.deliveryCost, draft.laborCost].map((v) => Number(v || 0));
       const r = calc.calculateBatch({
         bottles: Number(draft.bottles), bottleMl: draft.bottleMl,
-        overagePct: Number(draft.overage || 0), ingredients: draft.ingredients,
+        overagePct: Number(draft.overage || 0), ingredients: draft.ingredients, stock: activeStock ?? [],
+        // One bad number must not hide behind the others when they are added up.
+        otherCosts: costs.some((n) => !(n >= 0)) ? -1 : costs[0] + costs[1] + costs[2],
       });
       const priced = r.rows.length > r.unpricedCount;
-      return { result: r, error: '', profit: priced ? calc.calculateProfit({ ...r, costPerBottle: r.costPerBottleExact, sellingPrice: draft.sellingPrice }) : null };
+      return {
+        result: r, error: '',
+        profit: priced ? calc.calculateProfit({ ...r, costPerBottle: r.costPerBottleExact, spend: r.spend + r.otherCosts, sellingPrice: draft.sellingPrice }) : null,
+      };
     } catch (e) {
-      return { result: null, profit: null, error: e instanceof Error ? e.message : 'Please check your numbers' };
+      return { result: null, profit: null, error: errorText(e) };
     }
-  }, [draft]);
+  }, [draft, activeStock, errorText]);
 
   const cash = (n: number) => money(n, draft.currency);
   const priced = Boolean(result && result.rows.length > result.unpricedCount);
+  const suggested = priced && target.trim() !== '' ? calc.suggestPrice(result!.costPerBottleExact, Number(target), decimals(draft.currency)) : null;
 
   function shoppingText() {
-    if (!result?.rows.length) return '';
-    const lines = [`Shopping list for ${result.bottles} bottles (${fmt(result.bottleMl)} ml):`];
-    for (const row of result.rows) {
-      const buy = row.packs
-        ? `${row.packs.count} x ${fmt(row.packs.size.amount)} ${row.packs.size.unit}`
-        : `${fmt(row.buy.amount)} ${row.buy.unit}`;
+    const rows = result?.rows.filter((r) => (r.packs ? r.packs.count > 0 : r.buy.amount > 0)) ?? [];
+    if (!result || !rows.length) return '';
+    const lines = [c.listTitle(result.bottles, `${fmt(result.bottleMl)} ${t.units.ml}`)];
+    for (const row of rows) {
+      const buy = row.packs ? packs(row.packs.count, row.packs.size.amount, row.packs.size.unit) : `${fmt(row.buy.amount)} ${t.units[row.buy.unit]}`;
       lines.push(`- ${row.name}: ${buy}${row.cost !== null ? ` (${cash(row.cost)})` : ''}`);
     }
-    if (priced) lines.push(`Total: ${cash(result.spend)} | cost per bottle: ${cash(result.costPerBottleExact)}`);
+    if (priced) lines.push(c.listTotal(cash(result.spend), cash(result.costPerBottleExact)));
     return lines.join('\n');
   }
   async function copy() {
     const text = shoppingText();
-    if (!text) return setStatus({ text: 'Nothing to copy yet.' });
+    if (!text) return setStatus({ text: c.nothingToCopy });
     try {
       await navigator.clipboard.writeText(text);
-      setStatus({ text: 'Copied! Paste it into WhatsApp or your notes.' });
+      setStatus({ text: c.copied });
     } catch {
       setStatus({ text });
     }
@@ -186,50 +253,62 @@ export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rate
   /** Runs one server action at a time and shows what happened. */
   async function run(action: () => Promise<string>) {
     setBusy(true);
-    setStatus({ text: 'Working...' });
+    setStatus({ text: c.working });
     try { setStatus({ text: await action() }); }
-    catch (e) { setStatus({ text: (e as Error).message, bad: true }); }
+    catch (e) { setStatus({ text: errorText(e), bad: true }); }
     finally { setBusy(false); }
   }
   const saveRecipe = (asNew: boolean) => run(async () => {
-    const sent = { ...draft, recipeId: asNew ? null : draft.recipeId };
-    const { id } = await api<{ id: string }>('/api/recipes', 'POST', sent);
-    const next = { ...sent, recipeId: id };
+    const send = (recipeId: string | null) => api<{ id: string }>('/api/recipes', 'POST', { ...draft, recipeId });
+    let id: string;
+    try {
+      ({ id } = await send(asNew ? null : draft.recipeId));
+    } catch (e) {
+      // The saved copy was deleted, or belongs to another account: save it as a new one.
+      if (!(e instanceof ApiError && e.code === 'notFound') || !draft.recipeId) throw e;
+      ({ id } = await send(null));
+    }
+    const next = { ...draft, recipeId: id };
     setDraft(next);
     setIsDemo(false);
     writeSaved(next);
-    return `Saved "${draft.name.trim()}" to your recipes.`;
+    return c.savedRecipe(draft.name.trim());
   });
   const logBatch = () => run(async () => {
-    await api('/api/batches', 'POST', draft);
-    return 'Added to your batch history.';
+    const { stock: changed } = await api<{ stock: boolean }>('/api/batches', 'POST', { ...draft, useStock });
+    router.refresh(); // loads the new stock
+    return changed ? c.loggedStock : c.logged;
   });
   const savePrices = () => run(async () => {
-    const prices = draft.ingredients
-      .filter((i) => i.name.trim() && i.packSize && i.packPrice)
+    const own = draft.ingredients.filter((i) => i.name.trim() && i.packSize && i.packPrice);
+    const prices = own.filter((i) => !i.estimated)
       .map((i) => ({ name: i.name, packSize: i.packSize, packUnit: i.packUnit, packPrice: i.packPrice, currency: draft.currency }));
-    const { saved } = await api<{ saved: number }>('/api/prices', 'POST', { prices });
-    return `${saved} price${saved === 1 ? '' : 's'} saved to your price book.`;
+    if (own.length && !prices.length) return c.onlyEstimates;
+    const { saved, alerts } = await api<{ saved: number; alerts: number }>('/api/prices', 'POST', { prices });
+    if (alerts) router.refresh();
+    return c.savedPrices(saved);
   });
   const fillPrices = () => run(async () => {
     const { prices } = await api<{ prices: Price[] }>('/api/prices');
     const book = new Map(prices.map((p) => [p.name.trim().toLowerCase(), p]));
+    const currency = draft.currency.trim();
     let filled = 0;
     const ingredients = draft.ingredients.map((i) => {
       const p = book.get(i.name.trim().toLowerCase());
-      const currency = draft.currency.trim();
       if (!p || (p.currency !== currency && !canConvert(p.currency, currency, rates))) return i;
       // Skip items sold by weight when the recipe uses volume.
       if (calc.toBase(1, p.pack_unit).unit !== calc.toBase(1, i.unit).unit) return i;
       filled++;
-      return { ...i, packSize: String(p.pack_size), packUnit: p.pack_unit, packPrice: convertPrice(String(p.pack_price), p.currency, currency, rates) };
+      const { estimated: _, ...own } = i;
+      return { ...own, packSize: String(p.pack_size), packUnit: p.pack_unit, packPrice: convertPrice(String(p.pack_price), p.currency, currency, rates) };
     });
-    if (!filled) return 'No matching items in your price book yet.';
+    if (!filled) return c.noMatch;
     edit({ ingredients });
-    return `${filled} price${filled === 1 ? '' : 's'} filled from your price book.`;
+    return c.filled(filled);
   });
 
-  const field = (key: 'bottles' | 'bottleMl' | 'overage' | 'sellingPrice', text: string, extra: object = {}) => (
+  type NumberField = 'bottles' | 'bottleMl' | 'overage' | 'sellingPrice' | 'energyCost' | 'deliveryCost' | 'laborCost';
+  const field = (key: NumberField, text: string, extra: object = {}) => (
     <div className="field">
       <label htmlFor={key}>{text}</label>
       <input id={key} type="number" min="0" step="any" inputMode="decimal" value={draft[key]}
@@ -239,6 +318,10 @@ export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rate
   const stat = (text: string, value: string, tone = '') => (
     <div className={`stat ${tone}`}><span>{text}</span><b>{value}</b></div>
   );
+  const tone = (n: number | undefined) => (n !== undefined && n < 0 ? 'hi loss' : 'hi');
+  const messages = note.length ? note : isDemo ? [c.demoNote(draft.name)] : [];
+  const tip = !result ? '' : !priced ? c.tipPack : result.unpricedCount ? c.tipUnpriced(result.unpricedCount) : !profit ? c.tipPrice
+    : draft.ingredients.some((i) => i.estimated && i.amount) ? c.tipEstimated : !result.otherCosts ? c.tipCosts : '';
 
   return (
     <>
@@ -246,41 +329,50 @@ export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rate
         <div className="wrap">
           <div className="split">
             <div>
-              <span className="mono eyebrow">01 / Batch</span>
-              <h2 className="serif">Set the <span className="accent-italic">batch size.</span></h2>
+              <span className="mono eyebrow">{c.s1}</span>
+              <Heading parts={c.h1} />
             </div>
-            <button type="button" className="solid" id="demo" onClick={useDemo}>Use demo data</button>
+            <div className="split-actions">
+              <button type="button" id="upload" disabled={busy} title={c.uploadHint} aria-describedby="upload-hint" onClick={() => fileRef.current?.click()}>{c.upload}</button>
+              <button type="button" className="solid" id="demo" disabled={busy} onClick={useDemo}>{c.demo}</button>
+              <small id="upload-hint">{c.uploadHint}</small>
+              <input ref={fileRef} type="file" hidden accept={FILE_TYPES} aria-label={c.upload}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
+            </div>
           </div>
           <div className="demo-note" role="status">
-            {note || (isDemo ? `Showing an example: ${draft.name}. Prices are rough estimates. Change anything, or start blank.` : '')}
-            {undo && <button type="button" className="link" onClick={undoReplace}>Undo</button>}
+            {messages.length > 0 && (
+              <div>{messages.map((m, i) => <p key={i} className={i ? undefined : 'first'}>{m}</p>)}</div>
+            )}
+            {undo && <button type="button" className="link" onClick={undoReplace}>{c.undo}</button>}
           </div>
+          {uploadError && <p className="error" role="alert">{uploadError}</p>}
           <div className="row">
             <div className="field wide">
-              <label htmlFor="recipeName">Recipe name</label>
-              <input id="recipeName" maxLength={80} placeholder="e.g. Lemon mint" value={draft.name}
+              <label htmlFor="recipeName">{c.recipeName}</label>
+              <input id="recipeName" maxLength={80} placeholder={c.recipeNameEg} value={draft.name}
                 onChange={(e) => edit({ name: e.target.value })} />
             </div>
-            {field('bottles', 'Bottles to make', { min: 1, step: 1, inputMode: 'numeric' })}
-            {field('bottleMl', 'Bottle size (ml)', { min: 1, list: 'bottle-sizes' })}
+            {field('bottles', c.bottles, { min: 1, step: 1, inputMode: 'numeric' })}
+            {field('bottleMl', c.bottleSize, { min: 1, list: 'bottle-sizes' })}
             <datalist id="bottle-sizes">
               {[250, 330, 500, 750, 1000, 1500].map((n) => <option key={n} value={n} />)}
             </datalist>
-            {field('overage', 'Extra for spills (%)', { max: 100 })}
-            {field('sellingPrice', 'Selling price per bottle', { placeholder: 'e.g. 30' })}
+            {field('overage', c.extra, { max: 100 })}
+            {field('sellingPrice', c.sellingPrice, { placeholder: c.eg30 })}
             <div className="field">
-              <label htmlFor="currency">Currency</label>
+              <label htmlFor="currency">{c.currency}</label>
               <CurrencySelect id="currency" value={draft.currency.trim()} onChange={changeCurrency} />
             </div>
           </div>
 
           <div className="step">
-            <span className="mono eyebrow">02 / Ingredients and packaging</span>
-            <h2 className="serif">What goes in <span className="accent-italic">one bottle.</span></h2>
-            <p className="hint">Amount per bottle is required. Pack size and price are optional: fill them in to get packs to buy, costs and profit.</p>
+            <span className="mono eyebrow">{c.s2}</span>
+            <Heading parts={c.h2} />
+            <p className="hint">{c.hint}</p>
           </div>
           <div className="ing-head" aria-hidden="true">
-            <div>Item</div><div>Per bottle</div><div>Unit</div><div>Shop pack size</div><div>Pack unit</div><div>Pack price</div><div />
+            <div>{c.item}</div><div>{c.perBottle}</div><div>{c.unit}</div><div>{c.shopPack}</div><div>{c.packUnit}</div><div>{c.packPrice}</div><div />
           </div>
           <div id="ingredients" ref={itemsRef}>
             {draft.ingredients.map((item, i) => (
@@ -291,59 +383,80 @@ export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rate
             ))}
           </div>
           <div className="actions">
-            <button type="button" id="add" onClick={addItem}>+ Add item</button>
-            {signedIn && <button type="button" disabled={busy} onClick={fillPrices}>Fill from my prices</button>}
-            <button type="button" id="reset" onClick={() => replace(blankDraft(draft.currency), false, 'Started a blank list.')}>Start blank</button>
+            <button type="button" id="add" disabled={draft.ingredients.length >= 60} onClick={addItem}>{c.add}</button>
+            {signedIn && <button type="button" disabled={busy} onClick={fillPrices}>{c.fill}</button>}
+            <button type="button" id="reset" onClick={() => replace(blankDraft(draft.currency, t.words), false, [c.blank])}>{c.startBlank}</button>
           </div>
-          <p className="note">Your list is saved automatically in this browser, so it is still here next time.</p>
+
+          <details className="other" id="other">
+            <summary>
+              <b>{c.other}</b>
+              <span>{result?.otherCosts ? c.otherAdds(cash(result.otherCosts / result.bottles)) : c.otherNone}</span>
+            </summary>
+            <p className="note">{c.otherHint}</p>
+            <div className="row">
+              {field('energyCost', c.energy, { placeholder: '0' })}
+              {field('deliveryCost', c.delivery, { placeholder: '0' })}
+              {field('laborCost', c.labor, { placeholder: '0' })}
+            </div>
+          </details>
+          <p className="note">{c.savedHere}</p>
           <p className="error" id="error" role="alert">{error}</p>
         </div>
         {profit && (
-          <a href="#results" className="mini-bar" aria-label="See full results">
-            <span><small>Cost</small>{cash(result!.costPerBottleExact)}</span>
-            <span><small>Profit</small>{cash(profit.profitPerBottle)}</span>
-            <span><small>Margin</small>{profit.marginPct != null ? `${fmt(profit.marginPct, 1)}%` : '–'}</span>
+          <a href="#results" className="mini-bar" aria-label={t.hero.see}>
+            <span><small>{t.hero.cost}</small>{cash(result!.costPerBottleExact)}</span>
+            <span><small>{t.hero.profit}</small>{cash(profit.profitPerBottle)}</span>
+            <span><small>{t.hero.margin}</small>{profit.marginPct != null ? percent(profit.marginPct) : '–'}</span>
           </a>
         )}
       </section>
 
       <section className="section alt" id="results">
         <div className="wrap">
-          <span className="mono eyebrow">03 / Profit and shopping list</span>
-          <h2 className="serif">Know your <span className="accent-italic">bottom line.</span></h2>
+          <span className="mono eyebrow">{c.s3}</span>
+          <Heading parts={c.h3} />
           {result && (
             <>
               <div className="stats" id="stats">
-                {stat('Cost per bottle', priced ? cash(result.costPerBottleExact) : '–', 'hi')}
-                {stat('Profit per bottle', profit ? cash(profit.profitPerBottle) : '–', profit && profit.profitPerBottle < 0 ? 'hi loss' : 'hi')}
-                {stat('Margin', profit?.marginPct != null ? `${fmt(profit.marginPct, 1)}%` : '–', profit && profit.profitPerBottle < 0 ? 'hi loss' : 'hi')}
-                {stat('Profit on this batch', profit ? cash(profit.batchProfit) : '–', profit && profit.batchProfit < 0 ? 'hi loss' : 'hi')}
-                {stat('Spend at the shop', priced ? cash(result.spend) : '–')}
-                {stat('Earn it back after', profit?.breakEvenBottles != null ? `${fmt(profit.breakEvenBottles)} bottles` : '–')}
-                {stat('Bottles', `${fmt(result.bottles)} × ${fmt(result.bottleMl)} ml`)}
-                {stat('Total liquid', `${fmt(result.totalLiquidL)} L`)}
+                {stat(c.costPerBottle, priced ? cash(result.costPerBottleExact) : '–', 'hi')}
+                {stat(c.profitPerBottle, profit ? cash(profit.profitPerBottle) : '–', tone(profit?.profitPerBottle))}
+                {stat(c.margin, profit?.marginPct != null ? percent(profit.marginPct) : '–', tone(profit?.profitPerBottle))}
+                {stat(c.batchProfit, profit ? cash(profit.batchProfit) : '–', tone(profit?.batchProfit))}
+                {stat(c.spend, priced ? cash(result.spend) : '–')}
+                {stat(c.breakEven, profit?.breakEvenBottles != null ? c.bottlesN(profit.breakEvenBottles) : '–')}
+                {stat(c.bottlesLabel, `${packs(result.bottles, result.bottleMl, 'ml')}`)}
+                {stat(c.liquid, quantity(result.totalLiquidL * 1000, 'ml'))}
               </div>
-              <p className="note tip">
-                {!priced ? 'Tip: add a pack size and pack price to see what each bottle costs.'
-                  : result.unpricedCount ? `${result.unpricedCount} item(s) have no pack price yet, so the real cost is higher and the profit is lower than shown.`
-                    : !profit ? 'Tip: add your selling price to see profit and margin.'
-                      : 'Profit counts ingredients and packaging only, not rent, electricity, delivery or your time.'}
-              </p>
+              {tip && <p className="note tip">{tip}</p>}
+              {priced && (
+                <div className="suggest" id="suggest">
+                  <span>{c.suggest[0]} <input aria-label={c.suggestLabel} type="number" min="0" max="95" inputMode="decimal" value={target}
+                    onChange={(e) => setTarget(e.target.value)} />%{suggested !== null && <>{c.suggest[1]} <b>{cash(suggested)}</b></>}</span>
+                  {suggested !== null
+                    ? <button type="button" disabled={Number(draft.sellingPrice) === suggested} onClick={() => edit({ sellingPrice: String(suggested) })}>{c.usePrice}</button>
+                    : <small>{c.suggestBad}</small>}
+                </div>
+              )}
+              {matchingStock.length > 0 && (
+                <label className="check"><input type="checkbox" checked={useStock} onChange={(e) => setUseStock(e.target.checked)} />{c.useStock}</label>
+              )}
               <table>
-                <thead><tr><th>Item</th><th className="num">You need</th><th className="num">Buy</th><th className="num">Cost</th></tr></thead>
+                <thead><tr><th>{c.item}</th><th className="num">{c.need}</th><th className="num">{c.buy}</th><th className="num">{c.cost}</th></tr></thead>
                 <tbody>
                   {result.rows.length === 0 && (
-                    <tr><td colSpan={4} className="empty">Type an amount per bottle above to see your shopping list.</td></tr>
+                    <tr><td colSpan={4} className="empty">{c.emptyList}</td></tr>
                   )}
                   {result.rows.map((row, i) => (
                     <tr key={i}>
-                      <td>{row.name}</td>
-                      <td className="num">{fmt(row.exact.amount)} {row.exact.unit}</td>
+                      <td>{row.name}{row.fromStock.amount > 0 && <small>{c.inStock(quantity(row.fromStock.amount, row.fromStock.unit))}</small>}</td>
+                      <td className="num">{quantity(row.exact.amount, row.exact.unit)}</td>
                       <td className="num buy">
-                        {row.packs ? (
-                          <>{row.packs.count} × {fmt(row.packs.size.amount)} {row.packs.size.unit}
-                            <small>{fmt(row.packs.leftover.amount)} {row.packs.leftover.unit} left over</small></>
-                        ) : `${fmt(row.buy.amount)} ${row.buy.unit}`}
+                        {(row.packs ? row.packs.count : row.buy.amount) === 0 && row.exact.amount > 0 ? <span className="none">{c.nothingToBuy}</span>
+                          : row.packs ? (
+                            <>{packs(row.packs.count, row.packs.size.amount, row.packs.size.unit)}
+                              <small>{c.left(quantity(row.packs.leftover.amount, row.packs.leftover.unit))}</small></>
+                          ) : `${fmt(row.buy.amount)} ${t.units[row.buy.unit]}`}
                       </td>
                       <td className="num">{row.cost === null ? '–' : cash(row.cost)}</td>
                     </tr>
@@ -356,20 +469,21 @@ export function Calculator({ signedIn, rates }: { signedIn: boolean; rates: Rate
           <div className="actions">
             {signedIn && (
               <>
-                <button type="button" className="solid" disabled={busy || Boolean(error)} onClick={() => saveRecipe(false)}>
-                  {draft.recipeId ? 'Save changes' : 'Save recipe'}
+                <button type="button" className="solid" id="save" disabled={busy || Boolean(error)} onClick={() => saveRecipe(false)}>
+                  {draft.recipeId ? c.saveChanges : c.save}
                 </button>
-                {draft.recipeId && <button type="button" disabled={busy || Boolean(error)} onClick={() => saveRecipe(true)}>Save as new</button>}
-                <button type="button" disabled={busy || !priced} onClick={logBatch}>Log this batch</button>
-                <button type="button" disabled={busy || !priced} onClick={savePrices}>Save prices</button>
+                {draft.recipeId && <button type="button" disabled={busy || Boolean(error)} onClick={() => saveRecipe(true)}>{c.saveNew}</button>}
+                <button type="button" id="log" disabled={busy || !priced} onClick={logBatch}>{c.log}</button>
+                <button type="button" id="save-prices" disabled={busy || !priced} onClick={savePrices}>{c.savePrices}</button>
               </>
             )}
-            <button type="button" className="primary" id="copy" onClick={copy}>Copy shopping list</button>
-            <button type="button" onClick={() => window.print()}>Print</button>
+            <button type="button" className="primary" id="copy" onClick={copy}>{c.copy}</button>
+            <button type="button" id="download" onClick={() => downloadRecipe(draft)}>{c.download}</button>
+            <button type="button" onClick={() => window.print()}>{c.print}</button>
           </div>
           <p className={status.bad ? 'error' : 'note'} id="status" role="status">{status.text}</p>
           {!signedIn && (
-            <p className="note"><Link href="/signup" className="text-link">Create a free account</Link> to save recipes, prices and batch history.</p>
+            <p className="note"><Link href="/signup" className="text-link">{c.account[0]}</Link>{c.account[1]}</p>
           )}
         </div>
       </section>

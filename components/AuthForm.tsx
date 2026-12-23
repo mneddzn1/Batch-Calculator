@@ -2,32 +2,47 @@
 
 import { useActionState } from 'react';
 import type { AuthState } from '@/app/auth/actions';
+import { useI18n } from './I18n';
 
 type Props = {
   action: (state: AuthState, form: FormData) => Promise<AuthState>;
   button: string; next?: string; email?: boolean; password?: 'current-password' | 'new-password'; notice?: string;
+  /** Show the username box, with this value in it. */
+  username?: string;
+  /** Keep the form on screen after it worked. */
+  stay?: boolean;
 };
 
-export function AuthForm({ action, button, next, email = true, password, notice }: Props) {
+export function AuthForm({ action, button, next, email = true, password, notice, username, stay }: Props) {
+  const { t } = useI18n();
   const [state, submit, pending] = useActionState(action, {});
-  if (state.message) return <p className="hint" role="status">{state.message}</p>;
+  if (state.message && !stay) return <p className="hint" role="status">{state.message}</p>;
   return (
     <form action={submit} className="auth-form">
       {next && <input type="hidden" name="next" value={next} />}
+      {username !== undefined && (
+        <div>
+          <label htmlFor="username">{t.auth.username}</label>
+          <input id="username" name="username" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} required
+            minLength={3} maxLength={20} defaultValue={state.username ?? username} aria-describedby="username-hint" />
+          <small id="username-hint" className="field-hint">{t.auth.usernameHint}</small>
+        </div>
+      )}
       {email && (
         <div>
-          <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" required defaultValue={state.email} />
+          <label htmlFor="email">{t.auth.email}</label>
+          <input id="email" name="email" type="email" dir="ltr" autoComplete="email" required defaultValue={state.email} />
         </div>
       )}
       {password && (
         <div>
-          <label htmlFor="password">{password === 'new-password' ? 'Password (8 characters or more)' : 'Password'}</label>
-          <input id="password" name="password" type="password" autoComplete={password} required
+          <label htmlFor="password">{password === 'new-password' ? t.auth.newPassword : t.auth.password}</label>
+          <input id="password" name="password" type="password" dir="ltr" autoComplete={password} required
             minLength={password === 'new-password' ? 8 : undefined} />
         </div>
       )}
-      <button type="submit" className="solid" disabled={pending}>{pending ? 'Please wait...' : button}</button>
+      <button type="submit" className="solid" disabled={pending}>{pending ? t.auth.wait : button}</button>
+      {state.message && <p className="note" role="status">{state.message}</p>}
       <p className="error" role="alert">{state.error ?? notice}</p>
     </form>
   );

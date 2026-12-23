@@ -1,21 +1,25 @@
 import { must, withUser } from '@/lib/api';
+import { isUpgraded } from '@/lib/supabase';
+import type { StockItem } from '@/lib/types';
 import { parseBatch } from '@/lib/validate';
-
-export async function GET() {
-  return withUser(async ({ db }) => ({
-    batches: must(await db.from('batches').select('*').order('made_at', { ascending: false }).limit(200)),
-  }));
-}
 
 export async function POST(request: Request) {
   return withUser(async ({ db }) => {
-    const batch = parseBatch(await request.json());
+    const body = await request.json();
+    const upgraded = await isUpgraded(db);
+    // The stock comes from the database, not from the browser, so it is always the latest.
+    const stock: StockItem[] = upgraded ? must(await db.from('stock_items').select('id, name, amount, unit')) : [];
+    const { batch, stockChanges } = parseBatch(body, stock);
     // The recipe may have been deleted since it was opened. Keep the batch anyway.
     if (batch.recipe_id) {
       const found = must(await db.from('recipes').select('id').eq('id', batch.recipe_id));
       if (!found.length) batch.recipe_id = null;
     }
-    must(await db.from('batches').insert(batch).select('id'));
-    return { ok: true };
+    if (upgraded) must(await db.rpc('log_batch', { p_batch: batch, p_stock: stockChanges }));
+    else {
+      const { other_costs: _, ...old } = batch;
+      must(await db.from('batches').insert(old).select('id'));
+    }
+    return { stock: upgraded && stockChanges.length > 0 };
   });
 }

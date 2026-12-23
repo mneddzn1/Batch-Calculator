@@ -1,68 +1,75 @@
 import { Calculator } from '@/components/Calculator';
+import { Heading } from '@/components/Heading';
 import { HeroDemo } from '@/components/HeroDemo';
 import { Wordmark } from '@/components/Wordmark';
 import calc from '@/lib/calc.js';
 import { firstDemo } from '@/lib/demo';
-import { fmt, money } from '@/lib/format';
+import { money, percent, quantity } from '@/lib/format';
+import type { Dict, Lang } from '@/lib/i18n';
+import { getLang } from '@/lib/lang';
 import { getRates } from '@/lib/rates';
-import { getSession } from '@/lib/supabase';
+import { getSession, isUpgraded } from '@/lib/supabase';
+import type { StockItem } from '@/lib/types';
 
 /** Real numbers for the hero animation, from the same math and demo as the calculator. */
-function heroExample() {
-  const d = firstDemo();
+function heroExample(lang: Lang, t: Dict) {
+  const d = firstDemo(lang);
   const batch = calc.calculateBatch({
     bottles: Number(d.bottles), bottleMl: d.bottleMl, overagePct: Number(d.overage), ingredients: d.ingredients,
+    otherCosts: Number(d.energyCost) + Number(d.deliveryCost) + Number(d.laborCost),
   });
   const profit = calc.calculateProfit({ ...batch, costPerBottle: batch.costPerBottleExact, sellingPrice: d.sellingPrice });
   const [lemon, sugar] = d.ingredients;
   return {
     inputs: [
-      { label: 'Lemon', value: `${lemon.amount} ${lemon.unit}` },
-      { label: 'Sugar', value: `${sugar.amount} ${sugar.unit}` },
-      { label: 'Price', value: `${d.sellingPrice} ${d.currency}` },
+      { label: t.hero.lemon, value: quantity(Number(lemon.amount), lemon.unit, lang) },
+      { label: t.hero.sugar, value: quantity(Number(sugar.amount), sugar.unit, lang) },
+      { label: t.hero.price, value: money(Number(d.sellingPrice), d.currency, lang) },
     ],
     results: [
-      { label: 'Cost', value: money(batch.costPerBottleExact, d.currency) },
-      { label: 'Profit', value: money(profit?.profitPerBottle ?? 0, d.currency) },
-      { label: 'Margin', value: `${fmt(profit?.marginPct ?? 0, 1)}%` },
+      { label: t.hero.cost, value: money(batch.costPerBottleExact, d.currency, lang) },
+      { label: t.hero.profit, value: money(profit?.profitPerBottle ?? 0, d.currency, lang) },
+      { label: t.hero.margin, value: percent(profit?.marginPct ?? 0, lang) },
     ],
   };
 }
 
 export default async function Home() {
-  const [{ user }, rates] = await Promise.all([getSession(), getRates()]);
+  const [{ db, user }, rates, { lang, t }] = await Promise.all([getSession(), getRates(), getLang()]);
+  const stock: StockItem[] = user && (await isUpgraded(db))
+    ? (await db!.from('stock_items').select('id, name, amount, unit').gt('amount', 0)).data ?? [] : [];
   return (
     <>
       <header className="hero" id="top">
         <div className="hero-body">
           <div className="hero-copy">
-            <span className="mono eyebrow">For small-batch drink makers</span>
-            <h1 className="serif">Precisely calculate what <span className="accent-italic">makes your blend</span> profitable.</h1>
-            <p className="mono">Type what goes into one bottle, how the shop sells it, and your selling price. Get exactly what to buy, what each bottle really costs, and what you earn.</p>
+            <span className="mono eyebrow">{t.hero.eyebrow}</span>
+            <Heading as="h1" parts={t.hero.title} />
+            <p>{t.hero.text}</p>
             <div className="actions">
-              <a href="#inputs" className="btn primary">Start batching</a>
-              <a href="#results" className="btn">See profit</a>
+              <a href="#inputs" className="btn primary">{t.hero.start}</a>
+              <a href="#results" className="btn">{t.hero.see}</a>
             </div>
           </div>
-          <HeroDemo {...heroExample()} />
+          <HeroDemo {...heroExample(lang, t)} />
         </div>
         <div className="specs-bar">
           <div className="group">
-            <div className="mono"><small>Format</small>Any bottle size</div>
-            <div className="mono"><small>Units</small>mg · g · kg · ml · L · pcs</div>
+            <div className="mono"><small>{t.hero.format}</small>{t.hero.anySize}</div>
+            <div className="mono"><small>{t.hero.units}</small><span className="unit-list">{t.hero.unitList}</span></div>
           </div>
-          <div className="mono eyebrow">Rounds up · never short</div>
+          <div className="mono eyebrow">{t.hero.rounds}</div>
         </div>
         <Wordmark />
       </header>
-      <Calculator signedIn={Boolean(user)} rates={rates} />
+      <Calculator signedIn={Boolean(user)} rates={rates} stock={stock} />
       <footer>
         <div className="top">
           <div>
-            <h2 className="serif">Build your <span className="accent-italic">next batch.</span></h2>
-            <p className="mono eyebrow">Made for small-scale drink production.</p>
+            <Heading parts={t.footer.title} />
+            <p className="mono eyebrow">{t.footer.text}</p>
           </div>
-          <a href="#inputs" className="btn primary">Back to calculator</a>
+          <a href="#inputs" className="btn primary">{t.footer.back}</a>
         </div>
         <div className="rule" />
         <Wordmark faint />

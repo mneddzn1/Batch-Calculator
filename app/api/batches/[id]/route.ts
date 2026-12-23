@@ -1,10 +1,34 @@
-import { must, NotFound, withUser } from '@/lib/api';
-import { parseId } from '@/lib/validate';
+import { must, notFound, withUser } from '@/lib/api';
+import { isUpgraded } from '@/lib/supabase';
+import { parseId, parseSold } from '@/lib/validate';
 
-export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+type Context = { params: Promise<{ id: string }> };
+
+// Saves how many bottles of this batch were really sold.
+export async function PATCH(request: Request, { params }: Context) {
   return withUser(async ({ db }) => {
-    const rows = must(await db.from('batches').delete().eq('id', parseId((await params).id)).select('id'));
-    if (!rows.length) throw new NotFound('Batch not found');
+    const id = parseId((await params).id);
+    const [batch] = must(await db.from('batches').select('*').eq('id', id));
+    if (!batch) throw notFound();
+    const sold = parseSold(await request.json(), batch.bottles);
+    must(await db.from('batches').update({ bottles_sold: sold }).eq('id', id).select('id'));
+    if (sold === batch.bottles && batch.bottles_sold < sold && batch.selling_price !== null) {
+      const profit = sold * batch.selling_price - batch.cost_per_bottle * batch.bottles;
+      must(await db.from('notifications').insert({
+        type: 'sold', data: { recipe: batch.recipe_name, profit: Math.round(profit * 100) / 100, currency: batch.currency },
+      }).select('id'));
+    }
+    return { ok: true };
+  });
+}
+
+export async function DELETE(_: Request, { params }: Context) {
+  return withUser(async ({ db }) => {
+    const id = parseId((await params).id);
+    const done = (await isUpgraded(db))
+      ? (await db.rpc('delete_batch', { p_id: id }).then(({ data, error }) => { if (error) throw new Error(error.message); return data === true; }))
+      : must(await db.from('batches').delete().eq('id', id).select('id')).length > 0;
+    if (!done) throw notFound();
     return { ok: true };
   });
 }

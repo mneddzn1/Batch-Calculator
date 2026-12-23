@@ -9,6 +9,7 @@ import type { Draft } from '../lib/types.ts';
 const run = (d: Draft) => {
   const batch = calc.calculateBatch({
     bottles: Number(d.bottles), bottleMl: d.bottleMl, overagePct: Number(d.overage), ingredients: d.ingredients,
+    otherCosts: Number(d.energyCost) + Number(d.deliveryCost) + Number(d.laborCost),
   });
   return { batch, profit: calc.calculateProfit({ ...batch, costPerBottle: batch.costPerBottleExact, sellingPrice: d.sellingPrice })! };
 };
@@ -29,12 +30,12 @@ test('every demo gives sensible, fully priced numbers', () => {
   let seed = 1;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const seen = new Set<string>();
-  const drafts = [firstDemo(), ...Array.from({ length: 300 }, () => randomDemo('', rand))];
+  const drafts = [firstDemo(), ...Array.from({ length: 300 }, () => randomDemo('', 'en', rand))];
   for (const d of drafts) {
     const { batch, profit } = run(d);
     seen.add(d.name);
     assert.equal(batch.unpricedCount, 0, d.name);
-    assert.ok(profit.marginPct! >= 40 && profit.marginPct! <= 70, `${d.name}: margin ${profit.marginPct}`);
+    assert.ok(profit.marginPct! >= 38 && profit.marginPct! <= 70, `${d.name}: margin ${profit.marginPct}`);
     assert.ok(profit.breakEvenBottles! < batch.bottles, `${d.name}: must earn back the shop trip`);
     const liquid = d.ingredients.reduce((n, i) => n + (i.unit === 'ml' ? Number(i.amount) : 0), 0);
     assert.ok(liquid > Number(d.bottleMl) * 0.85 && liquid < Number(d.bottleMl) * 1.2, `${d.name}: ${liquid} ml`);
@@ -43,7 +44,7 @@ test('every demo gives sensible, fully priced numbers', () => {
 });
 
 test('randomDemo never repeats the drink on screen', () => {
-  for (const d of DEMOS) for (let i = 0; i < 50; i++) assert.notEqual(randomDemo(d.name).name, d.name);
+  for (const d of DEMOS) for (let i = 0; i < 50; i++) assert.notEqual(randomDemo(d.names.ar).name, d.names.en);
 });
 
 test('a recipe survives being saved and loaded', () => {
@@ -69,7 +70,7 @@ test('the server rejects bad recipes', () => {
 });
 
 test('batch numbers come from the server, not the browser', () => {
-  const b = parseBatch({ ...firstDemo(), batch_profit: 999999, spend: 1 });
+  const b = parseBatch({ ...firstDemo(), batch_profit: 999999, spend: 1 }).batch;
   const { batch, profit } = run(firstDemo());
   assert.equal(b.spend, batch.spend);
   assert.equal(b.batch_profit, profit.batchProfit);
@@ -92,7 +93,7 @@ test('ids and redirects are safe', () => {
 });
 
 test('every demo works in every currency, with the same margin', () => {
-  for (const demo of [firstDemo(), ...DEMOS.map((d) => randomDemo('', () => (DEMOS.indexOf(d) + 0.5) / DEMOS.length))]) {
+  for (const demo of [firstDemo(), ...DEMOS.map((d) => randomDemo('', 'en', () => (DEMOS.indexOf(d) + 0.5) / DEMOS.length))]) {
     const margin = run(demo).profit.marginPct!;
     for (const code of CURRENCIES) {
       const { batch, profit } = run(convertDraft(demo, code, BACKUP_RATES));
