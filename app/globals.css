@@ -738,6 +738,9 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   .stat.hi b { margin: 0; }
   .stat.hi b, html[lang='ar'] .stat.hi b { display: block; font-size: min(34px, calc(var(--vw) * 78 / var(--len))); line-height: 1.2; margin-top: 2px; }
   html[lang='ar'] .stat.hi b { line-height: 1.5; }
+  /* On the History page the one big number is alone, so it gets the whole line */
+  .page .stat.hi { grid-column: 1 / -1; }
+  .page .stat.hi b, html[lang='ar'] .page .stat.hi b { font-size: 32px; }
   .stats.three { grid-template-columns: 1fr; }
   .stats.three .stat { border-bottom: 0; flex-wrap: nowrap; }
   .tip { margin-top: 0; }
