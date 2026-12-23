@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import type { AuthError } from '@supabase/supabase-js';
 import { errorText } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
 import { allow, visitorIp } from '@/lib/rate-limit';
@@ -35,14 +36,27 @@ async function tooFast(action: string, email: string, perIp: number, perEmail: n
   return !byIp || !byEmail;
 }
 
+/**
+ * Waits for the work, but never answers sooner than `ms`. Sending a real email takes longer
+ * than skipping one, so a quick answer would give away that an address has no account.
+ */
+async function steady<T>(ms: number, work: Promise<T>): Promise<T> {
+  const [result] = await Promise.all([work, new Promise((done) => setTimeout(done, ms))]);
+  return result;
+}
+const LOGIN_MS = 1000;
+const MAIL_MS = 3000;
+
 export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
   const { t } = await getLang();
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
   const email = field(form, 'email').trim().slice(0, 254);
   if (await tooFast('login', email, 30, 10, 600)) return { email, error: t.auth.tooMany };
+  const started = Date.now();
   const { error } = await db.auth.signInWithPassword({ email, password: field(form, 'password').slice(0, 72) });
   if (error) {
+    await steady(LOGIN_MS - (Date.now() - started), Promise.resolve());
     if (error.code === 'email_not_confirmed') return { email, error: t.auth.unconfirmed, mail: 'signup' };
     if (error.status === 429) return { email, error: t.auth.tooMany };
     return { email, error: t.auth.wrong, field: 'login' };
@@ -65,11 +79,13 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   }
   if (password.length < 8) return { email, username, error: t.auth.short, field: 'password' };
   const next = safePath(form.get('next'));
-  const { data, error } = await db.auth.signUp({
+  const { data, error } = await steady(MAIL_MS, db.auth.signUp({
     email, password,
     options: { data: username ? { username } : undefined, emailRedirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
-  });
+  }));
   if (error) {
+    // This address got its link less than a minute ago. Someone with an account never gets this error, so it must look the same.
+    if (/for security purposes/i.test(error.message)) return { message: t.auth.confirm(email), email, mail: 'signup' };
     // Does not say whether the email has an account, so nobody can use this to look people up.
     if (error.status === 429) return { email, username, error: t.auth.tooMany };
     console.warn('Sign-up failed', error.code);
@@ -114,10 +130,11 @@ export async function sendReset(_: AuthState, form: FormData): Promise<AuthState
   if (!db) return { error: t.auth.notReady };
   const email = field(form, 'email').trim().slice(0, 254);
   if (await tooFast('reset', email, 10, 5, 3600)) return { email, error: t.auth.tooMany };
-  const { error } = await db.auth.resetPasswordForEmail(email, {
+  const { error } = await steady(MAIL_MS, db.auth.resetPasswordForEmail(email, {
     redirectTo: `${await siteUrl()}/auth/confirm?next=/account/password`,
-  });
-  if (error) return { email, error: t.auth.resetFailed };
+  }));
+  // Only an address with an account can fail here, so the visitor must not see the difference.
+  if (error) console.warn('Reset email not sent', error.code);
   return { message: t.auth.resetSent(email), email, mail: 'reset' };
 }
 
@@ -134,12 +151,11 @@ export async function sendAgain(_: ResendState, form: FormData): Promise<ResendS
   const email = field(form, 'email').trim().slice(0, 254);
   if (await tooFast('again', email, 10, 5, 3600)) return { error: t.auth.mailLimit };
   const site = await siteUrl();
-  const { error } = field(form, 'kind') === 'reset'
-    ? await db.auth.resetPasswordForEmail(email, { redirectTo: `${site}/auth/confirm?next=/account/password` })
-    : await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${site}/auth/confirm?next=/` } });
-  if (!error) return { sentAt: Date.now() };
-  console.warn('Email not sent again', error.code);
-  return { error: error.status === 429 ? t.auth.mailLimit : t.auth.resetFailed };
+  const { error } = await steady<{ error: AuthError | null }>(MAIL_MS, field(form, 'kind') === 'reset'
+    ? db.auth.resetPasswordForEmail(email, { redirectTo: `${site}/auth/confirm?next=/account/password` })
+    : db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${site}/auth/confirm?next=/` } }));
+  if (error) console.warn('Email not sent again', error.code);
+  return { sentAt: Date.now() };
 }
 
 export async function changePassword(_: AuthState, form: FormData): Promise<AuthState> {

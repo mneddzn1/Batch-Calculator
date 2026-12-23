@@ -113,3 +113,19 @@ test('nobody can double a limit by timing it', () => {
   assert.equal(burst(50, 400_000), 10); // much later, everything is
   assert.ok(l.allow('b', 10, 60_000, 1_000)); // other people are not affected
 });
+
+test('a username cannot look like another one', () => {
+  for (const s of ['\u0430dmin', '\uff21dmin', '\u1d00dmin', 'adm\u0131n', 'admin\u200b', 'ad\u202emin', 'admi\u0144', 'a'.repeat(52)]) {
+    assert.throws(() => parseUsername(s), InputError, JSON.stringify(s));
+  }
+  // The Kelvin sign turns into a plain k, so it is the same name and not a second one.
+  assert.equal(parseUsername('\u212Aarim'), 'karim');
+});
+
+test('special object names in the data change nothing', () => {
+  const item = (name: string) => `{"name":"${name}","amount":1,"unit":"g","packSize":3,"packUnit":"g","packPrice":1,"__proto__":{"admin":1}}`;
+  const body = JSON.parse(`{"name":"x","bottles":1,"bottleMl":1,"currency":"EGP","__proto__":{"admin":1},"constructor":{"prototype":{"admin":1}},"ingredients":[${item('__proto__')},${item('constructor')}]}`);
+  const { stockChanges } = parseBatch(body);
+  assert.equal(({} as Record<string, unknown>).admin, undefined);
+  assert.deepEqual(stockChanges.map((c) => c.name), ['__proto__', 'constructor']);
+});

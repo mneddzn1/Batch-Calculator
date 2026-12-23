@@ -10,8 +10,8 @@ const counts = new RollingLimit();
 /** Counts one try. Returns false when there were too many in the time window. */
 export const allow = (key: string, limit: number, seconds: number) => counts.allow(key, limit, seconds * 1000);
 
-/** The visitor's address. Vercel sets this header itself, so a visitor cannot fake it. */
+/** The visitor's address. Vercel always overwrites this header, so a visitor cannot fake it. */
 export async function visitorIp(): Promise<string> {
   const h = await headers();
-  return h.get('x-vercel-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || 'local';
+  return h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || 'local';
 }

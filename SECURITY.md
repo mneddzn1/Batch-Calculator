@@ -13,7 +13,10 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 | Stolen logins | The login cookie is hidden from scripts and only sent over HTTPS | by hand |
 | Fake requests from other sites (CSRF) | The API refuses any request that did not come from this site | by hand |
 | Fake links in emails | The address comes from Vercel, never from the request | code review |
-| Flooding someone's inbox with the "send again" button | 5 emails an hour to one address, 10 an hour per visitor, and Supabase allows one a minute. The answer is the same whether or not the address has an account. | `app/auth/actions.ts` |
+| Flooding someone's inbox with the "send again" button | 5 emails an hour to one address, 10 an hour per visitor, and Supabase allows one a minute. | `app/auth/actions.ts` |
+| Finding out who has an account | Login, sign-up and email forms give the same answer, after the same waiting time, whether or not an address has an account. Failed emails are only written in the server log. | by hand |
+| Look-alike usernames (Unicode) | Only `a-z`, `0-9` and `_`, checked in the app and again in the database | `tests/security.test.ts` |
+| Faked visitor address | Read from the one header Vercel always overwrites | code review |
 | Signing up someone else for the newsletter | Only a logged-in account can subscribe, only with its own confirmed email, and it can leave with one press. Nobody can read the list. **This needs "Confirm email" to be on in Supabase.** | `tests/rls_newsletter.sql` |
 | Unwanted messages | 30 a day per sender, and anyone can block a sender. A block follows the account, not the username. | `tests/rls_newsletter.sql` |
 | Trying confirmation links or password changes again and again | 20 links per address every 10 minutes, 5 password changes an hour | by hand |
