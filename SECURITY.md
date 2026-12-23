@@ -7,7 +7,7 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 | SQL injection | Values are never joined into SQL. Every input is checked by type first. | `tests/security.test.ts` |
 | Reading other people's data | Row level security in the database itself, so even a bug in the app cannot leak it | `tests/rls.sql`, `tests/rls_sharing.sql` |
 | Stolen emails and passwords | They live in Supabase's own area, which the app cannot read. Passwords are stored as bcrypt hashes. | `tests/rls.sql` |
-| Password guessing | 10 tries per email and 30 per address every 10 minutes, plus a firewall limit | by hand |
+| Password guessing | 10 tries per email and 30 per address every 10 minutes | by hand |
 | Zip, XML, Excel and PDF bombs | Files are opened in the uploader's own browser and never reach the server. Every step also has a size limit. | `tests/security.test.ts` |
 | Harmful scripts (XSS) | React shows text as text. A strict content policy blocks any script that is not ours. | by hand |
 | Stolen logins | The login cookie is hidden from scripts and only sent over HTTPS | by hand |
@@ -25,6 +25,6 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 ## Known limits
 
 - The app's own per-minute counters are kept per server, so they are a brake and not an exact limit.
-- A very large attack (DDoS) is handled by Vercel, not by this code.
+- A very large attack (DDoS) is handled by Vercel, not by this code. A rate limit rule in the Vercel firewall is recommended.
 
 Found a problem? Please report it privately to the owner, not in a public issue.

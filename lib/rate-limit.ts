@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 
 // Slows down anyone who tries something too often, such as guessing passwords.
 // Counts live in memory, so each server counts for itself. Supabase has its own
-// login limits, and the Vercel firewall limits the whole site.
+// login limits. A rate limit rule in the Vercel firewall can cover the whole site.
 const counts = new Map<string, { n: number; until: number }>();
 
 /** Counts one try. Returns false when there were too many in the time window. */
