@@ -1,6 +1,6 @@
 // Contact details for section 4. Change them here and they change on the whole site.
-// These are demo ones and none of them is a link. The phone number is one digit
-// short on purpose, so nobody real gets called.
+// The email is real. The phone number is a demo one: it is one digit short on purpose,
+// so nobody real gets called. The social media buttons are demo ones too.
 export const CONTACT = {
   phone: '010 555 0123',
   email: 'support.batch@gmail.com',

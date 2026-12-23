@@ -20,6 +20,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <GoogleButton next={upgraded && next === '/' ? '/account' : next} />
       <AuthForm action={signUp} button={t.auth.create} password="new-password" next={next} username={upgraded ? '' : undefined} />
       <p className="note">{t.auth.have} <FastLink className="text-link" href={next === '/' ? '/login' : `/login?next=${encodeURIComponent(next)}`}>{t.auth.logIn}</FastLink></p>
+      <p className="note"><FastLink className="text-link" href="/privacy">{t.privacy}</FastLink></p>
     </PageShell>
   );
 }

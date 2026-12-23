@@ -15,8 +15,9 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 - **Saved recipes**, a **price book**, and **batch history** with real sales
 - **Stock:** leftovers from one batch come off the next shopping list
 - **Sharing** recipes by username with a short **message**, and **notifications** for price changes and sales
-- **Newsletter** for accounts with a confirmed email, and a contact section (its phone, email and social links are demo ones, change them in `lib/contact.ts`)
+- **Newsletter** for accounts with a confirmed email, and a contact section (its phone number and social links are demo ones, change them in `lib/contact.ts`)
 - **English and Arabic**, right to left
+- **Privacy policy** at `/privacy`, in both languages
 
 ## How it is built
 

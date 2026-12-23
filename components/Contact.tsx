@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { CONTACT, SOCIAL } from '@/lib/contact';
+import { FastLink } from './FastLink';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
 import { Newsletter } from './Newsletter';
 import { Pour } from './Pour';
 import { Wordmark } from './Wordmark';
 
-/** Section 4: newsletter, social media and support. The contact details are demo ones, from lib/contact.ts. */
+/** Section 4: newsletter, social media and support. The phone number and social links are demo ones, see lib/contact.ts. */
 export function Contact({ email, subscribed }: { email: string | null; subscribed: boolean }) {
   const { t } = useI18n();
   const c = t.contact;
@@ -41,6 +42,7 @@ export function Contact({ email, subscribed }: { email: string | null; subscribe
         </div>
         <div className="contact-end">
           <span>{c.made}</span>
+          <FastLink href="/privacy">{t.privacy}</FastLink>
           <a href="#inputs">{c.back}</a>
         </div>
       </div>
