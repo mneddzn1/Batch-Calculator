@@ -11,6 +11,7 @@ export function ShareButton({ recipeId, name, hasUsername }: { recipeId: string;
   const r = t.recipes;
   const [open, setOpen] = useState(false);
   const [username, setUsername] = useState('');
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; bad?: boolean; choose?: boolean }>({ text: '' });
 
@@ -18,10 +19,11 @@ export function ShareButton({ recipeId, name, hasUsername }: { recipeId: string;
     e.preventDefault();
     setBusy(true);
     try {
-      const sent = await api<{ username: string }>('/api/shares', 'POST', { recipeId, username });
+      const sent = await api<{ username: string }>('/api/shares', 'POST', { recipeId, username, note });
       setStatus({ text: r.sent(sent.username) });
       setOpen(false);
       setUsername('');
+      setNote('');
     } catch (err) {
       setStatus({ text: errorText(err), bad: true, choose: err instanceof ApiError && err.code === 'needUsername' });
     } finally {
@@ -40,8 +42,10 @@ export function ShareButton({ recipeId, name, hasUsername }: { recipeId: string;
   return (
     <form className="share open" onSubmit={submit}>
       <label htmlFor={`share-${recipeId}`}>{r.shareWith}</label>
+      <input id={`share-${recipeId}`} dir="ltr" autoFocus required autoCapitalize="none" spellCheck={false} autoComplete="off" maxLength={21} value={username} onChange={(e) => setUsername(e.target.value)} />
+      <label htmlFor={`note-${recipeId}`}>{r.note}</label>
+      <textarea id={`note-${recipeId}`} dir="auto" rows={2} maxLength={280} placeholder={r.noteEg} value={note} onChange={(e) => setNote(e.target.value)} />
       <div>
-        <input id={`share-${recipeId}`} dir="ltr" autoFocus required autoCapitalize="none" spellCheck={false} autoComplete="off" maxLength={21} value={username} onChange={(e) => setUsername(e.target.value)} />
         <button type="submit" className="solid" disabled={busy}>{r.send}</button>
         <button type="button" onClick={() => setOpen(false)}>{r.cancel}</button>
       </div>

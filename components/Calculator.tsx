@@ -15,6 +15,8 @@ import { CurrencySelect } from './CurrencySelect';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
 import { ItemRow } from './ItemRow';
+import { Pour } from './Pour';
+import { Roll } from './Roll';
 
 // Same key as the first version of BATCH, so lists people already saved still load.
 const STORAGE_KEY = 'batch-calculator-v2';
@@ -79,6 +81,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
   const [busy, setBusy] = useState(false);
   const [useStock, setUseStock] = useState(true);
   const [target, setTarget] = useState('50');
+  const [bar, setBar] = useState(false);
   const itemsRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -101,6 +104,18 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     }).catch((e) => active && setUploadError(errorText(e)));
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
+
+  // On a phone, the profit bar stays at the bottom while you type, and leaves when the real results show up.
+  useEffect(() => {
+    const parts = ['inputs', 'items', 'results'].map((id) => document.getElementById(id)!);
+    const visible = new Map<Element, boolean>();
+    const watch = new IntersectionObserver((entries) => {
+      for (const e of entries) visible.set(e.target, e.isIntersecting);
+      setBar(!visible.get(parts[2]) && (visible.get(parts[0]) || visible.get(parts[1])) === true);
+    }, { rootMargin: '-35% 0px -12% 0px' });
+    parts.forEach((p) => watch.observe(p));
+    return () => watch.disconnect();
   }, []);
 
   function clearMessages() {
@@ -321,7 +336,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     </div>
   );
   const stat = (text: string, value: string, tone = '') => (
-    <div className={`stat ${tone}`}><span>{text}</span><b>{value}</b></div>
+    <div className={`stat ${tone}`}><span>{text}</span><Roll value={value} /></div>
   );
   const tone = (n: number | undefined) => (n !== undefined && n < 0 ? 'hi loss' : 'hi');
   const messages = note.length ? note : isDemo ? [c.demoNote(draft.name)] : [];
@@ -330,7 +345,8 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
 
   return (
     <>
-      <section className="section" id="inputs">
+      <section className="section sec" id="inputs">
+        <Pour />
         <div className="wrap">
           <div className="split">
             <div>
@@ -371,11 +387,15 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
             </div>
           </div>
 
-          <div className="step">
-            <span className="mono eyebrow">{c.s2}</span>
-            <Heading parts={c.h2} />
-            <p className="hint">{c.hint}</p>
-          </div>
+        </div>
+      </section>
+
+      <section className="section alt sec" id="items">
+        <Pour />
+        <div className="wrap">
+          <span className="mono eyebrow">{c.s2}</span>
+          <Heading parts={c.h2} />
+          <p className="hint">{c.hint}</p>
           <div className="ing-head" aria-hidden="true">
             <div>{c.item}</div><div>{c.perBottle}</div><div>{c.unit}</div><div>{c.shopPack}</div><div>{c.packUnit}</div><div>{c.packPrice}</div><div />
           </div>
@@ -409,7 +429,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
           <p className="error" id="error" role="alert">{error}</p>
         </div>
         {profit && (
-          <a href="#results" className="mini-bar" aria-label={t.hero.see}>
+          <a href="#results" className={`mini-bar${bar ? ' show' : ''}`} tabIndex={bar ? undefined : -1} aria-hidden={!bar} aria-label={t.hero.see}>
             <span><small>{t.hero.cost}</small>{cash(result!.costPerBottleExact)}</span>
             <span><small>{t.hero.profit}</small>{cash(profit.profitPerBottle)}</span>
             <span><small>{t.hero.margin}</small>{profit.marginPct != null ? percent(profit.marginPct) : '–'}</span>
@@ -417,7 +437,8 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
         )}
       </section>
 
-      <section className="section alt" id="results">
+      <section className="section sec" id="results">
+        <Pour />
         <div className="wrap">
           <span className="mono eyebrow">{c.s3}</span>
           <Heading parts={c.h3} />
@@ -435,7 +456,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
               </div>
               {tip && <p className="note tip">{tip}</p>}
               {priced && (
-                <div className="suggest" id="suggest">
+                <div className="suggest rise" id="suggest">
                   <span>{c.suggest[0]} <input aria-label={c.suggestLabel} type="number" min="0" max="95" inputMode="decimal" value={target}
                     onChange={(e) => setTarget(e.target.value)} />%{suggested !== null && <>{c.suggest[1]} <b>{cash(suggested)}</b></>}</span>
                   {suggested !== null
@@ -446,7 +467,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
               {matchingStock.length > 0 && (
                 <label className="check"><input type="checkbox" checked={useStock} onChange={(e) => setUseStock(e.target.checked)} />{c.useStock}</label>
               )}
-              <table>
+              <table className="shopping">
                 <thead><tr><th>{c.item}</th><th className="num">{c.need}</th><th className="num">{c.buy}</th><th className="num">{c.cost}</th></tr></thead>
                 <tbody>
                   {result.rows.length === 0 && (
@@ -455,15 +476,15 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
                   {result.rows.map((row, i) => (
                     <tr key={i}>
                       <td>{row.name}{row.fromStock.amount > 0 && <small>{c.inStock(quantity(row.fromStock.amount, row.fromStock.unit))}</small>}</td>
-                      <td className="num">{quantity(row.exact.amount, row.exact.unit)}</td>
-                      <td className="num buy">
+                      <td className="num need" data-label={c.need}>{quantity(row.exact.amount, row.exact.unit)}</td>
+                      <td className="num buy" data-label={c.buy}>
                         {(row.packs ? row.packs.count : row.buy.amount) === 0 && row.exact.amount > 0 ? <span className="none">{c.nothingToBuy}</span>
                           : row.packs ? (
                             <>{packs(row.packs.count, row.packs.size.amount, row.packs.size.unit)}
                               <small>{c.left(quantity(row.packs.leftover.amount, row.packs.leftover.unit))}</small></>
                           ) : `${fmt(row.buy.amount)} ${t.units[row.buy.unit]}`}
                       </td>
-                      <td className="num">{row.cost === null ? '–' : cash(row.cost)}</td>
+                      <td className="num cost">{row.cost === null ? '–' : cash(row.cost)}</td>
                     </tr>
                   ))}
                 </tbody>

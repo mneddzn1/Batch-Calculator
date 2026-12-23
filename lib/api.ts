@@ -60,7 +60,7 @@ export const notFound = () => new InputError('notFound', 'Not found');
 
 // Error codes our database functions use for things the user can fix.
 const DB_CODES: Record<string, string> = {
-  P0002: 'notFound', BT001: 'needUsername', BT002: 'noUser', BT003: 'self', BT004: 'shareLimit', BT005: 'full',
+  P0002: 'notFound', BT001: 'needUsername', BT002: 'noUser', BT003: 'self', BT004: 'shareLimit', BT005: 'full', BT006: 'email', BT007: 'slowDown',
 };
 
 /** Returns the data, or throws if the database reported an error. */

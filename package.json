@@ -17,9 +17,9 @@
   "dependencies": {
     "@fontsource-variable/el-messiri": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
-    "@fontsource-variable/noto-naskh-arabic": "^5.3.1",
+    "@fontsource/alexandria": "^5.3.1",
     "@fontsource/courier-prime": "^5.3.1",
-    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/el-messiri": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "fflate": "^0.8.4",

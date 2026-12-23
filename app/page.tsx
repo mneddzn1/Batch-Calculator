@@ -1,6 +1,8 @@
 import { Calculator } from '@/components/Calculator';
+import { Contact } from '@/components/Contact';
 import { Heading } from '@/components/Heading';
 import { HeroDemo } from '@/components/HeroDemo';
+import { ScrollEffects } from '@/components/ScrollEffects';
 import { Wordmark } from '@/components/Wordmark';
 import calc from '@/lib/calc.js';
 import { firstDemo } from '@/lib/demo';
@@ -63,17 +65,8 @@ export default async function Home() {
         <Wordmark />
       </header>
       <Calculator signedIn={Boolean(user)} rates={rates} stock={stock} />
-      <footer>
-        <div className="top">
-          <div>
-            <Heading parts={t.footer.title} />
-            <p className="mono eyebrow">{t.footer.text}</p>
-          </div>
-          <a href="#inputs" className="btn primary">{t.footer.back}</a>
-        </div>
-        <div className="rule" />
-        <Wordmark faint />
-      </footer>
+      <Contact />
+      <ScrollEffects />
     </>
   );
 }

@@ -13,6 +13,7 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 | Stolen logins | The login cookie is hidden from scripts and only sent over HTTPS | by hand |
 | Fake requests from other sites (CSRF) | The API refuses any request that did not come from this site | by hand |
 | Fake links in emails | The address comes from Vercel, never from the request | code review |
+| Stolen or spammed newsletter list | The list cannot be read, only added to. The answer is the same for new and known emails. 5 tries per address every 10 minutes, 300 new emails an hour for the whole site, and a hidden box that catches robots. | `tests/rls_newsletter.sql`, `tests/security.test.ts` |
 | Filling the database or running up costs | Limits per account in the database, per minute in the app, and 20 AI imports a day | `tests/rls_sharing.sql` |
 
 ## Rules for anyone changing this code
@@ -25,6 +26,7 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 ## Known limits
 
 - The app's own per-minute counters are kept per server, so they are a brake and not an exact limit.
+- Newsletter emails are not confirmed yet, because the project has no email service. Send a confirmation email before the first newsletter, so nobody is signed up by someone else.
 - A very large attack (DDoS) is handled by Vercel, not by this code. A rate limit rule in the Vercel firewall is recommended.
 
 Found a problem? Please report it privately to the owner, not in a public issue.

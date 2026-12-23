@@ -49,11 +49,11 @@ export function HeroDemo({ inputs, results }: { inputs: Fact[]; results: Fact[] 
         <g clipPath="url(#bottle-shape)">
           <rect x="160" y="88" width="120" height="234" fill="var(--ground)" />
           <g className="hd-liquid">
-            <path className="hd-wave" d="M116 122q11-7 22 0t22 0 22 0 22 0 22 0 22 0 22 0 22 0V330H116Z" fill="var(--drink)" />
+            <path className="hd-wave" d="M116 122q11-7 22 0t22 0 22 0 22 0 22 0 22 0 22 0 22 0V330H116Z" fill="var(--lemon)" />
           </g>
           <g fill="var(--ground)" className="hd-bubbles"><circle cx="194" cy="296" r="3" /><circle cx="222" cy="302" r="2.2" /><circle cx="246" cy="292" r="2.8" /></g>
           {/* Light on the plastic, and the grip lines */}
-          <path d="M180 124V174M180 244V296" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".35" />
+          <path d="M180 124V174M180 244V296" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".6" />
           <path d="M184 201Q220 209 256 201M184 213Q220 221 256 213" fill="none" stroke="var(--ink)" strokeWidth="1.6" opacity=".45" />
           {/* A slanted label */}
           <path d="M160 148 280 126V168L160 190Z" fill="var(--ground)" />

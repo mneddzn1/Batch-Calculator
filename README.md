@@ -14,7 +14,8 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 - **Accounts** with email and password, or Google
 - **Saved recipes**, a **price book**, and **batch history** with real sales
 - **Stock:** leftovers from one batch come off the next shopping list
-- **Sharing** recipes by username, and **notifications** for shared recipes and price changes
+- **Sharing** recipes by username with a short **message**, and **notifications** for price changes and sales
+- **Newsletter** sign-up and a contact section (its phone, email and social links are demo ones, change them in `lib/contact.ts`)
 - **English and Arabic**, right to left
 
 ## How it is built
@@ -55,6 +56,7 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 
 - `stock_items` is what is left over. `log_batch` and `delete_batch` keep it in step with the history.
 - `profiles` holds usernames. `recipe_shares` holds a copy of each shared recipe, and `notifications` tells people about them.
+- `newsletter_subscribers` holds newsletter emails. Nobody can read it through the site or the API. See it in Supabase under Table Editor.
 
 ### Main API routes
 
@@ -66,7 +68,7 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 | `/api/batches`, `/api/batches/[id]` | POST, PATCH (bottles sold), DELETE |
 | `/api/stock`, `/api/stock/[id]` | POST, DELETE |
 | `/api/shares`, `/api/shares/[id]` | GET, POST |
-| `/api/notifications`, `/api/notifications/[id]` | PATCH, POST, DELETE |
+| `/api/notifications`, `/api/notifications/[id]` | GET, PATCH, POST, DELETE |
 | `/api/import` | POST recipe text, for AI help |
 
 ## Run it on your computer
@@ -83,7 +85,7 @@ npm test
 The calculator also works without the Supabase values. Only accounts need them.
 
 To set up the database, run the files in `supabase/migrations/` in order, in the Supabase SQL Editor.
-To check the security rules, run `tests/rls.sql` and `tests/rls_sharing.sql` there. They undo everything they do.
+To check the security rules, run `tests/rls.sql`, `tests/rls_sharing.sql` and `tests/rls_newsletter.sql` there. They undo everything they do.
 
 ## AI help for uploads (optional)
 

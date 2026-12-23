@@ -24,6 +24,12 @@ const en = {
     label: 'Main', calculator: 'Calculator', recipes: 'Recipes', stock: 'Stock', prices: 'Prices', history: 'History',
     notifications: 'Notifications', unread: (n: number) => `Notifications, ${n} new`, account: 'Account',
     logIn: 'Log in', signUp: 'Sign up', logOut: 'Log out', menu: 'Menu', close: 'Close', otherLang: 'العربية',
+    messages: 'Messages', unreadMessages: (n: number) => `Messages, ${n} new`,
+  },
+  menu: {
+    sections: ['Batch size', 'Ingredients', 'Profit', 'Contact'], inbox: 'Inbox', you: 'Your account',
+    loginMessages: 'Log in to see messages from friends.', loginNotes: 'Log in to see price changes and sales.',
+    allMessages: 'All messages', allNotes: 'All notifications',
   },
   hero: {
     eyebrow: 'For small-batch drink makers',
@@ -36,7 +42,14 @@ const en = {
     example: (a: string, b: string) => `Example: ${a} gives ${b}.`, join: ', ',
     pause: 'Pause animation', play: 'Play animation',
   },
-  footer: { title: ['Build your ', 'next batch.'], text: 'Made for small-scale drink production.', back: 'Back to calculator' },
+  contact: {
+    eyebrow: '04 / Contact', title: ['Hear about it ', 'first.'],
+    text: 'New tools and updates for BATCH, by email. Nothing else.',
+    email: 'Your email', join: 'Subscribe', wait: 'One moment...', done: 'You are on the list. We will write when there is something new.',
+    invalid: 'Please type a full email, like name@example.com.', notReady: 'The newsletter is not open yet. Please try again later.',
+    follow: 'Follow us', soon: (name: string) => `Our ${name} page is coming soon.`,
+    call: 'Support and questions', write: 'Email us', back: 'Back to calculator', made: 'Made for small-scale drink production.',
+  },
   calc: {
     s1: '01 / Batch', h1: ['Set the ', 'batch size.'], demo: 'Use demo data', upload: 'Upload recipe',
     uploadHint: 'Excel, Word, PDF, CSV or text file', reading: 'Reading your recipe...',
@@ -114,7 +127,8 @@ const en = {
   recipes: {
     eyebrow: 'Your recipes', title: ['Every blend, ', 'saved.'], empty: 'No recipes yet. Fill in the calculator, then press "Save recipe".',
     sells: (v: string) => `sells at ${v}`, updated: (d: string) => `Updated ${d}`, open: 'Open calculator',
-    share: 'Share', shareWith: 'Their username', send: 'Send', cancel: 'Cancel', sent: (name: string) => `Sent to ${name}. They will find it in their notifications.`,
+    share: 'Share', shareWith: 'Their username', send: 'Send', cancel: 'Cancel', sent: (name: string) => `Sent to ${name}. They will find it in their messages.`,
+    note: 'Message (optional)', noteEg: 'e.g. Try this with less sugar',
   },
   stock: {
     eyebrow: 'Your stock', title: ['Use what you ', 'already have.'],
@@ -136,8 +150,9 @@ const en = {
     deleteNote: 'Deleting a batch also puts its stock changes back.',
   },
   notes: {
-    eyebrow: 'Notifications', title: ['What is ', 'new.'], empty: 'All quiet. Shared recipes and price changes will show up here.',
-    share: (from: string, recipe: string) => `${from} shared "${recipe}" with you.`, add: 'Add to my recipes', added: 'Added to your recipes.', openRecipe: 'Open it', download: 'Download',
+    eyebrow: 'Notifications', title: ['What is ', 'new.'], empty: 'All quiet. Price changes and sold-out batches will show up here.',
+    share: (from: string, recipe: string) => `${from} shared "${recipe}" with you.`,
+    msgEyebrow: 'Messages', msgTitle: ['From your ', 'friends.'], msgEmpty: 'No messages yet. When a friend shares a recipe with you, it lands here.', add: 'Add to my recipes', added: 'Added to your recipes.', openRecipe: 'Open it', download: 'Download',
     up: (item: string, pct: string) => `${item} went up ${pct}.`, down: (item: string, pct: string) => `${item} went down ${pct}.`,
     was: (a: string, b: string) => `From ${a} to ${b}.`, per: (price: string, unit: string) => `${price} per ${unit}`,
     marginMove: (name: string, a: string, b: string) => `${name}: margin ${a} → ${b}`, costMove: (name: string, a: string, b: string) => `${name}: cost per bottle ${a} → ${b}`,
@@ -157,6 +172,7 @@ const en = {
     itemPrice: (p: P) => `${p.name}: the price must be a number, 0 or more.`, sellingPrice: () => 'The selling price must be a number, 0 or more.', otherCosts: () => 'Other costs must be numbers, 0 or more.',
     recipeName: () => 'Give the recipe a name first.', itemName: () => 'Type the item name.', tooLong: (p: P) => `That is too long (max ${p.max} characters).`, tooMany: (p: P) => `That is too many (max ${p.max}).`,
     noPriced: () => 'Add at least one item with an amount and a pack price first.', noPrices: () => 'There are no prices to save.', priceMissing: (p: P) => `${p.name}: type the price.`, sold: () => 'Bottles sold must be a whole number, up to the bottles you made.',
+    email: () => 'Please type a full email, like name@example.com.',
     username: () => 'Use 3 to 20 small letters, numbers or _.', usernameTaken: () => 'This username is taken. Try another one.', needUsername: () => 'Choose a username first.',
     noUser: () => 'No one has this username.', self: () => 'This is your own username.', shareLimit: () => 'You shared a lot today. Please try again tomorrow.',
     slowDown: () => 'That was very fast. Please wait a minute and try again.', full: () => 'You reached the limit for saved items. Delete some old ones first.',
@@ -180,6 +196,12 @@ const ar: Dict = {
     label: 'القائمة الرئيسية', calculator: 'الحاسبة', recipes: 'وصفاتي', stock: 'المخزون', prices: 'الأسعار', history: 'السجل',
     notifications: 'الإشعارات', unread: (n) => `الإشعارات، ${count(n, 'إشعار جديد', 'إشعاران جديدان', 'إشعارات جديدة', 'إشعارًا جديدًا')}`, account: 'حسابي',
     logIn: 'دخول', signUp: 'حساب جديد', logOut: 'خروج', menu: 'القائمة', close: 'إغلاق', otherLang: 'English',
+    messages: 'الرسائل', unreadMessages: (n) => `الرسائل، ${count(n, 'رسالة جديدة', 'رسالتان جديدتان', 'رسائل جديدة', 'رسالة جديدة')}`,
+  },
+  menu: {
+    sections: ['الكمية', 'المكونات', 'الربح', 'تواصل معنا'], inbox: 'صندوق الوارد', you: 'حسابك',
+    loginMessages: 'سجّل الدخول لترى رسائل أصدقائك.', loginNotes: 'سجّل الدخول لتتابع تغيّر الأسعار ومبيعاتك.',
+    allMessages: 'كل الرسائل', allNotes: 'كل الإشعارات',
   },
   hero: {
     eyebrow: 'لأصحاب مشاريع المشروبات الصغيرة',
@@ -192,7 +214,14 @@ const ar: Dict = {
     example: (a, x) => `مثال: ${a}، والنتيجة: ${x}.`, join: '، ',
     pause: 'أوقف الحركة', play: 'شغّل الحركة',
   },
-  footer: { title: ['جهّز ', 'دفعتك القادمة.'], text: 'صُمّم لمن يصنع مشروباته بنفسه ويبيعها.', back: 'ارجع إلى الحاسبة' },
+  contact: {
+    eyebrow: '04 / تواصل معنا', title: ['كن أول ', 'من يعرف.'],
+    text: 'نراسلك كلما أضفنا أداة أو ميزة جديدة إلى BATCH، ولا شيء غير ذلك.',
+    email: 'بريدك الإلكتروني', join: 'اشترك', wait: 'لحظة واحدة...', done: 'تم اشتراكك. سنراسلك عندما يكون عندنا جديد.',
+    invalid: 'اكتب بريدك كاملًا، مثل name@example.com.', notReady: 'النشرة البريدية غير متاحة الآن. حاول لاحقًا.',
+    follow: 'تابعنا', soon: (name) => `صفحتنا على ${name} قريبًا.`,
+    call: 'للدعم والاستفسار', write: 'راسلنا', back: 'ارجع إلى الحاسبة', made: 'صُمّم لمن يصنع مشروباته بنفسه ويبيعها.',
+  },
   calc: {
     s1: '01 / الكمية', h1: ['كم زجاجة ', 'ستجهّز؟'], demo: 'جرّب بمثال جاهز', upload: 'ارفع وصفتك',
     uploadHint: 'ملف Excel أو Word أو PDF أو CSV أو نص', reading: 'نقرأ وصفتك الآن...',
@@ -270,7 +299,8 @@ const ar: Dict = {
   recipes: {
     eyebrow: 'وصفاتي', title: ['كل خلطاتك ', 'في مكان واحد.'], empty: 'لا توجد وصفات بعد. املأ الحاسبة ثم اضغط «احفظ الوصفة».',
     sells: (v) => `تُباع بسعر ${v}`, updated: (d) => `آخر تعديل ${d}`, open: 'افتح الحاسبة',
-    share: 'شارك', shareWith: 'اسم المستخدم لصديقك', send: 'أرسل', cancel: 'إلغاء', sent: (name) => `أرسلناها إلى ${name}، وسيجدها في إشعاراته.`,
+    share: 'شارك', shareWith: 'اسم المستخدم لصديقك', send: 'أرسل', cancel: 'إلغاء', sent: (name) => `أرسلناها إلى ${name}، وسيجدها في رسائله.`,
+    note: 'رسالة قصيرة (اختياري)', noteEg: 'مثلًا: جرّبها بسكر أقل',
   },
   stock: {
     eyebrow: 'المخزون', title: ['ابدأ بما ', 'عندك.'],
@@ -292,8 +322,9 @@ const ar: Dict = {
     deleteNote: 'إذا حذفت كمية من السجل، يعود المخزون كما كان قبلها.',
   },
   notes: {
-    eyebrow: 'الإشعارات', title: ['آخر ', 'الأخبار.'], empty: 'لا جديد الآن. ستجد هنا الوصفات التي تصلك وتغيّرات الأسعار.',
-    share: (from, recipe) => `شاركك ${from} وصفة «${recipe}».`, add: 'أضفها إلى وصفاتي', added: 'أضفناها إلى وصفاتك.', openRecipe: 'افتحها', download: 'نزّلها',
+    eyebrow: 'الإشعارات', title: ['آخر ', 'الأخبار.'], empty: 'لا جديد الآن. سنخبرك هنا إذا تغيّر سعر أو بعت كمية كاملة.',
+    share: (from, recipe) => `شاركك ${from} وصفة «${recipe}».`,
+    msgEyebrow: 'الرسائل', msgTitle: ['من ', 'أصدقائك.'], msgEmpty: 'لا رسائل بعد. عندما يشاركك صديق وصفة، ستجدها هنا.', add: 'أضفها إلى وصفاتي', added: 'أضفناها إلى وصفاتك.', openRecipe: 'افتحها', download: 'نزّلها',
     up: (item, pct) => `ارتفع سعر ${item} بنسبة ${pct}.`, down: (item, pct) => `انخفض سعر ${item} بنسبة ${pct}.`,
     was: (x, y) => `كان ${x} وأصبح ${y}.`, per: (price, unit) => `${price} لكل ${unit}`,
     marginMove: (name, x, y) => `${name}: كان هامش الربح ${x} وأصبح ${y}`, costMove: (name, x, y) => `${name}: كانت تكلفة الزجاجة ${x} وأصبحت ${y}`,
@@ -313,6 +344,7 @@ const ar: Dict = {
     itemPrice: (p) => `${p.name}: اكتب السعر رقمًا، من صفر فأكثر.`, sellingPrice: () => 'اكتب سعر البيع رقمًا، من صفر فأكثر.', otherCosts: () => 'اكتب المصاريف الأخرى أرقامًا، من صفر فأكثر.',
     recipeName: () => 'اكتب اسمًا للوصفة أولًا.', itemName: () => 'اكتب اسم الصنف.', tooLong: (p) => `النص طويل. الحد الأقصى ${p.max} حرفًا.`, tooMany: (p) => `العدد كبير. الحد الأقصى ${p.max}.`,
     noPriced: () => 'أضف صنفًا واحدًا على الأقل بكميته وسعر عبوته.', noPrices: () => 'لا توجد أسعار لنحفظها.', priceMissing: (p) => `${p.name}: اكتب السعر.`, sold: () => 'اكتب عددًا صحيحًا لا يزيد على ما جهّزته.',
+    email: () => 'اكتب بريدك كاملًا، مثل name@example.com.',
     username: () => 'من 3 إلى 20 حرفًا: حروف إنجليزية صغيرة أو أرقام أو _.', usernameTaken: () => 'هذا الاسم مستخدم. جرّب اسمًا آخر.', needUsername: () => 'اختر اسم مستخدم أولًا.',
     noUser: () => 'لا يوجد أحد بهذا الاسم.', self: () => 'هذا اسمك أنت.', shareLimit: () => 'شاركت كثيرًا اليوم. حاول غدًا.',
     slowDown: () => 'مهلًا، المحاولات سريعة جدًا. انتظر دقيقة ثم حاول مرة أخرى.', full: () => 'وصلت إلى الحد الأقصى للعناصر المحفوظة. احذف بعض القديم أولًا.',

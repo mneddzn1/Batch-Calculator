@@ -25,5 +25,5 @@ Version 1 was a single HTML page that saved one list in one browser. Version 2 i
 
 ## How to check it
 1. `npm test`, `npm run typecheck` and `npm run build` all pass.
-2. `tests/rls.sql` and `tests/rls_sharing.sql` both end with "passed".
+2. `tests/rls.sql`, `tests/rls_sharing.sql` and `tests/rls_newsletter.sql` all end with "passed".
 3. By hand: press Use demo data, sign up, save the recipe, log the batch, then log in on another device and find both.

@@ -5,7 +5,7 @@ import { InputError } from '../lib/errors.ts';
 import { dictionaries } from '../lib/i18n.ts';
 import { parseRecipeRows } from '../lib/import/parse-recipe.ts';
 import { limit, parseText, readFile } from '../lib/import/read-file.ts';
-import { parseBatch, parseId, parsePrices, parseRecipe, parseUsername, safePath } from '../lib/validate.ts';
+import { parseBatch, parseEmail, parseId, parseNote, parsePrices, parseRecipe, parseUsername, safePath } from '../lib/validate.ts';
 import { firstDemo } from '../lib/demo.ts';
 
 // Files and text made to break the site. Each must be refused or read quickly.
@@ -94,4 +94,20 @@ test('attack text is only ever treated as text, or refused', () => {
   // Extra fields, such as another user's id, never get through.
   const { recipe } = parseRecipe({ ...firstDemo(), user_id: 'someone', id: 'x', __proto__: { admin: true } });
   assert.deepEqual(Object.keys(recipe).sort(), ['bottle_ml', 'bottles', 'currency', 'delivery_cost', 'energy_cost', 'labor_cost', 'name', 'overage_pct', 'selling_price']);
+});
+
+test('the newsletter takes real emails only', () => {
+  assert.equal(parseEmail(' Fan.One+news@Mail.Example.com '), 'fan.one+news@mail.example.com');
+  const bad = ['', 'a', 'a@b', '@x.com', 'a@x.com, b@x.com', 'a@x.com\nbcc: b@x.com', '=cmd|calc@x.com', '<b>@x.com', "a'--@x.com", 'a@-x.com', `${'a'.repeat(250)}@x.com`, null, {}, ['a@x.com']];
+  for (const e of bad) assert.throws(() => parseEmail(e), InputError, String(e));
+  const start = Date.now();
+  assert.throws(() => parseEmail(`a@${'a-'.repeat(120)}`), InputError);
+  assert.throws(() => parseEmail(`a@${'a.'.repeat(120)}!`), InputError);
+  assert.ok(Date.now() - start < 100);
+});
+
+test('a message with a recipe has a limit', () => {
+  assert.equal(parseNote('  hi  '), 'hi');
+  assert.equal(parseNote(undefined), '');
+  assert.throws(() => parseNote('x'.repeat(281)), InputError);
 });

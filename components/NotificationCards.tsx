@@ -7,11 +7,11 @@ import type { PriceAlert } from '@/lib/price-alerts';
 import type { Draft } from '@/lib/types';
 import { useI18n } from './I18n';
 
-/** Tells the server, and the bell in the menu, that everything was seen. */
-export function MarkRead() {
+/** Tells the server, and the icons in the menu, that everything on this page was seen. */
+export function MarkRead({ kind }: { kind: 'messages' | 'notifications' }) {
   useEffect(() => {
-    api('/api/notifications', 'PATCH').then(() => window.dispatchEvent(new Event('notifications-read'))).catch(() => {});
-  }, []);
+    api(`/api/notifications?kind=${kind}`, 'PATCH').then(() => window.dispatchEvent(new CustomEvent('inbox-read', { detail: kind }))).catch(() => {});
+  }, [kind]);
   return null;
 }
 

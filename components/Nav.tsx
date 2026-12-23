@@ -1,25 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logOut } from '@/app/auth/actions';
 import { LANG_COOKIE } from '@/lib/i18n';
 import { useI18n } from './I18n';
+import { Menu, type Unread } from './Menu';
 
-type Props = { signedIn: boolean; upgraded: boolean; unread: number };
+type Props = { signedIn: boolean; upgraded: boolean; unread: Unread };
+
+const ICONS = {
+  messages: 'M3.500 6h17v12h-17ZM4 6.500l8 6.500 8-6.500',
+  notifications: 'M5 17h14l-2-3V10a5 5 0 0 0-10 0v4l-2 3Zm5 2.500a2 2 0 0 0 4 0',
+};
 
 export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
   const { t, lang } = useI18n();
   const path = usePathname();
+  const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(initialUnread);
-  useEffect(() => setOpen(false), [path]);
-  useEffect(() => setUnread(initialUnread), [initialUnread]);
+  const { messages, notifications } = initialUnread;
+  useEffect(() => setUnread({ messages, notifications }), [messages, notifications]);
   useEffect(() => {
-    const read = () => setUnread(0);
-    window.addEventListener('notifications-read', read);
-    return () => window.removeEventListener('notifications-read', read);
+    const read = (e: Event) => setUnread((u) => ({ ...u, [(e as CustomEvent).detail]: 0 }));
+    window.addEventListener('inbox-read', read);
+    return () => window.removeEventListener('inbox-read', read);
   }, []);
 
   /** On a shared computer, the next person must not see this account's recipe. */
@@ -31,39 +38,50 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
     window.location.reload();
   }
   const link = (href: string, text: string) => (
-    <Link href={href} className="mono" aria-current={path === href ? 'page' : undefined} onClick={() => setOpen(false)}>{text}</Link>
+    <Link href={href} className="mono" aria-current={path === href ? 'page' : undefined}>{text}</Link>
+  );
+  const language = <button type="button" className="link mono lang" lang={lang === 'ar' ? 'en' : 'ar'} onClick={switchLanguage}>{t.nav.otherLang}</button>;
+  const icon = (kind: keyof Unread, label: string) => (
+    <Link href={`/${kind}`} className="bell" aria-label={label}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[kind]} /></svg>
+      {unread[kind] > 0 && <span className="badge">{unread[kind] > 9 ? '9+' : unread[kind]}</span>}
+    </Link>
   );
 
   return (
-    <nav aria-label={t.nav.label} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <Link href="/" className="logo serif" dir="ltr">BATCH<span>.</span></Link>
-      <div className="nav-side">
-        <div id="nav-links" className={`links${open ? ' open' : ''}`}>
-          {link('/#inputs', t.nav.calculator)}
-          {signedIn ? (
+    <>
+      <nav aria-label={t.nav.label}>
+        <Link href="/" className="logo serif" dir="ltr">BATCH<span>.</span></Link>
+        <div className="nav-side">
+          <div className="links">
+            {link('/#inputs', t.nav.calculator)}
+            {signedIn ? (
+              <>
+                {link('/recipes', t.nav.recipes)}
+                {upgraded && link('/stock', t.nav.stock)}
+                {link('/prices', t.nav.prices)}
+                {link('/history', t.nav.history)}
+                {link('/account', t.nav.account)}
+                <form action={logOut} onSubmit={forgetList}><button type="submit" className="link mono">{t.nav.logOut}</button></form>
+              </>
+            ) : link('/login', t.nav.logIn)}
+          </div>
+          {!signedIn && <Link href="/signup" className="btn primary nav-btn">{t.nav.signUp}</Link>}
+          {language}
+          {signedIn && upgraded && (
             <>
-              {link('/recipes', t.nav.recipes)}
-              {upgraded && link('/stock', t.nav.stock)}
-              {link('/prices', t.nav.prices)}
-              {link('/history', t.nav.history)}
-              {link('/account', t.nav.account)}
-              <form action={logOut} onSubmit={forgetList}><button type="submit" className="link mono">{t.nav.logOut}</button></form>
+              {icon('messages', unread.messages ? t.nav.unreadMessages(unread.messages) : t.nav.messages)}
+              {icon('notifications', unread.notifications ? t.nav.unread(unread.notifications) : t.nav.notifications)}
             </>
-          ) : link('/login', t.nav.logIn)}
+          )}
+          <button type="button" className="menu-btn" id="menu-btn" aria-haspopup="dialog" aria-expanded={open} aria-controls="menu"
+            aria-label={t.nav.menu} onClick={() => { menu.current?.showModal(); setOpen(true); }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
+          </button>
         </div>
-        {!signedIn && <Link href="/signup" className="btn primary nav-btn">{t.nav.signUp}</Link>}
-        <button type="button" className="link mono lang" lang={lang === 'ar' ? 'en' : 'ar'} onClick={switchLanguage}>{t.nav.otherLang}</button>
-        {signedIn && upgraded && (
-          <Link href="/notifications" className="bell" aria-label={unread ? t.nav.unread(unread) : t.nav.notifications}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-2-3V10a5 5 0 0 0-10 0v4l-2 3Zm5 2.5a2 2 0 0 0 4 0" /></svg>
-            {unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
-          </Link>
-        )}
-        <button type="button" className="menu-btn" aria-expanded={open} aria-controls="nav-links"
-          aria-label={open ? t.nav.close : t.nav.menu} onClick={() => setOpen(!open)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={open ? 'M5 5l14 14M19 5L5 19' : 'M3 7h18M3 12h18M3 17h18'} /></svg>
-        </button>
-      </div>
-    </nav>
+      </nav>
+      <Menu dialog={menu} open={open} onClose={() => setOpen(false)} signedIn={signedIn} upgraded={upgraded} unread={unread}
+        onLogOut={forgetList} language={language} />
+    </>
   );
 }
