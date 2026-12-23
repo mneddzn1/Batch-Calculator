@@ -3,7 +3,7 @@
 // short on purpose, so nobody real gets called.
 export const CONTACT = {
   phone: '010 555 0123',
-  email: 'batch.support@gmail.com',
+  email: 'support.batch@gmail.com',
 };
 
 // Logo shapes from Simple Icons (simpleicons.org, CC0), drawn on a 24 by 24 grid.
