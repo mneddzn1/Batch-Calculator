@@ -1,8 +1,10 @@
 'use client';
 
 import { useActionState } from 'react';
+import Link from 'next/link';
 import type { AuthState } from '@/app/auth/actions';
 import { useI18n } from './I18n';
+import { Resend } from './Resend';
 
 type Props = {
   action: (state: AuthState, form: FormData) => Promise<AuthState>;
@@ -16,8 +18,22 @@ type Props = {
 export function AuthForm({ action, button, next, email = true, password, notice, username, stay }: Props) {
   const { t } = useI18n();
   const [state, submit, pending] = useActionState(action, {});
-  if (state.message && !stay) return <p className="hint" role="status">{state.message}</p>;
+  if (state.message && !stay) {
+    return (
+      <>
+        <p className="hint" role="status">{state.message}</p>
+        {state.mail && state.email && (
+          <>
+            <Resend kind={state.mail} email={state.email} justSent />
+            <p className="note">{state.mail === 'signup' ? t.auth.noMailSignup : t.auth.noMail}
+              {state.mail === 'signup' && <> <Link className="text-link" href="/forgot">{t.auth.forgot}</Link></>}</p>
+          </>
+        )}
+      </>
+    );
+  }
   return (
+    <>
     <form action={submit} className="auth-form">
       {next && <input type="hidden" name="next" value={next} />}
       {username !== undefined && (
@@ -45,5 +61,7 @@ export function AuthForm({ action, button, next, email = true, password, notice,
       {state.message && <p className="note" role="status">{state.message}</p>}
       <p className="error" role="alert">{state.error ?? notice}</p>
     </form>
+    {state.mail && state.error && state.email && !pending && <Resend key={state.email} kind={state.mail} email={state.email} justSent={false} />}
+    </>
   );
 }

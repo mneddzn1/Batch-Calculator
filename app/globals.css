@@ -193,6 +193,9 @@ nav .nav-btn { padding: 8px 16px; }
 .wrap.narrow { max-width: 440px; }
 .auth-form { display: grid; gap: 20px; }
 .auth-form .error { margin: 0; }
+.resend { margin-top: 20px; }
+.resend .note, .resend .error { margin: 10px 0 0; }
+.resend :is(.note, .error):empty { display: none; }
 .stats.three { grid-template-columns: repeat(3, 1fr); }
 .stats.three .stat { border-bottom: 1px solid var(--hairline); flex-wrap: wrap; }
 table.spaced { margin-top: 48px; }
@@ -474,10 +477,11 @@ html[dir='rtl'] .contact-details p.serif { text-align: right; }
 .social button { width: 100%; padding: 14px 0; border: 0; color: var(--ground); font-size: 18px; text-align: start; text-transform: none; letter-spacing: 0; }
 html[dir='rtl'] .social button { text-align: right; }
 .social button { display: flex; align-items: center; gap: 12px; }
+.social .serif { font-size: 1.15em; }
 .social svg { flex: none; width: 1.05em; height: 1.05em; fill: currentColor; }
 .phone { display: flex; align-items: center; gap: 12px; }
 html[dir='rtl'] .phone { justify-content: flex-end; }
-.phone svg { flex: none; width: .8em; height: .8em; fill: none; stroke: var(--lemon); stroke-width: 1.8; stroke-linejoin: round; }
+.phone svg { flex: none; width: .8em; height: .8em; margin-bottom: .12em; fill: var(--lemon); }
 .social button:hover { color: var(--lemon); }
 .soon { min-height: 1.7em; margin: 10px 0 0; color: var(--lemon); }
 .contact-end { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 20px; color: var(--quiet); }

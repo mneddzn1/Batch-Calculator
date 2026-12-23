@@ -8,7 +8,9 @@ import { allow, visitorIp } from '@/lib/rate-limit';
 import { getDb, getSession, isUpgraded } from '@/lib/supabase';
 import { parseUsername, safePath } from '@/lib/validate';
 
-export type AuthState = { error?: string; message?: string; email?: string; username?: string };
+export type MailKind = 'signup' | 'reset';
+/** `mail` says which email was sent, or is needed, so the form can offer to send it again. */
+export type AuthState = { error?: string; message?: string; email?: string; username?: string; mail?: MailKind };
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
@@ -39,7 +41,7 @@ export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (await tooFast('login', email, 30, 10, 600)) return { email, error: t.auth.tooMany };
   const { error } = await db.auth.signInWithPassword({ email, password: field(form, 'password').slice(0, 72) });
   if (error) {
-    if (error.code === 'email_not_confirmed') return { email, error: t.auth.unconfirmed };
+    if (error.code === 'email_not_confirmed') return { email, error: t.auth.unconfirmed, mail: 'signup' };
     if (error.status === 429) return { email, error: t.auth.tooMany };
     return { email, error: t.auth.wrong };
   }
@@ -71,7 +73,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     console.warn('Sign-up failed', error.code);
     return { email, username, error: t.auth.failed };
   }
-  if (!data.session) return { message: t.auth.confirm(email) };
+  if (!data.session) return { message: t.auth.confirm(email), email, mail: 'signup' };
   redirect(next);
 }
 
@@ -108,12 +110,33 @@ export async function sendReset(_: AuthState, form: FormData): Promise<AuthState
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
   const email = field(form, 'email').trim().slice(0, 254);
-  if (await tooFast('reset', email, 10, 3, 3600)) return { email, error: t.auth.tooMany };
+  if (await tooFast('reset', email, 10, 5, 3600)) return { email, error: t.auth.tooMany };
   const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: `${await siteUrl()}/auth/confirm?next=/account/password`,
   });
   if (error) return { email, error: t.auth.resetFailed };
-  return { message: t.auth.resetSent(email) };
+  return { message: t.auth.resetSent(email), email, mail: 'reset' };
+}
+
+export type ResendState = { sentAt?: number; error?: string };
+
+/**
+ * Sends the confirmation or reset email once more. The answer is the same whether or
+ * not the address has an account, so nobody can use it to look people up.
+ */
+export async function sendAgain(_: ResendState, form: FormData): Promise<ResendState> {
+  const { t } = await getLang();
+  const db = await getDb();
+  if (!db) return { error: t.auth.notReady };
+  const email = field(form, 'email').trim().slice(0, 254);
+  if (await tooFast('again', email, 10, 5, 3600)) return { error: t.auth.mailLimit };
+  const site = await siteUrl();
+  const { error } = field(form, 'kind') === 'reset'
+    ? await db.auth.resetPasswordForEmail(email, { redirectTo: `${site}/auth/confirm?next=/account/password` })
+    : await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${site}/auth/confirm?next=/` } });
+  if (!error) return { sentAt: Date.now() };
+  console.warn('Email not sent again', error.code);
+  return { error: error.status === 429 ? t.auth.mailLimit : t.auth.resetFailed };
 }
 
 export async function changePassword(_: AuthState, form: FormData): Promise<AuthState> {

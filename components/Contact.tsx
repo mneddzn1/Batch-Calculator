@@ -37,7 +37,7 @@ export function Contact() {
         </div>
         <div className="contact-details">
           <div><h3>{c.call}</h3><p className="serif phone" dir="ltr">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9.500C2.500 3.200 21.500 3.200 21.500 9.500V11H16.500V8.600H7.500V11H2.500ZM8 8.600V11.200L4.500 15.500V20H19.500V15.500L16 11.200V8.600" /><circle cx="12" cy="15" r="2.300" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.920v3a2 2 0 0 1-2.180 2 19.790 19.790 0 0 1-8.630-3.070 19.500 19.500 0 0 1-6-6 19.790 19.790 0 0 1-3.070-8.670A2 2 0 0 1 4.110 2h3a2 2 0 0 1 2 1.720 12.840 12.840 0 0 0 .7 2.810 2 2 0 0 1-.45 2.110L8.090 9.910a16 16 0 0 0 6 6l1.270-1.270a2 2 0 0 1 2.110-.45 12.840 12.840 0 0 0 2.810.7A2 2 0 0 1 22 16.920z" /></svg>
             {CONTACT.phone}</p></div>
           <div><h3>{c.write}</h3><p className="serif" dir="ltr">{CONTACT.email}</p></div>
           <div>
@@ -45,7 +45,7 @@ export function Contact() {
             <ul className="social">
               {SOCIAL.map(({ name, logo }) => (
                 <li key={name}><button type="button" onClick={() => setSoon(name)}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo} /></svg><span dir="ltr">{name}</span></button></li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo} /></svg><span className="serif" dir="ltr">{name}</span></button></li>
               ))}
             </ul>
             <p className="soon" role="status">{soon && c.soon(soon)}</p>
