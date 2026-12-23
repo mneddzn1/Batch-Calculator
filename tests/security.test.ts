@@ -6,6 +6,7 @@ import { dictionaries } from '../lib/i18n.ts';
 import { parseRecipeRows } from '../lib/import/parse-recipe.ts';
 import { limit, parseText, readFile } from '../lib/import/read-file.ts';
 import { parseBatch, parseEmail, parseId, parseNote, parsePrices, parseRecipe, parseUsername, safePath } from '../lib/validate.ts';
+import { RollingLimit } from '../lib/rolling-limit.ts';
 import { firstDemo } from '../lib/demo.ts';
 
 // Files and text made to break the site. Each must be refused or read quickly.
@@ -110,4 +111,15 @@ test('a message with a recipe has a limit', () => {
   assert.equal(parseNote('  hi  '), 'hi');
   assert.equal(parseNote(undefined), '');
   assert.throws(() => parseNote('x'.repeat(281)), InputError);
+});
+
+test('nobody can double a limit by timing it', () => {
+  const l = new RollingLimit();
+  const burst = (n: number, at: number) => Array.from({ length: n }, () => l.allow('a', 10, 60_000, at)).filter(Boolean).length;
+  assert.equal(burst(50, 1_000), 10);
+  assert.ok(burst(50, 60_900) === 0);
+  assert.ok(burst(50, 61_100) <= 1); // just after the first minute
+  assert.ok(burst(50, 91_000) <= 5); // half a minute later, half is free again
+  assert.equal(burst(50, 400_000), 10); // much later, everything is
+  assert.ok(l.allow('b', 10, 60_000, 1_000)); // other people are not affected
 });
