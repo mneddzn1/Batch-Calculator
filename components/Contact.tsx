@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { subscribe } from '@/app/newsletter/actions';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT, SOCIAL } from '@/lib/contact';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
 import { Pour } from './Pour';
@@ -36,12 +36,17 @@ export function Contact() {
           )}
         </div>
         <div className="contact-details">
-          <div><h3>{c.call}</h3><p className="serif" dir="ltr">{CONTACT.phone}</p></div>
+          <div><h3>{c.call}</h3><p className="serif phone" dir="ltr">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9.500C2.500 3.200 21.500 3.200 21.500 9.500V11H16.500V8.600H7.500V11H2.500ZM8 8.600V11.200L4.500 15.500V20H19.500V15.500L16 11.200V8.600" /><circle cx="12" cy="15" r="2.300" /></svg>
+            {CONTACT.phone}</p></div>
           <div><h3>{c.write}</h3><p className="serif" dir="ltr">{CONTACT.email}</p></div>
           <div>
             <h3>{c.follow}</h3>
             <ul className="social">
-              {CONTACT.social.map((name) => <li key={name}><button type="button" dir="ltr" onClick={() => setSoon(name)}>{name}</button></li>)}
+              {SOCIAL.map(({ name, logo }) => (
+                <li key={name}><button type="button" onClick={() => setSoon(name)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo} /></svg><span dir="ltr">{name}</span></button></li>
+              ))}
             </ul>
             <p className="soon" role="status">{soon && c.soon(soon)}</p>
           </div>

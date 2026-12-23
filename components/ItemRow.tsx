@@ -31,23 +31,26 @@ export function ItemRow({ item, index, currency, open, onToggle, onChange, onRem
       <button type="button" className="ing-summary" aria-expanded={open} onClick={onToggle}>
         <span><b>{label}</b><small>{item.amount ? `${number(item.amount)} ${t.units[item.unit]} · ${price}` : c.tapAmount}</small>
           {item.estimated && <small className="est-tag">{c.estimated}</small>}</span>
-        <span aria-hidden="true">{open ? '−' : '+'}</span>
+        <span className="plus" aria-hidden="true" />
       </button>
-      <div className="name-cell">
-        <label htmlFor={`name-${index}`}>{c.item}</label>
-        <input id={`name-${index}`} className="name" aria-label={c.itemN(index + 1)} placeholder={c.itemEg}
-          maxLength={80} value={item.name} onChange={(e) => onChange({ name: e.target.value })} />
-      </div>
-      {input('amount', c.perBottle, c.amount)}
-      <div><label htmlFor={`unit-${index}`}>{c.unit}</label>
-        <UnitSelect id={`unit-${index}`} label={`${c.unit}: ${label}`} value={item.unit} onChange={(unit) => onChange({ unit })} /></div>
-      {input('packSize', c.packSize, c.optional)}
-      <div><label htmlFor={`packUnit-${index}`}>{c.packUnit}</label>
-        <UnitSelect id={`packUnit-${index}`} label={`${c.packUnit}: ${label}`} value={item.packUnit} onChange={(packUnit) => onChange({ packUnit })} /></div>
-      {input('packPrice', c.packPrice, c.optional)}
-      <div className="remove-cell">
-        <button type="button" className="icon" aria-label={c.remove(label)} onClick={onRemove}>✕</button>
-      </div>
+      {/* Two boxes, so the row can unfold smoothly on a phone. On a computer they do nothing. */}
+      <div className="ing-body"><div className="ing-fields">
+        <div className="name-cell">
+          <label htmlFor={`name-${index}`}>{c.item}</label>
+          <input id={`name-${index}`} className="name" aria-label={c.itemN(index + 1)} placeholder={c.itemEg}
+            maxLength={80} value={item.name} onChange={(e) => onChange({ name: e.target.value })} />
+        </div>
+        {input('amount', c.perBottle, c.amount)}
+        <div><label htmlFor={`unit-${index}`}>{c.unit}</label>
+          <UnitSelect id={`unit-${index}`} label={`${c.unit}: ${label}`} value={item.unit} onChange={(unit) => onChange({ unit })} /></div>
+        {input('packSize', c.packSize, c.optional)}
+        <div><label htmlFor={`packUnit-${index}`}>{c.packUnit}</label>
+          <UnitSelect id={`packUnit-${index}`} label={`${c.packUnit}: ${label}`} value={item.packUnit} onChange={(packUnit) => onChange({ packUnit })} /></div>
+        {input('packPrice', c.packPrice, c.optional)}
+        <div className="remove-cell">
+          <button type="button" className="icon" aria-label={c.remove(label)} onClick={onRemove}>✕</button>
+        </div>
+      </div></div>
       {item.estimated && <span className="est-note">{c.estimated}</span>}
     </div>
   );

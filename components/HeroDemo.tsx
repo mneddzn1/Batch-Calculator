@@ -18,6 +18,9 @@ const ICONS = [
 // A sports bottle: wide shoulders, a narrow grip in the middle, a round base.
 const BOTTLE = 'M193 92H247Q249 101 258 106Q270 113 270 130V176C270 190 259 194 259 208C259 222 270 226 270 240V298Q270 318 250 318H190Q170 318 170 298V240C170 226 181 222 181 208C181 194 170 190 170 176V130Q170 113 182 106Q191 101 193 92Z';
 
+// Ridges around the cap, with spare ones on both sides for when it turns.
+const RIDGES = Array.from({ length: 17 }, (_, i) => `M${156 + i * 8} 67V77`).join('');
+
 /** The hero animation: ingredients and a price go in, cost and profit come out. */
 export function HeroDemo({ inputs, results }: { inputs: Fact[]; results: Fact[] }) {
   const { t, lang } = useI18n();
@@ -25,55 +28,61 @@ export function HeroDemo({ inputs, results }: { inputs: Fact[]; results: Fact[] 
   const rtl = lang === 'ar';
   /** Mirrors a box of width w, so the story runs right to left in Arabic. */
   const x = (left: number, w: number) => (rtl ? 440 - left - w : left);
+  /** The price tag points the way it flies. */
+  const icon = (i: number) => (rtl && i === 2 ? <g transform="scale(-1 1)">{ICONS[i]}</g> : ICONS[i]);
   const point = (n: number) => (rtl ? 440 - n : n);
   const list = (facts: Fact[]) => facts.map((f) => `${f.label} ${f.value}`).join(t.hero.join);
   return (
     <div className={`hero-demo${paused ? ' paused' : ''}`}>
       <svg viewBox="0 0 440 372" role="img" aria-label={t.hero.example(list(inputs), list(results))}>
-        <defs><clipPath id="bottle-shape"><path d={BOTTLE} /></clipPath></defs>
+        <defs><clipPath id="bottle-shape"><path d={BOTTLE} /></clipPath><clipPath id="cap-side"><rect x="190" y="61" width="60" height="21" /></clipPath></defs>
 
         <g fill="none" stroke="var(--drink)" strokeWidth="1.4" strokeDasharray="3 6">
-          {ROWS.map((y) => <path key={y} className="hd-in" d={`M${point(128)} ${y}C${point(158)} ${y} ${point(150)} 62 ${point(196)} 66`} />)}
+          {ROWS.slice(0, 2).map((y) => <path key={y} className="hd-in" d={`M${point(128)} ${y}C${point(158)} ${y} ${point(150)} 62 ${point(196)} 66`} />)}
+          {/* The price is not an ingredient, so it joins through the side */}
+          <path className="hd-in" d={`M${point(128)} ${ROWS[2]}C${point(150)} ${ROWS[2]} ${point(146)} 262 ${point(168)} 262`} />
           {ROWS.map((y) => <path key={y} className="hd-out" d={`M${point(270)} 250C${point(296)} 250 ${point(286)} ${y} ${point(312)} ${y}`} />)}
         </g>
 
         {inputs.map((item, i) => (
           <g key={item.label} transform={`translate(${x(0, 128)} ${ROWS[i] - 31})`} className="hd-card">
             <rect x=".7" y=".7" width="127" height="62" rx="6" />
-            <g transform={`translate(${rtl ? 104 : 24} 31)`}>{ICONS[i]}</g>
+            <g transform={`translate(${rtl ? 104 : 24} 31)`}>{icon(i)}</g>
             <text x={rtl ? 82 : 46} y="26" className="hd-label">{item.label}</text>
             <text x={rtl ? 82 : 46} y="47" className="hd-value">{item.value}</text>
           </g>
         ))}
 
-        <g clipPath="url(#bottle-shape)">
-          <rect x="160" y="88" width="120" height="234" fill="var(--ground)" />
-          <g className="hd-liquid">
-            <path className="hd-wave" d="M116 122q11-7 22 0t22 0 22 0 22 0 22 0 22 0 22 0 22 0V330H116Z" fill="var(--lemon)" />
+        <g className="hd-bottle">
+          <g clipPath="url(#bottle-shape)">
+            <rect x="160" y="88" width="120" height="234" fill="var(--ground)" />
+            <g className="hd-liquid">
+              <path className="hd-wave" d="M116 122q11-7 22 0t22 0 22 0 22 0 22 0 22 0 22 0 22 0V330H116Z" fill="var(--lemon)" />
+            </g>
+            <g fill="var(--ground)" className="hd-bubbles"><circle cx="194" cy="296" r="3" /><circle cx="222" cy="302" r="2.2" /><circle cx="246" cy="292" r="2.8" /></g>
+            {/* Light on the plastic, and the grip lines */}
+            <path d="M180 124V174M180 244V296" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".6" />
+            <path d="M184 201Q220 209 256 201M184 213Q220 221 256 213" fill="none" stroke="var(--ink)" strokeWidth="1.6" opacity=".45" />
+            {/* A slanted label */}
+            <path d="M160 148 280 126V168L160 190Z" fill="var(--ground)" />
+            <path d="M160 194 280 172" stroke="var(--accent)" strokeWidth="4" />
+            <path d="M160 270 280 248M160 284 280 262" stroke="var(--ground)" strokeWidth="5" opacity=".9" />
           </g>
-          <g fill="var(--ground)" className="hd-bubbles"><circle cx="194" cy="296" r="3" /><circle cx="222" cy="302" r="2.2" /><circle cx="246" cy="292" r="2.8" /></g>
-          {/* Light on the plastic, and the grip lines */}
-          <path d="M180 124V174M180 244V296" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".6" />
-          <path d="M184 201Q220 209 256 201M184 213Q220 221 256 213" fill="none" stroke="var(--ink)" strokeWidth="1.6" opacity=".45" />
-          {/* A slanted label */}
-          <path d="M160 148 280 126V168L160 190Z" fill="var(--ground)" />
-          <path d="M160 194 280 172" stroke="var(--accent)" strokeWidth="4" />
-          <path d="M160 270 280 248M160 284 280 262" stroke="var(--ground)" strokeWidth="5" opacity=".9" />
-        </g>
-        <path d={BOTTLE} fill="none" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
-        <text x="220" y="0" textAnchor="middle" className="hd-brand" transform="translate(0 168) skewY(-10.4) translate(0 40)" direction="ltr">B<tspan fill="var(--accent)">.</tspan></text>
-
-        {/* The cap waits to the side while the bottle fills, then snaps on */}
-        <g className="hd-cap" strokeLinejoin="round">
-          <path d="M211 52V44Q211 38 217 38H223Q229 38 229 44V52Z" fill="var(--ground)" stroke="var(--ink)" strokeWidth="2.2" />
-          <path d="M204 64V56Q204 51 209 51H231Q236 51 236 56V64Z" fill="var(--accent)" stroke="var(--ink)" strokeWidth="2.2" />
-          <path d="M188 92V72Q188 63 197 63H243Q252 63 252 72V92Z" fill="var(--accent)" stroke="var(--ink)" strokeWidth="2.4" />
-          <path d="M199 70V86M209.500 70V86M220 70V86M230.500 70V86M241 70V86" stroke="var(--ground)" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+          <path d={BOTTLE} fill="none" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
+          <text x="220" y="0" textAnchor="middle" className="hd-brand" transform="translate(0 168) skewY(-10.4) translate(0 40)" direction="ltr">B<tspan fill="var(--accent)">.</tspan></text>
         </g>
 
-        {ICONS.map((icon, i) => (
+        {/* A screw cap. It twists off, waits to the side while the bottle fills, then twists back on.
+            The ridges slide sideways behind its outline, which reads as turning. */}
+        <g className="hd-cap" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round">
+          <rect x="190" y="84" width="60" height="9" rx="2.500" fill="var(--accent)" />
+          <path d="M188 82V67Q188 61 194 61H246Q252 61 252 67V82Z" fill="var(--accent)" />
+          <g clipPath="url(#cap-side)"><path className="hd-ridges" d={RIDGES} stroke="var(--ground)" strokeWidth="1.8" strokeLinecap="round" opacity=".6" /></g>
+        </g>
+
+        {ICONS.map((_, i) => (
           <g key={i} transform={`translate(${point(24)} ${ROWS[i]})`}>
-            <g className={`hd-fly hd-fly-${i}`}>{icon}</g>
+            <g className={`hd-fly hd-fly-${i}`}>{icon(i)}</g>
           </g>
         ))}
 

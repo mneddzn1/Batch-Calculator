@@ -74,7 +74,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
   // The prices before any currency change. Every change starts from these, so
   // switching EGP > USD > EGP brings back exactly the same numbers.
   const [original, setOriginal] = useState<Draft | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number[]>([]); // rows unfolded on a phone
   const [note, setNote] = useState<string[]>([]);
   const [status, setStatus] = useState<{ text: string; bad?: boolean }>({ text: '' });
   const [uploadError, setUploadError] = useState('');
@@ -149,7 +149,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     setOriginal(null);
     setDraft(next);
     setIsDemo(demo);
-    setOpen(null);
+    setOpen([]);
     clearMessages();
     setNote(messages);
     writeSaved(next, demo);
@@ -216,7 +216,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
   function addItem() {
     const index = draft.ingredients.length;
     edit({ ingredients: [...draft.ingredients, blankItem()] });
-    setOpen(index);
+    setOpen([...open, index]);
     requestAnimationFrame(() => itemsRef.current?.querySelectorAll<HTMLInputElement>('.name')[index]?.focus());
   }
 
@@ -401,10 +401,10 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
           </div>
           <div id="ingredients" ref={itemsRef}>
             {draft.ingredients.map((item, i) => (
-              <ItemRow key={i} item={item} index={i} currency={draft.currency} open={open === i}
-                onToggle={() => setOpen(open === i ? null : i)}
+              <ItemRow key={i} item={item} index={i} currency={draft.currency} open={open.includes(i)}
+                onToggle={() => setOpen(open.includes(i) ? open.filter((n) => n !== i) : [...open, i])}
                 onChange={(change) => editItem(i, change)}
-                onRemove={() => { setOpen(null); edit({ ingredients: draft.ingredients.filter((_, n) => n !== i) }); }} />
+                onRemove={() => { setOpen(open.filter((n) => n !== i).map((n) => (n > i ? n - 1 : n))); edit({ ingredients: draft.ingredients.filter((_, n) => n !== i) }); }} />
             ))}
           </div>
           <div className="actions">

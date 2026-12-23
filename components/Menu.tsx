@@ -36,7 +36,7 @@ export function Menu({ dialog, open, onClose, signedIn, upgraded, unread, onLogO
   const inbox = (kind: keyof Latest, title: string, all: string, login: string, empty: string) => (
     <details name="inbox">
       <summary>
-        <span>{title}</span>
+        <span className="serif">{title}</span>
         {unread[kind] > 0 && <b className="count">{unread[kind] > 9 ? '9+' : unread[kind]}</b>}
       </summary>
       {!signedIn ? <p><Link href={`/login?next=/${kind}`} onClick={close}>{login}</Link></p>
@@ -96,8 +96,8 @@ export function Menu({ dialog, open, onClose, signedIn, upgraded, unread, onLogO
             </>
           ) : (
             <>
-              <Link href="/login" onClick={close}>{t.nav.logIn}</Link>
-              <Link href="/signup" onClick={close}>{t.nav.signUp}</Link>
+              <Link href="/login" className="pill" onClick={close}>{t.nav.logIn}</Link>
+              <Link href="/signup" className="pill" onClick={close}>{t.nav.signUp}</Link>
             </>
           )}
         </div>
