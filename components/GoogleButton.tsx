@@ -1,5 +1,6 @@
 import { googleSignIn } from '@/app/auth/actions';
 import { supabaseConfig } from '@/lib/config';
+import { GOOGLE_LOGO } from '@/lib/google-logo';
 import { getLang } from '@/lib/lang';
 
 /** Is Google sign-in switched on in Supabase? The button appears by itself once it is. */
@@ -23,7 +24,10 @@ export async function GoogleButton({ next }: { next: string }) {
     <>
       <form action={googleSignIn}>
         <input type="hidden" name="next" value={next} />
-        <button type="submit" className="google-btn">{t.auth.google}</button>
+        <button type="submit" className="google-btn serif">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={GOOGLE_LOGO} /></svg>
+          <span>{t.auth.google}</span>
+        </button>
       </form>
       <p className="or">{t.auth.or}</p>
     </>

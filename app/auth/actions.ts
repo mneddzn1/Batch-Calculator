@@ -1,8 +1,9 @@
 'use server';
 
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { AuthError } from '@supabase/supabase-js';
+import { TRIP_COOKIE, TRIP_OPTIONS, googleAddress, newTrip, packTrip } from '@/lib/google';
 import { errorText } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
 import { allow, visitorIp } from '@/lib/rate-limit';
@@ -113,6 +114,13 @@ export async function saveUsername(_: AuthState, form: FormData): Promise<AuthSt
 
 export async function googleSignIn(form: FormData) {
   if (!allow(`google:${await visitorIp()}`, 20, 600)) redirect('/login?link=slow');
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (clientId) {
+    const trip = newTrip(form.get('next'));
+    (await cookies()).set(TRIP_COOKIE, packTrip(trip), TRIP_OPTIONS);
+    redirect(googleAddress(clientId, await siteUrl(), trip)); // comes back to app/auth/google/route.ts
+  }
+  // Without our own client ID, Supabase does it, and Google shows Supabase's address.
   const db = await getDb();
   const next = safePath(form.get('next'));
   const { data } = db

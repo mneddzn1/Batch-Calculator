@@ -337,7 +337,21 @@ a.card-main:hover b { color: var(--accent); }
 
 .or { display: flex; align-items: center; gap: 16px; color: var(--muted); margin: 24px 0; }
 .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--hairline); }
-.google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; background: var(--ground); }
+/* The same family as the yellow Log in and Sign up buttons in the menu (.menu-go), as tall as the Log in button under it */
+html[lang] .google-btn.serif {
+  width: 100%; height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: var(--lemon); color: var(--ink); border-color: transparent; font-size: 21px; line-height: 1; letter-spacing: 0; text-transform: none;
+  transition: background .2s, transform .2s;
+}
+html[lang] .google-btn.serif:hover { background: var(--accent); color: var(--ground); }
+html[lang] .google-btn.serif:active { transform: scale(.97); }
+.google-btn svg { flex: none; width: 1em; height: 1em; fill: currentColor; }
+.google-btn span { position: relative; top: .08em; } /* these letters sit high in their line, this centres them on the logo */
+html[lang='ar'] .google-btn.serif { height: 44px; }
+@media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
+  html[lang] .google-btn.serif { height: 51px; font-size: 22px; }
+  html[lang='ar'] .google-btn.serif { height: 52px; }
+}
 
 /* ---------- Menu ---------- */
 .nav-side { display: flex; align-items: center; gap: 24px; height: 100%; }
