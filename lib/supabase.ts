@@ -43,3 +43,8 @@ export async function isUpgraded(db: Awaited<ReturnType<typeof getDb>>): Promise
   const { error } = await db.rpc('username_taken', { p_username: 'x' });
   return (upgraded = !error);
 }
+
+/** Does the signed-in user get the newsletter? The database only ever shows people their own answer. */
+export async function isSubscribed(db: NonNullable<Awaited<ReturnType<typeof getDb>>>): Promise<boolean> {
+  return Boolean((await db.from('newsletter_subscribers').select('user_id').limit(1)).data?.length);
+}

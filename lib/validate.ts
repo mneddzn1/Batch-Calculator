@@ -186,13 +186,6 @@ export function parseUsername(value: unknown): string {
   return s;
 }
 
-/** Checked here for a clear message, and again in the database. */
-export function parseEmail(value: unknown): string {
-  const s = typeof value === 'string' ? value.trim().toLowerCase() : '';
-  if (s.length > 254 || !/^[a-z0-9][a-z0-9._%+-]*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/.test(s)) throw bad('email', 'Not a valid email');
-  return s;
-}
-
 /** The short message that goes with a shared recipe. */
 export const parseNote = (value: unknown): string => text(value, 280);
 

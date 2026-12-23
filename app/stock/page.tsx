@@ -21,7 +21,7 @@ export default async function StockPage() {
       <StockForm />
       {stock.length === 0 ? <p className="hint">{t.stock.empty}</p> : (
         <table className="spaced">
-          <thead><tr><th>{t.stock.item}</th><th className="num">{t.stock.have}</th><th /></tr></thead>
+          <thead><tr><th>{t.stock.item}</th><th className="num">{t.stock.have}</th><th><span className="sr">{t.actions}</span></th></tr></thead>
           <tbody>
             {stock.map((s) => (
               <tr key={s.id}>

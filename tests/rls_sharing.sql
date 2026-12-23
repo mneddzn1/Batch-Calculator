@@ -60,8 +60,8 @@ begin
   exception when check_violation then null; end;
   begin truncate public.recipes cascade; raise exception 'emptied a table';
   exception when insufficient_privilege then null; end;
-  for i in 1..20 loop assert public.use_ai_import(), 'within limit'; end loop;
-  assert not public.use_ai_import(), 'AI limit holds';
+  begin perform public.use_ai_import(); raise exception 'AI can still be used';
+  exception when insufficient_privilege then null; end;
 end $$;
 
 select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');

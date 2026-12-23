@@ -1,10 +1,12 @@
 import { redirect } from 'next/navigation';
 import type { EmailOtpType } from '@supabase/supabase-js';
+import { allow, visitorIp } from '@/lib/rate-limit';
 import { getDb } from '@/lib/supabase';
 import { safePath } from '@/lib/validate';
 
 // Email links land here (confirm account, reset password).
 export async function GET(request: Request) {
+  if (!allow(`confirm:${await visitorIp()}`, 20, 600)) redirect('/login?link=slow');
   const params = new URL(request.url).searchParams;
   const db = await getDb();
   const code = params.get('code');

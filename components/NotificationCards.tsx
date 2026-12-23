@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/client';
+import { focusOnShow } from '@/lib/focus';
 import { downloadRecipe } from '@/lib/export';
 import type { PriceAlert } from '@/lib/price-alerts';
 import type { Draft } from '@/lib/types';
+import { BlockButton } from './BlockButtons';
 import { useI18n } from './I18n';
 
 /** Tells the server, and the icons in the menu, that everything on this page was seen. */
@@ -16,7 +18,8 @@ export function MarkRead({ kind }: { kind: 'messages' | 'notifications' }) {
 }
 
 /** Buttons for a recipe a friend shared: keep it in my recipes, or download it as a file. */
-export function ShareActions({ shareId, savedId }: { shareId: string; savedId: string | null }) {
+export function ShareActions({ shareId, savedId, from, canBlock }: { shareId: string; savedId: string | null; from: string; canBlock: boolean }) {
+  const [offerBlock] = useState(canBlock); // keeps the "blocked" line on screen after the list reloads
   const { t, errorText } = useI18n();
   const [id, setId] = useState(savedId);
   const [busy, setBusy] = useState(false);
@@ -30,12 +33,13 @@ export function ShareActions({ shareId, savedId }: { shareId: string; savedId: s
   return (
     <>
       <div className="actions">
-        {id ? <a className="btn primary" href={`/?recipe=${id}`}>{t.notes.openRecipe}</a> : (
+        {id ? <a className="btn primary" ref={savedId ? undefined : focusOnShow} href={`/?recipe=${id}`}>{t.notes.openRecipe}</a> : (
           <button type="button" className="solid" disabled={busy}
             onClick={() => run(async () => setId((await api<{ id: string }>(`/api/shares/${shareId}`, 'POST')).id))}>{t.notes.add}</button>
         )}
         <button type="button" disabled={busy}
           onClick={() => run(async () => downloadRecipe((await api<{ draft: Draft }>(`/api/shares/${shareId}`)).draft))}>{t.notes.download}</button>
+        {offerBlock && <BlockButton shareId={shareId} name={from} />}
       </div>
       {id && !savedId && <p className="note" role="status">{t.notes.added}</p>}
       {error && <p className="error" role="alert">{error}</p>}
@@ -73,7 +77,7 @@ export function PriceDetails({ id, alert }: { id: string; alert: PriceAlert }) {
       {alert.recipes.length > 0 && !status.done && (
         <div className="actions"><button type="button" disabled={busy} onClick={apply}>{n.apply}</button></div>
       )}
-      {status.text && <p className={status.bad ? 'error' : 'note'} role="status">{status.text}</p>}
+      {status.text && <p className={status.bad ? 'error' : 'note'} role="status" tabIndex={-1} ref={status.done ? focusOnShow : undefined}>{status.text}</p>}
     </>
   );
 }

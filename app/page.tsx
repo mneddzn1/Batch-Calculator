@@ -10,7 +10,7 @@ import { money, percent, quantity } from '@/lib/format';
 import type { Dict, Lang } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
 import { getRates } from '@/lib/rates';
-import { getSession, isUpgraded } from '@/lib/supabase';
+import { getSession, isSubscribed, isUpgraded } from '@/lib/supabase';
 import type { StockItem } from '@/lib/types';
 
 /** Real numbers for the hero animation, from the same math and demo as the calculator. */
@@ -38,34 +38,37 @@ function heroExample(lang: Lang, t: Dict) {
 
 export default async function Home() {
   const [{ db, user }, rates, { lang, t }] = await Promise.all([getSession(), getRates(), getLang()]);
-  const stock: StockItem[] = user && (await isUpgraded(db))
-    ? (await db!.from('stock_items').select('id, name, amount, unit').gt('amount', 0)).data ?? [] : [];
+  const [stock, subscribed]: [StockItem[], boolean] = user && (await isUpgraded(db))
+    ? await Promise.all([db!.from('stock_items').select('id, name, amount, unit').gt('amount', 0).then((r) => r.data ?? []), isSubscribed(db!)])
+    : [[], false];
   return (
     <>
-      <header className="hero" id="top">
-        <div className="hero-body">
-          <div className="hero-copy">
-            <span className="mono eyebrow">{t.hero.eyebrow}</span>
-            <Heading as="h1" parts={t.hero.title} />
-            <p>{t.hero.text}</p>
-            <div className="actions">
-              <a href="#inputs" className="btn primary">{t.hero.start}</a>
-              <a href="#results" className="btn">{t.hero.see}</a>
+      <main id="main" tabIndex={-1}>
+        <header className="hero" id="top">
+          <div className="hero-body">
+            <div className="hero-copy">
+              <span className="mono eyebrow">{t.hero.eyebrow}</span>
+              <Heading as="h1" parts={t.hero.title} />
+              <p>{t.hero.text}</p>
+              <div className="actions">
+                <a href="#inputs" className="btn primary">{t.hero.start}</a>
+                <a href="#results" className="btn">{t.hero.see}</a>
+              </div>
             </div>
+            <HeroDemo {...heroExample(lang, t)} />
           </div>
-          <HeroDemo {...heroExample(lang, t)} />
-        </div>
-        <div className="specs-bar">
-          <div className="group">
-            <div className="mono"><small>{t.hero.format}</small>{t.hero.anySize}</div>
-            <div className="mono"><small>{t.hero.units}</small><span className="unit-list">{t.hero.unitList}</span></div>
+          <div className="specs-bar">
+            <div className="group">
+              <div className="mono"><small>{t.hero.format}</small>{t.hero.anySize}</div>
+              <div className="mono"><small>{t.hero.units}</small><span className="unit-list">{t.hero.unitList}</span></div>
+            </div>
+            <div className="mono eyebrow">{t.hero.rounds}</div>
           </div>
-          <div className="mono eyebrow">{t.hero.rounds}</div>
-        </div>
-        <Wordmark />
-      </header>
-      <Calculator signedIn={Boolean(user)} rates={rates} stock={stock} />
-      <Contact />
+          <Wordmark />
+        </header>
+        <Calculator signedIn={Boolean(user)} rates={rates} stock={stock} />
+      </main>
+      <Contact email={user?.email ?? null} subscribed={subscribed} />
       <ScrollEffects />
     </>
   );

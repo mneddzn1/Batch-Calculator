@@ -2,7 +2,8 @@
 
 import { useActionState } from 'react';
 import Link from 'next/link';
-import type { AuthState } from '@/app/auth/actions';
+import type { AuthState, Field } from '@/app/auth/actions';
+import { focusOnShow } from '@/lib/focus';
 import { useI18n } from './I18n';
 import { Resend } from './Resend';
 
@@ -18,10 +19,11 @@ type Props = {
 export function AuthForm({ action, button, next, email = true, password, notice, username, stay }: Props) {
   const { t } = useI18n();
   const [state, submit, pending] = useActionState(action, {});
+  const bad = (field: Field) => (state.field === field ? { 'aria-invalid': true, 'aria-describedby': 'auth-error' } : {});
   if (state.message && !stay) {
     return (
       <>
-        <p className="hint" role="status">{state.message}</p>
+        <p className="hint" role="status" tabIndex={-1} ref={focusOnShow}>{state.message}</p>
         {state.mail && state.email && (
           <>
             <Resend kind={state.mail} email={state.email} justSent />
@@ -40,26 +42,27 @@ export function AuthForm({ action, button, next, email = true, password, notice,
         <div>
           <label htmlFor="username">{t.auth.username}</label>
           <input id="username" name="username" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} required
-            minLength={3} maxLength={20} defaultValue={state.username ?? username} aria-describedby="username-hint" />
+            minLength={3} maxLength={20} defaultValue={state.username ?? username} aria-invalid={state.field === 'username' || undefined}
+            aria-describedby={state.field === 'username' ? 'username-hint auth-error' : 'username-hint'} />
           <small id="username-hint" className="field-hint">{t.auth.usernameHint}</small>
         </div>
       )}
       {email && (
         <div>
           <label htmlFor="email">{t.auth.email}</label>
-          <input id="email" name="email" type="email" dir="ltr" autoComplete="email" required defaultValue={state.email} />
+          <input id="email" name="email" type="email" dir="ltr" autoComplete="email" required defaultValue={state.email} {...bad('login')} />
         </div>
       )}
       {password && (
         <div>
           <label htmlFor="password">{password === 'new-password' ? t.auth.newPassword : t.auth.password}</label>
           <input id="password" name="password" type="password" dir="ltr" autoComplete={password} required
-            minLength={password === 'new-password' ? 8 : undefined} />
+            minLength={password === 'new-password' ? 8 : undefined} {...bad(password === 'new-password' ? 'password' : 'login')} />
         </div>
       )}
       <button type="submit" className="solid" disabled={pending}>{pending ? t.auth.wait : button}</button>
       {state.message && <p className="note" role="status">{state.message}</p>}
-      <p className="error" role="alert">{state.error ?? notice}</p>
+      <p className="error" id="auth-error" role="alert">{state.error ?? notice}</p>
     </form>
     {state.mail && state.error && state.email && !pending && <Resend key={state.email} kind={state.mail} email={state.email} justSent={false} />}
     </>

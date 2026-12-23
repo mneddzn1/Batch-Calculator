@@ -21,8 +21,9 @@ export async function Inbox({ kind }: { kind: 'messages' | 'notifications' }) {
 
   const notes: Notification[] = must(await db.from('notifications').select('*')
     .in('type', mail ? ['share'] : ['price', 'sold']).order('created_at', { ascending: false }).limit(100));
-  const shares = mail ? must(await db.from('recipe_shares').select('id, saved_recipe_id')) : [];
-  const saved = new Map(shares.map((s) => [s.id as string, s.saved_recipe_id as string | null]));
+  const shares = new Map((mail ? must(await db.from('recipe_shares').select('id, sender_id, saved_recipe_id')) : []).map((s) => [s.id as string, s]));
+  const blocked = new Set((mail ? (await db.from('user_blocks').select('blocked_id')).data ?? [] : []).map((b) => b.blocked_id as string));
+  const canBlock = (id: string) => { const sender = shares.get(id)?.sender_id; return Boolean(sender) && !blocked.has(sender); };
   const username = mail ? await getUsername(db, user.id) : null;
 
   return (
@@ -37,7 +38,10 @@ export async function Inbox({ kind }: { kind: 'messages' | 'notifications' }) {
               <small>{date(note.created_at, lang)}{!note.read_at && <span className="new">{n.isNew}</span>}</small>
               <b className="serif">{noteTitle(note, lang)}</b>
               {mail && note.data.note ? <p className="quote" dir="auto">{String(note.data.note)}</p> : null}
-              {note.type === 'share' && note.share_id && <ShareActions shareId={note.share_id} savedId={saved.get(note.share_id) ?? null} />}
+              {note.type === 'share' && note.share_id && (
+                <ShareActions shareId={note.share_id} savedId={shares.get(note.share_id)?.saved_recipe_id ?? null}
+                  from={String(note.data.from)} canBlock={canBlock(note.share_id)} />
+              )}
               {note.type === 'price' && <PriceDetails id={note.id} alert={note.data as PriceAlert} />}
               {note.type === 'sold' && <small>{soldText(note.data, lang)}</small>}
             </div>

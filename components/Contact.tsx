@@ -1,18 +1,17 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-import { subscribe } from '@/app/newsletter/actions';
+import { useState } from 'react';
 import { CONTACT, SOCIAL } from '@/lib/contact';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
+import { Newsletter } from './Newsletter';
 import { Pour } from './Pour';
 import { Wordmark } from './Wordmark';
 
 /** Section 4: newsletter, social media and support. The contact details are demo ones, from lib/contact.ts. */
-export function Contact() {
+export function Contact({ email, subscribed }: { email: string | null; subscribed: boolean }) {
   const { t } = useI18n();
   const c = t.contact;
-  const [state, submit, pending] = useActionState(subscribe, {});
   const [soon, setSoon] = useState('');
   return (
     <footer className="contact sec" id="contact">
@@ -22,18 +21,7 @@ export function Contact() {
           <span className="mono eyebrow">{c.eyebrow}</span>
           <Heading parts={c.title} />
           <p className="contact-text">{c.text}</p>
-          {state.done ? <p className="joined" role="status">{c.done}</p> : (
-            <form action={submit} noValidate>
-              <label htmlFor="news-email">{c.email}</label>
-              <div className="join">
-                <input id="news-email" name="email" type="email" inputMode="email" dir="ltr" autoComplete="email" required maxLength={254}
-                  placeholder="name@example.com" defaultValue={state.email} aria-invalid={Boolean(state.error)} aria-describedby="news-error" />
-                <button type="submit" disabled={pending}>{pending ? c.wait : c.join}</button>
-              </div>
-              <div className="trap" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" aria-label="Leave this empty" /></div>
-              <p className="error" id="news-error" role="alert">{state.error}</p>
-            </form>
-          )}
+          <Newsletter email={email} subscribed={subscribed} />
         </div>
         <div className="contact-details">
           <div><h3>{c.call}</h3><p className="serif phone" dir="ltr">

@@ -9,8 +9,10 @@ import { getDb, getSession, isUpgraded } from '@/lib/supabase';
 import { parseUsername, safePath } from '@/lib/validate';
 
 export type MailKind = 'signup' | 'reset';
+/** Which box an error is about, so screen readers can say it. */
+export type Field = 'username' | 'password' | 'login';
 /** `mail` says which email was sent, or is needed, so the form can offer to send it again. */
-export type AuthState = { error?: string; message?: string; email?: string; username?: string; mail?: MailKind };
+export type AuthState = { error?: string; message?: string; email?: string; username?: string; mail?: MailKind; field?: Field };
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
@@ -43,7 +45,7 @@ export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (error) {
     if (error.code === 'email_not_confirmed') return { email, error: t.auth.unconfirmed, mail: 'signup' };
     if (error.status === 429) return { email, error: t.auth.tooMany };
-    return { email, error: t.auth.wrong };
+    return { email, error: t.auth.wrong, field: 'login' };
   }
   redirect(safePath(form.get('next')));
 }
@@ -57,11 +59,11 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   let username = field(form, 'username').trim().slice(0, 40);
   if (await tooFast('signup', email, 20, 10, 3600)) return { email, username, error: t.auth.tooMany };
   if (await isUpgraded(db)) {
-    try { username = parseUsername(username); } catch (e) { return { email, username, error: errorText(t, e) }; }
+    try { username = parseUsername(username); } catch (e) { return { email, username, error: errorText(t, e), field: 'username' }; }
     const { data: taken } = await db.rpc('username_taken', { p_username: username });
-    if (taken) return { email, username, error: errorText(t, { code: 'usernameTaken' }) };
+    if (taken) return { email, username, error: errorText(t, { code: 'usernameTaken' }), field: 'username' };
   }
-  if (password.length < 8) return { email, username, error: t.auth.short };
+  if (password.length < 8) return { email, username, error: t.auth.short, field: 'password' };
   const next = safePath(form.get('next'));
   const { data, error } = await db.auth.signUp({
     email, password,
@@ -86,14 +88,15 @@ export async function saveUsername(_: AuthState, form: FormData): Promise<AuthSt
   try {
     const username = parseUsername(typed);
     const { error } = await db.from('profiles').upsert({ user_id: user.id, username }, { onConflict: 'user_id' }).select('username');
-    if (error) return { username: typed, error: errorText(t, { code: error.code === '23505' ? 'usernameTaken' : 'generic' }) };
+    if (error) return { username: typed, error: errorText(t, { code: error.code === '23505' ? 'usernameTaken' : 'generic' }), field: 'username' };
     return { username, message: t.account.saved };
   } catch (e) {
-    return { username: typed, error: errorText(t, e) };
+    return { username: typed, error: errorText(t, e), field: 'username' };
   }
 }
 
 export async function googleSignIn(form: FormData) {
+  if (!allow(`google:${await visitorIp()}`, 20, 600)) redirect('/login?link=slow');
   const db = await getDb();
   const next = safePath(form.get('next'));
   const { data } = db
@@ -144,7 +147,8 @@ export async function changePassword(_: AuthState, form: FormData): Promise<Auth
   const { db, user } = await getSession();
   if (!db || !user) return { error: t.auth.linkExpired };
   const password = field(form, 'password').slice(0, 72);
-  if (password.length < 8) return { error: t.auth.short };
+  if (password.length < 8) return { error: t.auth.short, field: 'password' };
+  if (!allow(`password:${user.id}`, 5, 3600)) return { error: t.auth.changeWait };
   const { error } = await db.auth.updateUser({ password });
   if (error) return { error: t.auth.changeFailed };
   // Anyone else who was logged in to this account is logged out.

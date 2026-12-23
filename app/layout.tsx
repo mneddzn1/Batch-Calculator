@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: '#EFE9DD' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [{ db, user }, { lang }] = await Promise.all([getSession(), getLang()]);
+  const [{ db, user }, { lang, t }] = await Promise.all([getSession(), getLang()]);
   const upgraded = user ? await isUpgraded(db) : false;
   const unread = upgraded
     ? (await db!.from('notifications').select('type').is('read_at', null).limit(100)).data ?? [] : [];
@@ -31,6 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-scroll-behavior="smooth">
       <body>
         <I18nProvider lang={lang}>
+          <a href="#main" className="skip">{t.skip}</a>
           <Nav signedIn={Boolean(user)} upgraded={upgraded} unread={{ messages, notifications: unread.length - messages }} />
           {children}
         </I18nProvider>

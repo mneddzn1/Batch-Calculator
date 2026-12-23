@@ -14,8 +14,10 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 | Fake requests from other sites (CSRF) | The API refuses any request that did not come from this site | by hand |
 | Fake links in emails | The address comes from Vercel, never from the request | code review |
 | Flooding someone's inbox with the "send again" button | 5 emails an hour to one address, 10 an hour per visitor, and Supabase allows one a minute. The answer is the same whether or not the address has an account. | `app/auth/actions.ts` |
-| Stolen or spammed newsletter list | The list cannot be read, only added to. The answer is the same for new and known emails. 5 tries per address every 10 minutes, 300 new emails an hour for the whole site, and a hidden box that catches robots. | `tests/rls_newsletter.sql`, `tests/security.test.ts` |
-| Filling the database or running up costs | Limits per account in the database, per minute in the app, and 20 AI imports a day | `tests/rls_sharing.sql` |
+| Signing up someone else for the newsletter | Only a logged-in account can subscribe, only with its own confirmed email, and it can leave with one press. Nobody can read the list. **This needs "Confirm email" to be on in Supabase.** | `tests/rls_newsletter.sql` |
+| Unwanted messages | 30 a day per sender, and anyone can block a sender. A block follows the account, not the username. | `tests/rls_newsletter.sql` |
+| Trying confirmation links or password changes again and again | 20 links per address every 10 minutes, 5 password changes an hour | by hand |
+| Filling the database | Limits per account in the database, and per minute in the app. Nothing here can cost money: the app calls no paid service. | `tests/rls_sharing.sql` |
 
 ## Rules for anyone changing this code
 
@@ -27,7 +29,6 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 ## Known limits
 
 - The app's own per-minute counters are kept per server, so they are a brake and not an exact limit.
-- Newsletter emails are not confirmed yet, because the project has no email service. Send a confirmation email before the first newsletter, so nobody is signed up by someone else.
 - A very large attack (DDoS) is handled by Vercel, not by this code. A rate limit rule in the Vercel firewall is recommended.
 
 Found a problem? Please report it privately to the owner, not in a public issue.

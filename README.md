@@ -15,7 +15,7 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 - **Saved recipes**, a **price book**, and **batch history** with real sales
 - **Stock:** leftovers from one batch come off the next shopping list
 - **Sharing** recipes by username with a short **message**, and **notifications** for price changes and sales
-- **Newsletter** sign-up and a contact section (its phone, email and social links are demo ones, change them in `lib/contact.ts`)
+- **Newsletter** for accounts with a confirmed email, and a contact section (its phone, email and social links are demo ones, change them in `lib/contact.ts`)
 - **English and Arabic**, right to left
 
 ## How it is built
@@ -69,7 +69,7 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 | `/api/stock`, `/api/stock/[id]` | POST, DELETE |
 | `/api/shares`, `/api/shares/[id]` | GET, POST |
 | `/api/notifications`, `/api/notifications/[id]` | GET, PATCH, POST, DELETE |
-| `/api/import` | POST recipe text, for AI help |
+| `/api/blocks`, `/api/blocks/[id]` | POST (block a sender), DELETE (unblock) |
 
 ## Run it on your computer
 
@@ -86,10 +86,6 @@ The calculator also works without the Supabase values. Only accounts need them.
 
 To set up the database, run the files in `supabase/migrations/` in order, in the Supabase SQL Editor.
 To check the security rules, run `tests/rls.sql`, `tests/rls_sharing.sql` and `tests/rls_newsletter.sql` there. They undo everything they do.
-
-## AI help for uploads (optional)
-
-Uploads work without AI. When Vercel AI Gateway is on, AI also reads recipes our own reader cannot, and fills in missing amounts, prices and the selling price. It is used only for signed-in users, at most 20 times a day each. To turn it on, open AI Gateway in the Vercel dashboard and add credit. `AI_MODEL` changes the model.
 
 ## Switch on Google sign-in
 

@@ -9,11 +9,11 @@ import { canConvert, convertDraft, convertPrice, decimals, type Rates } from '@/
 import { firstDemo, randomDemo, translateDemo } from '@/lib/demo';
 import { downloadRecipe } from '@/lib/export';
 import type { Dict } from '@/lib/i18n';
-import type { AiRecipe } from '@/lib/import/ai-schema';
 import type { Draft, Item, Price, StockItem } from '@/lib/types';
 import { CurrencySelect } from './CurrencySelect';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
+import { focusFirst } from '@/lib/focus';
 import { ItemRow } from './ItemRow';
 import { Pour } from './Pour';
 import { Roll } from './Roll';
@@ -174,7 +174,6 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
       const { draft: next, notes } = await importRecipe({
         bytes: new Uint8Array(await file.arrayBuffer()), fileName: file.name.slice(0, 120), lang, rates, book,
         currency: rates.rates[currency] ? currency : 'EGP',
-        ai: async (text) => (signedIn ? api<{ recipe: AiRecipe | null }>('/api/import', 'POST', { text }).then((r) => r.recipe).catch(() => null) : null),
       });
       replace(next, false, [c.imported(next.name, next.ingredients.length), ...notes.map((n) => c.notes[n.code]?.(n) ?? '').filter(Boolean)]);
     } catch (e) {
@@ -212,6 +211,14 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     setUndo(null);
     clearMessages();
     setNote([c.undone]);
+  }
+  /** After a row is removed, the keyboard goes to the row that took its place. */
+  function focusAfterRemove(index: number) {
+    requestAnimationFrame(() => {
+      const rows = itemsRef.current?.querySelectorAll('.ing') ?? [];
+      const row = rows[Math.min(index, rows.length - 1)];
+      focusFirst(row?.querySelector('.ing-summary'), row?.querySelector('.name'), document.getElementById('add'));
+    });
   }
   function addItem() {
     const index = draft.ingredients.length;
@@ -404,7 +411,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
               <ItemRow key={i} item={item} index={i} currency={draft.currency} open={open.includes(i)}
                 onToggle={() => setOpen(open.includes(i) ? open.filter((n) => n !== i) : [...open, i])}
                 onChange={(change) => editItem(i, change)}
-                onRemove={() => { setOpen(open.filter((n) => n !== i).map((n) => (n > i ? n - 1 : n))); edit({ ingredients: draft.ingredients.filter((_, n) => n !== i) }); }} />
+                onRemove={() => { focusAfterRemove(i); setOpen(open.filter((n) => n !== i).map((n) => (n > i ? n - 1 : n))); edit({ ingredients: draft.ingredients.filter((_, n) => n !== i) }); }} />
             ))}
           </div>
           <div className="actions">
@@ -429,7 +436,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
           <p className="error" id="error" role="alert">{error}</p>
         </div>
         {profit && (
-          <a href="#results" className={`mini-bar${bar ? ' show' : ''}`} tabIndex={bar ? undefined : -1} aria-hidden={!bar} aria-label={t.hero.see}>
+          <a href="#results" className={`mini-bar${bar ? ' show' : ''}`} tabIndex={bar ? undefined : -1} aria-hidden={!bar}>
             <span><small>{t.hero.cost}</small>{cash(result!.costPerBottleExact)}</span>
             <span><small>{t.hero.profit}</small>{cash(profit.profitPerBottle)}</span>
             <span><small>{t.hero.margin}</small>{profit.marginPct != null ? percent(profit.marginPct) : '–'}</span>

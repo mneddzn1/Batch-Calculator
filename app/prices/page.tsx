@@ -23,7 +23,7 @@ export default async function PricesPage() {
       <PriceForm startCurrency={startCurrency} />
       {prices.length > 0 && (
         <table className="spaced">
-          <thead><tr><th>{t.calc.item}</th><th className="num">{t.prices.pack}</th><th className="num">{t.prices.price}</th><th /></tr></thead>
+          <thead><tr><th>{t.calc.item}</th><th className="num">{t.prices.pack}</th><th className="num">{t.prices.price}</th><th><span className="sr">{t.actions}</span></th></tr></thead>
           <tbody>
             {prices.map((p) => (
               <tr key={p.id}>
