@@ -1,33 +1,21 @@
-import { strFromU8, unzipSync } from 'fflate';
 import { InputError } from '../errors.ts';
+import { readOffice } from './office.ts';
 
+// Runs in the visitor's own browser. Our server never opens an uploaded file,
+// so a harmful file cannot harm the site or anyone else.
 export const MAX_FILE_BYTES = 3 * 1024 * 1024;
-const MAX_UNZIPPED = 40 * 1024 * 1024;
-const MAX_ROWS = 2000;
-
-const decodeXml = (s: string) => s
-  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ')
-  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(Number(n), 0x10ffff))).replace(/&amp;/g, '&');
-
-/** Office files are zip files. This refuses ones that would unpack to a huge size. */
-function checkZip(bytes: Uint8Array) {
-  let total = 0;
-  try {
-    unzipSync(bytes, { filter: (f) => { total += f.originalSize; return false; } });
-  } catch {
-    throw new InputError('fileBroken', 'We could not open this file. It may be damaged.');
-  }
-  if (total > MAX_UNZIPPED) throw new InputError('fileBig', 'This file is too big');
-}
+const MAX_ROWS = 600;
+const MAX_CELLS = 40;
+const MAX_CELL = 300;
 
 /** Splits CSV text, including "quoted, cells". Finds the separator by itself. */
 export function parseCsv(text: string): string[][] {
-  const first = text.split(/\r?\n/).slice(0, 10).join('\n');
+  const first = text.slice(0, 5000).split(/\r?\n/).slice(0, 10).join('\n');
   const separator = ['\t', ';', ','].map((s) => ({ s, n: first.split(s).length })).sort((a, b) => b.n - a.n)[0].s;
   const rows: string[][] = [[]];
   let cell = '';
   let quoted = false;
-  for (let i = 0; i < text.length; i++) {
+  for (let i = 0; i < text.length && rows.length <= MAX_ROWS; i++) {
     const c = text[i];
     if (quoted) {
       if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c;
@@ -44,24 +32,19 @@ export function parseCsv(text: string): string[][] {
 
 /** Plain text: tabs and | make cells, anything else is one line. */
 export function parseText(text: string): string[][] {
-  return text.split(/\r?\n/)
+  return text.split(/\r?\n/, MAX_ROWS * 3)
+    .map((l) => l.slice(0, 1000))
     .filter((l) => !/^[\s|:\-+=_]*$/.test(l))
     .map((l) => {
-      const cells = l.includes('|') ? l.replace(/^\s*\||\|\s*$/g, '').split('|') : l.split(/\t| {3,}/);
+      const cells = l.includes('|') ? l.trim().replace(/^\||\|$/g, '').split('|') : l.split(/\t| {3,}/);
       return cells.map((c) => c.replace(/\*\*|__/g, '').trim());
     });
 }
 
-/** Word becomes HTML first, so tables keep their columns. */
-export function htmlToRows(html: string): string[][] {
-  const text = (s: string) => decodeXml(s.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')).trim();
-  const rows: string[][] = [];
-  for (const [block, tag] of html.matchAll(/<(tr|p|li|h[1-6])\b[^>]*>[\s\S]*?<\/\1>/g)) {
-    if (tag === 'tr') rows.push([...block.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/g)].map((m) => text(m[1])));
-    else for (const line of text(block).split('\n')) rows.push(...parseText(line));
-  }
-  return rows;
-}
+/** Cuts anything longer than a real recipe could need. */
+export const limit = (rows: string[][]) => rows
+  .filter((r) => r.some((c) => c && c.trim())).slice(0, MAX_ROWS)
+  .map((r) => r.slice(0, MAX_CELLS).map((c) => String(c ?? '').slice(0, MAX_CELL)));
 
 function decodeText(bytes: Uint8Array): string {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
@@ -70,44 +53,41 @@ function decodeText(bytes: Uint8Array): string {
   catch { return new TextDecoder('windows-1256').decode(bytes); } // older Arabic Windows files
 }
 
+async function readPdf(bytes: Uint8Array): Promise<string> {
+  const { getDocumentProxy } = await import('unpdf');
+  const pdf = await getDocumentProxy(bytes.slice());
+  let text = '';
+  try {
+    for (let n = 1; n <= Math.min(pdf.numPages, 10) && text.length < 100_000; n++) {
+      const { items } = await (await pdf.getPage(n)).getTextContent();
+      for (const item of items) if ('str' in item) text += item.str + (item.hasEOL ? '\n' : '');
+      text += '\n';
+    }
+  } finally {
+    await pdf.loadingTask.destroy();
+  }
+  return text;
+}
+
 /** Opens a recipe file and returns its rows. Looks at the file itself, not only its name. */
 export async function readFile(bytes: Uint8Array, name: string): Promise<string[][]> {
   if (!bytes.length) throw new InputError('fileEmpty', 'This file is empty');
   if (bytes.length > MAX_FILE_BYTES) throw new InputError('fileBig', 'This file is too big');
   const extension = name.toLowerCase().split('.').pop() ?? '';
-  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
-  const isPdf = strFromU8(bytes.slice(0, 5)) === '%PDF-';
-  const isOldOffice = bytes[0] === 0xd0 && bytes[1] === 0xcf;
-  if (isOldOffice) throw new InputError('fileOld', 'This is an old Office file. Save it as .xlsx or .docx and try again.');
-
-  let rows: string[][];
+  const starts = (...b: number[]) => b.every((v, i) => bytes[i] === v);
+  if (starts(0xd0, 0xcf, 0x11)) throw new InputError('fileOld', 'This is an old Office file. Save it as .xlsx or .docx and try again.');
   try {
-    if (isPdf) {
-      const { extractText, getDocumentProxy } = await import('unpdf');
-      const { text } = await extractText(await getDocumentProxy(bytes.slice()), { mergePages: true });
-      rows = parseText(text);
-    } else if (isZip) {
-      checkZip(bytes);
-      const names = Object.keys(unzipSync(bytes, { filter: (f) => f.name === '[Content_Types].xml' || /^(xl|word)\/(workbook|document)\.xml$/.test(f.name) }));
-      if (names.includes('xl/workbook.xml')) {
-        const { default: readExcel } = await import('read-excel-file/node');
-        const sheets = await readExcel(Buffer.from(bytes));
-        // Use the sheet with the most filled cells: the first one is sometimes a cover.
-        const score = (r: unknown[][]) => r.flat().filter((c) => c !== null && c !== '').length;
-        const best = sheets.map((s) => s.data as unknown[][]).sort((a, b) => score(b) - score(a))[0] ?? [];
-        rows = best.map((r) => r.map((c) => (c === null || c === undefined ? '' : c instanceof Date ? '' : typeof c === 'number' ? String(Number(c.toPrecision(12))) : String(c))));
-      } else if (names.includes('word/document.xml')) {
-        const { default: mammoth } = await import('mammoth');
-        rows = htmlToRows((await mammoth.convertToHtml({ buffer: Buffer.from(bytes) })).value);
-      } else throw new InputError('fileType', 'Use an Excel, Word, PDF, CSV or text file');
-    } else if (['csv', 'tsv', 'txt', 'md', 'text', ''].includes(extension)) {
-      const text = decodeText(bytes).replace(/^\ufeff/, '');
-      if (text.includes('\u0000')) throw new InputError('fileType', 'Use an Excel, Word, PDF, CSV or text file');
-      rows = extension === 'csv' || extension === 'tsv' ? parseCsv(text) : parseText(text);
-    } else throw new InputError('fileType', 'Use an Excel, Word, PDF, CSV or text file');
+    if (starts(0x25, 0x50, 0x44, 0x46)) return limit(parseText(await readPdf(bytes)));
+    if (starts(0x50, 0x4b)) {
+      const { kind, rows } = readOffice(bytes);
+      return limit(kind === 'excel' ? rows : rows.flatMap((r) => (r.length === 1 ? parseText(r[0]) : [r])));
+    }
   } catch (e) {
     if (e instanceof InputError) throw e;
     throw new InputError('fileBroken', 'We could not open this file. It may be damaged or locked with a password.');
   }
-  return rows.slice(0, MAX_ROWS);
+  if (!['csv', 'tsv', 'txt', 'md', 'text', ''].includes(extension)) throw new InputError('fileType', 'Use an Excel, Word, PDF, CSV or text file');
+  const text = decodeText(bytes).replace(/^\ufeff/, '');
+  if (text.includes('\u0000')) throw new InputError('fileType', 'Use an Excel, Word, PDF, CSV or text file');
+  return limit(extension === 'csv' || extension === 'tsv' ? parseCsv(text) : parseText(text));
 }

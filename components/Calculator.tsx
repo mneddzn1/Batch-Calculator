@@ -9,6 +9,7 @@ import { canConvert, convertDraft, convertPrice, decimals, type Rates } from '@/
 import { firstDemo, randomDemo, translateDemo } from '@/lib/demo';
 import { downloadRecipe } from '@/lib/export';
 import type { Dict } from '@/lib/i18n';
+import type { AiRecipe } from '@/lib/import/ai-schema';
 import type { Draft, Item, Price, StockItem } from '@/lib/types';
 import { CurrencySelect } from './CurrencySelect';
 import { Heading } from './Heading';
@@ -151,11 +152,15 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     setNote([c.reading]);
     try {
       if (file.size > 3 * 1024 * 1024) throw new ApiError('fileBig', 'Too big');
-      const form = new FormData();
-      form.append('file', file);
-      form.append('currency', draft.currency.trim());
-      form.append('lang', lang);
-      const { draft: next, notes } = await api<{ draft: Draft; notes: { code: string; [k: string]: string | number }[] }>('/api/import', 'POST', form);
+      // The file is read here, in this browser. It is never sent to the server.
+      const { importRecipe } = await import('@/lib/import');
+      const book = signedIn ? await api<{ prices: Price[] }>('/api/prices').then((r) => r.prices).catch(() => []) : [];
+      const currency = draft.currency.trim();
+      const { draft: next, notes } = await importRecipe({
+        bytes: new Uint8Array(await file.arrayBuffer()), fileName: file.name.slice(0, 120), lang, rates, book,
+        currency: rates.rates[currency] ? currency : 'EGP',
+        ai: async (text) => (signedIn ? api<{ recipe: AiRecipe | null }>('/api/import', 'POST', { text }).then((r) => r.recipe).catch(() => null) : null),
+      });
       replace(next, false, [c.imported(next.name, next.ingredients.length), ...notes.map((n) => c.notes[n.code]?.(n) ?? '').filter(Boolean)]);
     } catch (e) {
       setNote([]);

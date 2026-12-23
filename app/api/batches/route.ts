@@ -1,11 +1,11 @@
-import { must, withUser } from '@/lib/api';
+import { must, readJson, withUser } from '@/lib/api';
 import { isUpgraded } from '@/lib/supabase';
 import type { StockItem } from '@/lib/types';
 import { parseBatch } from '@/lib/validate';
 
 export async function POST(request: Request) {
   return withUser(async ({ db }) => {
-    const body = await request.json();
+    const body = await readJson(request);
     const upgraded = await isUpgraded(db);
     // The stock comes from the database, not from the browser, so it is always the latest.
     const stock: StockItem[] = upgraded ? must(await db.from('stock_items').select('id, name, amount, unit')) : [];

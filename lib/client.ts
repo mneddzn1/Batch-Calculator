@@ -9,23 +9,21 @@ export class ApiError extends Error {
   }
 }
 
-/** Calls our own API. Sends FormData as it is, and anything else as JSON. */
+/** Calls our own API with JSON. */
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const isForm = body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(path, {
       method,
-      headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError('offline', 'No connection');
   }
   const data = await res.json().catch(() => null);
   if (!res.ok || data === null) {
-    // The host itself refuses very large uploads before our code runs.
-    throw new ApiError(data?.code ?? (res.status === 413 ? 'fileBig' : 'generic'), data?.error ?? 'Request failed', data?.params);
+    throw new ApiError(data?.code ?? (res.status === 429 ? 'slowDown' : 'generic'), data?.error ?? 'Request failed', data?.params);
   }
   return data as T;
 }

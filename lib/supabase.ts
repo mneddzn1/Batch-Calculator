@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
-import { supabaseConfig } from './config';
+import { COOKIE_OPTIONS, supabaseConfig } from './config';
 
 /** A database client that acts as the signed-in user, or null if no database is set up. */
 export async function getDb() {
@@ -10,11 +10,12 @@ export async function getDb() {
   const config = supabaseConfig();
   if (!config) return null;
   return createServerClient(config.url, config.key, {
+    cookieOptions: COOKIE_OPTIONS,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {
         try {
-          for (const { name, value, options } of list) store.set(name, value, options);
+          for (const { name, value, options } of list) store.set(name, value, { ...options, ...COOKIE_OPTIONS });
         } catch {
           // Pages cannot set cookies. proxy.ts refreshes the session instead.
         }

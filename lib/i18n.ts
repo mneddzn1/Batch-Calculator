@@ -104,7 +104,7 @@ const en = {
     resetSent: (email: string) => `If ${email} has an account, a reset link is on its way.`,
     notReady: 'Accounts are not set up yet. The calculator works without one.', unconfirmed: 'Please confirm your email first. Check your inbox.',
     tooMany: 'Too many tries. Please wait a minute.', wrong: 'Wrong email or password.', short: 'Use a password with at least 8 characters.',
-    exists: 'This email already has an account. Log in instead.', failed: 'We could not create the account. Please check the email and try again.',
+    failed: 'We could not create the account. If you already have one, log in instead.',
     resetFailed: 'We could not send the email. Please try again in a few minutes.', linkExpired: 'Your link has expired. Ask for a new one.', changeFailed: 'We could not change the password. Try a different one.',
   },
   account: {
@@ -159,6 +159,7 @@ const en = {
     noPriced: () => 'Add at least one item with an amount and a pack price first.', noPrices: () => 'There are no prices to save.', priceMissing: (p: P) => `${p.name}: type the price.`, sold: () => 'Bottles sold must be a whole number, up to the bottles you made.',
     username: () => 'Use 3 to 20 small letters, numbers or _.', usernameTaken: () => 'This username is taken. Try another one.', needUsername: () => 'Choose a username first.',
     noUser: () => 'No one has this username.', self: () => 'This is your own username.', shareLimit: () => 'You shared a lot today. Please try again tomorrow.',
+    slowDown: () => 'That was very fast. Please wait a minute and try again.', full: () => 'You reached the limit for saved items. Delete some old ones first.',
     fileEmpty: () => 'This file is empty.', fileBig: () => 'This file is too big. The limit is 3 MB.', fileOld: () => 'This is an old Office file. Save it as .xlsx or .docx and try again.',
     fileBroken: () => 'We could not open this file. It may be damaged or locked with a password.', fileType: () => 'Use an Excel, Word, PDF, CSV or text file.',
     fileNoRecipe: () => 'We could not find ingredients with amounts in this file. Write each one on its own line, like "Sugar 30 g".',
@@ -259,7 +260,7 @@ const ar: Dict = {
     resetSent: (email) => `إذا كان ${email} مسجلًا عندنا، فسيصله الرابط بعد قليل.`,
     notReady: 'الحسابات غير متاحة الآن، لكن الحاسبة تعمل من دونها.', unconfirmed: 'أكّد بريدك أولًا من الرسالة التي أرسلناها إليك.',
     tooMany: 'محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.', wrong: 'البريد أو كلمة المرور غير صحيحة.', short: 'اختر كلمة مرور من 8 أحرف على الأقل.',
-    exists: 'هذا البريد مسجل بالفعل. سجّل الدخول به.', failed: 'لم نتمكن من إنشاء الحساب. راجع البريد وحاول مرة أخرى.',
+    failed: 'لم نتمكن من إنشاء الحساب. إذا كان عندك حساب بالفعل فسجّل الدخول.',
     resetFailed: 'لم نتمكن من إرسال الرسالة. حاول بعد دقائق.', linkExpired: 'انتهت صلاحية الرابط. اطلب رابطًا جديدًا.', changeFailed: 'لم نتمكن من تغيير كلمة المرور. جرّب كلمة أخرى.',
   },
   account: {
@@ -314,6 +315,7 @@ const ar: Dict = {
     noPriced: () => 'أضف صنفًا واحدًا على الأقل بكميته وسعر عبوته.', noPrices: () => 'لا توجد أسعار لنحفظها.', priceMissing: (p) => `${p.name}: اكتب السعر.`, sold: () => 'اكتب عددًا صحيحًا لا يزيد على ما جهّزته.',
     username: () => 'من 3 إلى 20 حرفًا: حروف إنجليزية صغيرة أو أرقام أو _.', usernameTaken: () => 'هذا الاسم مستخدم. جرّب اسمًا آخر.', needUsername: () => 'اختر اسم مستخدم أولًا.',
     noUser: () => 'لا يوجد أحد بهذا الاسم.', self: () => 'هذا اسمك أنت.', shareLimit: () => 'شاركت كثيرًا اليوم. حاول غدًا.',
+    slowDown: () => 'مهلًا، المحاولات سريعة جدًا. انتظر دقيقة ثم حاول مرة أخرى.', full: () => 'وصلت إلى الحد الأقصى للعناصر المحفوظة. احذف بعض القديم أولًا.',
     fileEmpty: () => 'هذا الملف فارغ.', fileBig: () => 'الملف كبير. الحد الأقصى 3 ميجابايت.', fileOld: () => 'هذا ملف Office قديم. احفظه بصيغة ‎.xlsx أو ‎.docx ثم ارفعه.',
     fileBroken: () => 'لم نتمكن من فتح الملف. ربما كان تالفًا أو محميًا بكلمة مرور.', fileType: () => 'ارفع ملف Excel أو Word أو PDF أو CSV أو ملفًا نصيًا.',
     fileNoRecipe: () => 'لم نجد مكونات بكمياتها في هذا الملف. اكتب كل مكوّن في سطر، مثل «سكر 30 جم».',

@@ -1,4 +1,4 @@
-import { must, withUser } from '@/lib/api';
+import { must, readJson, withUser } from '@/lib/api';
 import { findPriceAlerts, type SavedRecipe } from '@/lib/price-alerts';
 import { getRates } from '@/lib/rates';
 import { isUpgraded } from '@/lib/supabase';
@@ -16,7 +16,7 @@ export async function GET() {
 // and the user is told which saved recipes the change affects.
 export async function POST(request: Request) {
   return withUser(async ({ db, userId }) => {
-    const rows = parsePrices(await request.json());
+    const rows = parsePrices(await readJson(request));
     const before: Price[] = must(await db.from('ingredient_prices').select('id, name, pack_size, pack_unit, pack_price, currency'));
     const saved = must(await db.from('ingredient_prices')
       .upsert(rows.map((p) => ({ ...p, user_id: userId })), { onConflict: 'user_id,name_key' }).select('id'));

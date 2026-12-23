@@ -1,4 +1,4 @@
-import { must, notFound, withUser } from '@/lib/api';
+import { must, notFound, readJson, withUser } from '@/lib/api';
 import { isUpgraded } from '@/lib/supabase';
 import { parseId, parseSold } from '@/lib/validate';
 
@@ -10,7 +10,7 @@ export async function PATCH(request: Request, { params }: Context) {
     const id = parseId((await params).id);
     const [batch] = must(await db.from('batches').select('*').eq('id', id));
     if (!batch) throw notFound();
-    const sold = parseSold(await request.json(), batch.bottles);
+    const sold = parseSold(await readJson(request), batch.bottles);
     must(await db.from('batches').update({ bottles_sold: sold }).eq('id', id).select('id'));
     if (sold === batch.bottles && batch.bottles_sold < sold && batch.selling_price !== null) {
       const profit = sold * batch.selling_price - batch.cost_per_bottle * batch.bottles;

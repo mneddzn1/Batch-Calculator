@@ -47,6 +47,19 @@ begin
   exception when insufficient_privilege then null; end;
   begin perform 1 from public.ai_imports; raise exception 'can read AI counter';
   exception when insufficient_privilege then null; end;
+  -- One account cannot fill the database, and cannot empty a table.
+  begin
+    insert into public.recipe_items (recipe_id, position, name, unit, pack_unit) select r, 100 + n, 'x', 'g', 'g' from generate_series(1, 100) n;
+    raise exception 'too many items';
+  exception when sqlstate 'BT005' then null; end;
+  begin
+    insert into public.recipes (name, bottles, bottle_ml) select 'x', 1, 1 from generate_series(1, 600);
+    raise exception 'too many recipes';
+  exception when sqlstate 'BT005' then null; end;
+  begin insert into public.notifications (type, data) values ('sold', jsonb_build_object('x', (select string_agg(md5(n::text), '') from generate_series(1, 1000) n))); raise exception 'huge notification';
+  exception when check_violation then null; end;
+  begin truncate public.recipes cascade; raise exception 'emptied a table';
+  exception when insufficient_privilege then null; end;
   for i in 1..20 loop assert public.use_ai_import(), 'within limit'; end loop;
   assert not public.use_ai_import(), 'AI limit holds';
 end $$;

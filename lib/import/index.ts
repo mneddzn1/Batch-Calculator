@@ -1,9 +1,8 @@
-import 'server-only';
 import { canConvert, convertPrice, type Rates } from '../currency';
 import { InputError } from '../errors';
 import { dictionaries, type Lang } from '../i18n';
 import type { Draft, Price } from '../types';
-import type { AiRecipe } from './ai';
+import type { AiRecipe } from './ai-schema';
 import { parseRecipeRows } from './parse-recipe';
 import { fillPrices } from './prices';
 import { readFile } from './read-file';
@@ -13,13 +12,13 @@ export type ImportResult = { draft: Draft; notes: Note[] };
 
 type Options = {
   bytes: Uint8Array; fileName: string; currency: string; lang: Lang; rates: Rates; book: Price[];
-  /** Asks the AI, if this user may use it. */
+  /** Asks the AI through our server, if this user may use it. */
   ai: (text: string) => Promise<AiRecipe | null>;
 };
 
 const key = (s: string) => s.trim().toLowerCase();
 
-/** From an uploaded file to a filled-in calculator. */
+/** From a chosen file to a filled-in calculator. Runs in the visitor's browser. */
 export async function importRecipe({ bytes, fileName, currency, lang, rates, book, ai }: Options): Promise<ImportResult> {
   const rows = await readFile(bytes, fileName);
   const parsed = parseRecipeRows(rows, dictionaries[lang].words, fileName);

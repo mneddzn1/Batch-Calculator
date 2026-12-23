@@ -1,6 +1,7 @@
 import calc from '../calc.js';
 import type { Draft, Item, Unit } from '../types.ts';
 import { isPackaging, isWater, lookUp } from './catalog.ts';
+import { limit } from './read-file.ts';
 
 // Turns a recipe someone wrote for people into the calculator's own fields.
 // Works on rows of cells: an Excel row has many cells, a line of text has one.
@@ -42,7 +43,7 @@ export function tidy(s: string): string {
     .replace(/ +/g, ' ').trim();
 }
 
-const NUM = String.raw`(?:\d+ \d+\/\d+|\d+\/\d+|\d[\d,]*(?:\.\d+)?|\.\d+)`;
+const NUM = String.raw`(?:\d{1,6} \d{1,4}\/\d{1,4}|\d{1,6}\/\d{1,4}|\d[\d,]{0,14}(?:\.\d{1,9})?|\.\d{1,9})`;
 
 /** Reads "1 1/2", "1,000", "0,5" and ".5". */
 export function toNumber(s: string): number {
@@ -368,7 +369,7 @@ function pretty(amount: number, base: string): { amount: string; unit: Unit } {
 }
 
 export function parseRecipeRows(input: string[][], words: Words, fileName = ''): Parsed | null {
-  const rows = input.map((r) => r.map((c) => tidy(String(c ?? '')))).filter((r) => r.some(Boolean));
+  const rows = limit(input).map((r) => r.map(tidy)).filter((r) => r.some(Boolean));
   const meta: Meta = {};
   const notes: ImportNote[] = [];
   const counts = { skipped: 0, noAmount: 0 };
@@ -381,13 +382,13 @@ export function parseRecipeRows(input: string[][], words: Words, fileName = ''):
 
   for (const cells of loose) {
     const filled = cells.filter(Boolean);
-    const line = filled.join(filled.length === 2 && !/[:=]$/.test(filled[0]) ? ': ' : ' ');
+    const line = filled.join(filled.length === 2 && !/[:=]$/.test(filled[0]) ? ': ' : ' ').slice(0, 400);
     if (STOP.test(line)) break;
     if (readMeta(line, meta)) continue;
     if (!header) {
       // "Ingredients: Water, Sugar 27 g, Taurine (0.4%), ..." all in one line
       const list = line.split(/[,;](?!\d{3})\s*(?![^(]*\))/).map((s) => s.trim()).filter(Boolean);
-      if (list.length >= 4 || (/^(ingredients|المكونات|مكونات)\s*:/i.test(line) && list.length >= 2)) {
+      if ((list.length >= 4 && list.length <= 60) || (/^(ingredients|المكونات|مكونات)\s*:/i.test(line) && list.length >= 2)) {
         for (const part of list) {
           const item = readLine(part);
           if (item === 'skipped') counts.skipped++;

@@ -362,3 +362,53 @@ grant execute on function
   public.save_shared_recipe(uuid), public.use_ai_import()
   to authenticated;
 grant execute on function public.username_taken(text) to anon, authenticated;
+
+-- ---------- Limits, so one account cannot fill the database ----------
+-- Every signed-in user may talk to the database directly, not only through the
+-- app, so these limits live here and not in the app.
+create function public.limit_rows()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count bigint;
+  v_max bigint := tg_argv[0]::bigint;
+begin
+  if tg_table_name = 'recipe_items' then
+    select count(*) into v_count from public.recipe_items where recipe_id = new.recipe_id;
+  elsif tg_table_name = 'recipes' then
+    select count(*) into v_count from public.recipes where user_id = new.user_id;
+  elsif tg_table_name = 'ingredient_prices' then
+    select count(*) into v_count from public.ingredient_prices where user_id = new.user_id and name_key <> lower(btrim(new.name));
+  elsif tg_table_name = 'stock_items' then
+    select count(*) into v_count from public.stock_items where user_id = new.user_id and name_key <> lower(btrim(new.name));
+  elsif tg_table_name = 'batches' then
+    select count(*) into v_count from public.batches where user_id = new.user_id;
+  elsif tg_table_name = 'notifications' then
+    -- A full inbox drops its oldest entries, so nobody can block it by filling it.
+    delete from public.notifications where id in (
+      select id from public.notifications where user_id = new.user_id order by created_at desc offset v_max - 1);
+    return new;
+  end if;
+  if v_count >= v_max then
+    raise exception 'Limit reached' using errcode = 'BT005';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.limit_rows() from public, anon, authenticated;
+
+create trigger limit_recipes       before insert on public.recipes           for each row execute function public.limit_rows(500);
+create trigger limit_recipe_items  before insert on public.recipe_items      for each row execute function public.limit_rows(60);
+create trigger limit_prices        before insert on public.ingredient_prices for each row execute function public.limit_rows(1000);
+create trigger limit_stock         before insert on public.stock_items       for each row execute function public.limit_rows(1000);
+create trigger limit_batches       before insert on public.batches           for each row execute function public.limit_rows(3000);
+create trigger limit_notifications before insert on public.notifications     for each row execute function public.limit_rows(300);
+
+alter table public.notifications add constraint notifications_data_size check (pg_column_size(data) < 8000);
+alter table public.batches       add constraint batches_stock_size      check (pg_column_size(stock_changes) < 16000);
+
+-- Row level security does not cover TRUNCATE, so nobody but the owner may have it.
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;

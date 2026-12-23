@@ -1,6 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { InputError } from './errors';
+import { allow } from './rate-limit';
 import { getSession } from './supabase';
 
 type Session = Awaited<ReturnType<typeof getSession>>;
@@ -15,7 +16,7 @@ export async function answer(action: () => Promise<unknown>) {
     return NextResponse.json(await action(), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     if (e instanceof InputError) {
-      const status = { login: 401, notReady: 503, notFound: 404 }[e.code] ?? 400;
+      const status = { login: 401, notReady: 503, notFound: 404, slowDown: 429, tooBig: 413 }[e.code] ?? 400;
       return fail(status, e.code, e.message, e.params);
     }
     if (e instanceof SyntaxError) return fail(400, 'data', 'Invalid data');
@@ -24,12 +25,33 @@ export async function answer(action: () => Promise<unknown>) {
   }
 }
 
-/** Runs an API action for a signed-in user only. */
-export async function withUser(action: (s: SignedIn) => Promise<unknown>) {
+const MAX_JSON = 200_000;
+
+/** Reads a JSON body, but stops as soon as it is bigger than any real request. */
+export async function readJson(request: Request): Promise<unknown> {
+  const reader = request.body?.getReader();
+  if (!reader) throw new InputError('data', 'Invalid data');
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_JSON) { await reader.cancel(); throw new InputError('tooBig', 'Too much data'); }
+    parts.push(value);
+  }
+  const body = JSON.parse(Buffer.concat(parts).toString('utf8'));
+  if (typeof body !== 'object' || body === null) throw new InputError('data', 'Invalid data');
+  return body;
+}
+
+/** Runs an API action for a signed-in user only. `limit` is how often per minute. */
+export async function withUser(action: (s: SignedIn) => Promise<unknown>, { limit = 120 } = {}) {
   return answer(async () => {
     const { db, user } = await getSession();
     if (!db) throw new InputError('notReady', 'Accounts are not set up yet');
     if (!user) throw new InputError('login', 'Please log in first');
+    if (!allow(`api:${limit}:${user.id}`, limit, 60)) throw new InputError('slowDown', 'Too many requests');
     return action({ db, userId: user.id });
   });
 }
@@ -38,7 +60,7 @@ export const notFound = () => new InputError('notFound', 'Not found');
 
 // Error codes our database functions use for things the user can fix.
 const DB_CODES: Record<string, string> = {
-  P0002: 'notFound', BT001: 'needUsername', BT002: 'noUser', BT003: 'self', BT004: 'shareLimit',
+  P0002: 'notFound', BT001: 'needUsername', BT002: 'noUser', BT003: 'self', BT004: 'shareLimit', BT005: 'full',
 };
 
 /** Returns the data, or throws if the database reported an error. */

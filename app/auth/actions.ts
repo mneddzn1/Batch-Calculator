@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { errorText } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
+import { allow, visitorIp } from '@/lib/rate-limit';
 import { getDb, getSession, isUpgraded } from '@/lib/supabase';
 import { parseUsername, safePath } from '@/lib/validate';
 
@@ -11,17 +12,32 @@ export type AuthState = { error?: string; message?: string; email?: string; user
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
+/**
+ * Our own address, for links in emails. On Vercel it comes from Vercel, never from
+ * the request, so nobody can make us email a link to a fake site.
+ */
 async function siteUrl() {
+  const { VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_URL } = process.env;
+  const own = VERCEL_ENV === 'production' ? VERCEL_PROJECT_PRODUCTION_URL : VERCEL_URL;
+  if (own) return `https://${own}`;
   const h = await headers();
   return h.get('origin') ?? `https://${h.get('host')}`;
+}
+
+/** Stops password guessing and email floods: per visitor, and per email address. */
+async function tooFast(action: string, email: string, perIp: number, perEmail: number, seconds: number) {
+  const byIp = allow(`${action}:ip:${await visitorIp()}`, perIp, seconds);
+  const byEmail = allow(`${action}:email:${email.toLowerCase()}`, perEmail, seconds);
+  return !byIp || !byEmail;
 }
 
 export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
   const { t } = await getLang();
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
-  const email = field(form, 'email').trim();
-  const { error } = await db.auth.signInWithPassword({ email, password: field(form, 'password') });
+  const email = field(form, 'email').trim().slice(0, 254);
+  if (await tooFast('login', email, 30, 10, 600)) return { email, error: t.auth.tooMany };
+  const { error } = await db.auth.signInWithPassword({ email, password: field(form, 'password').slice(0, 72) });
   if (error) {
     if (error.code === 'email_not_confirmed') return { email, error: t.auth.unconfirmed };
     if (error.status === 429) return { email, error: t.auth.tooMany };
@@ -34,9 +50,10 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const { t } = await getLang();
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
-  const email = field(form, 'email').trim();
-  const password = field(form, 'password');
-  let username = field(form, 'username').trim();
+  const email = field(form, 'email').trim().slice(0, 254);
+  const password = field(form, 'password').slice(0, 72); // bcrypt reads no more than this
+  let username = field(form, 'username').trim().slice(0, 40);
+  if (await tooFast('signup', email, 20, 10, 3600)) return { email, username, error: t.auth.tooMany };
   if (await isUpgraded(db)) {
     try { username = parseUsername(username); } catch (e) { return { email, username, error: errorText(t, e) }; }
     const { data: taken } = await db.rpc('username_taken', { p_username: username });
@@ -49,7 +66,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     options: { data: username ? { username } : undefined, emailRedirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
   });
   if (error) {
-    if (error.code === 'user_already_exists') return { email, username, error: t.auth.exists };
+    // Does not say whether the email has an account, so nobody can use this to look people up.
     if (error.status === 429) return { email, username, error: t.auth.tooMany };
     console.warn('Sign-up failed', error.code);
     return { email, username, error: t.auth.failed };
@@ -62,7 +79,8 @@ export async function saveUsername(_: AuthState, form: FormData): Promise<AuthSt
   const { t } = await getLang();
   const { db, user } = await getSession();
   if (!db || !user) return { error: errorText(t, { code: 'login' }) };
-  const typed = field(form, 'username').trim();
+  const typed = field(form, 'username').trim().slice(0, 40);
+  if (!allow(`username:${user.id}`, 10, 3600)) return { username: typed, error: errorText(t, { code: 'slowDown' }) };
   try {
     const username = parseUsername(typed);
     const { error } = await db.from('profiles').upsert({ user_id: user.id, username }, { onConflict: 'user_id' }).select('username');
@@ -89,7 +107,8 @@ export async function sendReset(_: AuthState, form: FormData): Promise<AuthState
   const { t } = await getLang();
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
-  const email = field(form, 'email').trim();
+  const email = field(form, 'email').trim().slice(0, 254);
+  if (await tooFast('reset', email, 10, 3, 3600)) return { email, error: t.auth.tooMany };
   const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: `${await siteUrl()}/auth/confirm?next=/account/password`,
   });
@@ -101,10 +120,13 @@ export async function changePassword(_: AuthState, form: FormData): Promise<Auth
   const { t } = await getLang();
   const { db, user } = await getSession();
   if (!db || !user) return { error: t.auth.linkExpired };
-  const password = field(form, 'password');
+  const password = field(form, 'password').slice(0, 72);
   if (password.length < 8) return { error: t.auth.short };
   const { error } = await db.auth.updateUser({ password });
-  return error ? { error: t.auth.changeFailed } : { message: t.auth.changed };
+  if (error) return { error: t.auth.changeFailed };
+  // Anyone else who was logged in to this account is logged out.
+  await db.auth.signOut({ scope: 'others' });
+  return { message: t.auth.changed };
 }
 
 export async function logOut() {

@@ -156,5 +156,5 @@ test('bad files give a clear reason', async () => {
   assert.equal(await code(new Uint8Array([0x50, 0x4b, 3, 4, 9, 9]), 'a.xlsx'), 'fileBroken');
   assert.equal(await code(strToU8('%PDF-1.7 nonsense'), 'a.pdf'), 'fileBroken');
   assert.equal(await code(zipSync({ 'a.txt': strToU8('hi') }), 'a.zip'), 'fileType');
-  assert.equal(await code(zipSync({ 'xl/workbook.xml': new Uint8Array(50 * 1024 * 1024) }), 'bomb.xlsx'), 'fileBig');
+  assert.equal(await code(zipSync({ 'xl/worksheets/sheet1.xml': new Uint8Array(50 * 1024 * 1024) }), 'bomb.xlsx'), 'fileBig');
 });

@@ -30,6 +30,8 @@ Browser  ->  Next.js pages and /api routes  ->  Supabase (Postgres)
              check input, recalculate           row level security: only your own rows
 ```
 
+How it is protected: see [SECURITY.md](SECURITY.md).
+
 | Folder | What is in it |
 |--------|---------------|
 | `app/` | Pages, and the back end in `app/api/` and `app/auth/` |
@@ -65,7 +67,7 @@ Browser  ->  Next.js pages and /api routes  ->  Supabase (Postgres)
 | `/api/stock`, `/api/stock/[id]` | POST, DELETE |
 | `/api/shares`, `/api/shares/[id]` | GET, POST |
 | `/api/notifications`, `/api/notifications/[id]` | PATCH, POST, DELETE |
-| `/api/import` | POST a file |
+| `/api/import` | POST recipe text, for AI help |
 
 ## Run it on your computer
 

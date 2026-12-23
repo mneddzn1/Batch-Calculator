@@ -1,17 +1,12 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import calc from '../calc.js';
-import type { Unit } from '../types';
+import type { AiRecipe } from './ai-schema';
 
 // AI is a helper, not a requirement. It reads recipes our own reader cannot, and
 // guesses what a file leaves out. Without it, uploads still work.
 const URL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 const MODEL = process.env.AI_MODEL || 'anthropic/claude-haiku-5.5';
-
-export type AiRecipe = {
-  name: string; bottleMl: number; sellingPriceEgp: number | null;
-  items: { name: string; amount: number; unit: Unit; packSize: number | null; packUnit: Unit | null; packPriceEgp: number | null }[];
-};
 
 const nullable = (type: string) => ({ type: [type, 'null'] });
 const UNIT = { type: 'string', enum: calc.UNITS };

@@ -22,8 +22,12 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
     return () => window.removeEventListener('notifications-read', read);
   }, []);
 
+  /** On a shared computer, the next person must not see this account's recipe. */
+  function forgetList() {
+    try { localStorage.removeItem('batch-calculator-v2'); } catch { /* nothing stored */ }
+  }
   function switchLanguage() {
-    document.cookie = `${LANG_COOKIE}=${lang === 'ar' ? 'en' : 'ar'}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${LANG_COOKIE}=${lang === 'ar' ? 'en' : 'ar'}; path=/; max-age=31536000; samesite=lax; secure`;
     window.location.reload();
   }
   const link = (href: string, text: string) => (
@@ -43,7 +47,7 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
               {link('/prices', t.nav.prices)}
               {link('/history', t.nav.history)}
               {link('/account', t.nav.account)}
-              <form action={logOut}><button type="submit" className="link mono">{t.nav.logOut}</button></form>
+              <form action={logOut} onSubmit={forgetList}><button type="submit" className="link mono">{t.nav.logOut}</button></form>
             </>
           ) : link('/login', t.nav.logIn)}
         </div>
