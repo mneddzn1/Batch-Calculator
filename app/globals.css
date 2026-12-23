@@ -419,11 +419,10 @@ textarea::placeholder { color: var(--muted); }
 html:has(.menu[open]) { overflow: hidden; }
 .menu-in { padding: 0 32px 40px; min-height: 100%; }
 .menu-top { display: flex; align-items: center; justify-content: space-between; height: var(--nav); }
-.menu-top :is(.link.lang, .menu-btn) { height: 40px; background: var(--lemon); color: var(--ink); transition: background .2s; }
+.menu-top .lang { padding: 8px 0; }
+.menu-top :is(.link.lang, .menu-btn) { color: var(--lemon); }
 /* Only with a mouse: on a phone the colour would stay after the tap that opened the menu */
-@media (hover: hover) { .menu-top :is(.link.lang, .menu-btn):hover { background: var(--accent); color: var(--ground); } }
-.menu-top .link.lang { padding: 0 12px; }
-.menu-top .menu-btn { padding: 0; }
+@media (hover: hover) { .menu-top :is(.link.lang, .menu-btn):hover { color: var(--accent); } }
 .menu ol, .menu ul { list-style: none; margin: 0; padding: 0; }
 .menu-sections { margin-top: 16px !important; }
 .menu-sections a { display: flex; align-items: baseline; gap: 18px; padding: 12px 0; border-top: 1px solid var(--hairline); transition: color .2s, padding .35s cubic-bezier(.2, .8, .2, 1); }
@@ -753,6 +752,7 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   /* Menu: the whole screen */
   .menu { width: 100%; }
   .menu-in { padding: 0 var(--side) 40px; }
+  .menu-top { margin-inline-end: -10px; }
   .menu-sections span { font-size: 46px; }
   .menu-sections small, .menu-label { font-size: 16px; }
   .menu-inbox summary { font-size: 30px; padding: 16px 0; }
