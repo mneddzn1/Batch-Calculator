@@ -4,6 +4,7 @@
   --drink: #141C2B; /* the darkest blue, for lines and labels around the bottle */
   --lemon: #E5C04F; /* lemonade, softened to sit with the cream */
   --nav: 58px;
+  --wave: clamp(64px, calc(var(--vw) * 8), 120px); /* how high the liquid edge between sections gets */
   /* One percent of the screen. Used in place of vw and vh, see "Desktop site" below. */
   --vw: 1vw; --vh: 1svh;
 }
@@ -86,7 +87,8 @@ button.icon { padding: 8px 12px; color: var(--muted); }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
  
 /* Calculator sections */
-.section { padding: 112px 96px; scroll-margin-top: calc(var(--nav) - 1px); }
+/* The space at the bottom leaves room for the next section's wave, so it never covers words. */
+.section { padding: 112px 96px calc(var(--wave) + 40px); scroll-margin-top: calc(var(--nav) - 1px); }
 .section.alt { background: var(--ground-alt); }
 .wrap { max-width: 1080px; margin: 0 auto; }
 .eyebrow { color: var(--muted); }
@@ -135,7 +137,7 @@ td small { display: block; color: var(--muted); font-size: 13px; font-weight: 40
  
 @media (max-width: 900px), (max-device-width: 600px) and (min-width: 960px) {
   .section { padding-left: 24px; padding-right: 24px; }
-  .section { padding-top: 72px; padding-bottom: 72px; }
+  .section { padding-top: 72px; }
   .hero-body { padding: 48px 24px; }
   .hero-copy { max-width: 100%; }
   .specs-bar { padding: 16px 24px; }
@@ -439,12 +441,12 @@ html:has(.menu[open]) { overflow: hidden; }
 .menu-inbox q { font-style: italic; color: var(--ink-2); quotes: none; }
 .menu-inbox small { color: var(--muted); font-size: 14px; }
 .menu-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
-.menu-links:has(.pill) { gap: 12px; }
+.menu-links:has(.menu-go) { gap: 12px; }
 .menu-links a, .menu-links button { display: block; width: 100%; padding: 11px 0; font-size: 18px; text-align: start; text-transform: none; letter-spacing: 0; }
 .menu-links a:hover { color: var(--accent); }
-.menu-links a.pill { margin-top: 10px; padding: 14px 12px; border-radius: 12px; background: var(--ink); color: var(--ground); font-weight: 700; text-align: center; transition: background .2s, transform .2s; }
-.menu-links a.pill:hover { background: var(--accent); color: var(--ground); }
-.menu-links a.pill:active { transform: scale(.97); }
+.menu-links a.menu-go { margin-top: 10px; padding: 13px 12px; background: var(--ink); color: var(--ground); font-size: 21px; line-height: 1.3; text-align: center; transition: background .2s, transform .2s; }
+.menu-links a.menu-go:hover { background: var(--accent); color: var(--ground); }
+.menu-links a.menu-go:active { transform: scale(.97); }
 
 /* ---------- 04 / Contact ---------- */
 .contact {
@@ -506,8 +508,11 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
 .sec { position: relative; overflow-x: clip; view-timeline: --sec block; --fill: var(--ground); --crest: var(--lemon); }
 .sec.alt { --fill: var(--ground-alt); }
 #results { --crest: var(--accent); }
-.contact { --fill: var(--ink); --big: 1.25; }
-.pour { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: clamp(64px, calc(var(--vw) * 11), 150px); overflow-x: clip; pointer-events: none; }
+.contact { --fill: var(--ink); }
+.pour { position: absolute; left: 0; right: 0; bottom: 100%; height: var(--wave); pointer-events: none; }
+.pour > div { position: absolute; inset: 0; overflow: clip; }
+/* A solid strip over the seam, so no thin line shows where the wave meets the section */
+.pour::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 5px; background: var(--fill); }
 .pour svg { position: absolute; bottom: 0; left: -50%; width: 200%; height: 100%; transform-origin: 50% 100%; transform: scaleY(.35); }
 .pour svg:first-child path { fill: var(--crest); }
 .pour svg:last-child path { fill: var(--fill); }
@@ -521,18 +526,15 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .pour { view-timeline: --pour block; }
-    .pour svg { animation: pour-a linear both; animation-timeline: --pour; }
-    .pour svg:last-child { animation-name: pour-b; }
+    .pour svg, .pour path { animation: slide-a linear both; animation-timeline: --pour; }
+    .pour svg:last-child { animation-name: slide-b; }
+    .pour path { animation-name: swell-a; }
+    .pour svg:last-child path { animation-name: swell-b; }
 
     /* The section you leave sinks back and dims while the next one covers it. */
     .sec > .wrap { transform-origin: 50% 100%; animation: sink linear both; animation-timeline: --sec; animation-range: exit 30% exit 100%; }
     .contact > .wrap { animation: none; }
-    .hero-body { animation: sink linear both; animation-timeline: scroll(root); animation-range: calc(var(--vh) * 30) calc(var(--vh) * 100); }
-
-    /* Titles start huge and settle into place, like the BATCH lettering in reverse. */
-    .sec h2 { transform-origin: 0 100%; animation: arrive linear both; animation-timeline: view(); animation-range: cover 0% cover 30%; }
-    [dir='rtl'] .sec h2 { transform-origin: 100% 100%; }
-    .sec h2 .accent-italic { display: inline-block; animation: arrive-late linear both; animation-timeline: view(); animation-range: cover 2% cover 34%; }
+    .hero-body { --sink: calc(var(--vh) * 16); animation: sink linear both; animation-timeline: scroll(root); animation-range: calc(var(--vh) * 30) calc(var(--vh) * 100); }
 
     .rise, .shopping tbody tr { animation: rise linear both; animation-timeline: view(); animation-range: cover 0% cover 22%; }
 
@@ -551,9 +553,6 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
   [data-seen] .stat::before, [data-seen] .stat > :is(span, b), [data-seen] .stat .run i i { animation-play-state: running; }
   .stat:nth-child(2) { --row: 1; } .stat:nth-child(3) { --row: 2; } .stat:nth-child(4) { --row: 3; } .stat:nth-child(5) { --row: 4; }
   .stat:nth-child(6) { --row: 5; } .stat:nth-child(7) { --row: 6; } .stat:nth-child(8) { --row: 7; }
-  /* Browsers that cannot follow the scroll yet: titles rise once instead. */
-  [data-motion='simple'] .sec h2 { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both paused; }
-  [data-motion='simple'] .sec[data-seen] h2 { animation-play-state: running; }
 
   /* Small sections open and close softly */
   .ing-body { transition: grid-template-rows .38s cubic-bezier(.2, .8, .2, 1), visibility 0s .38s; }
@@ -575,11 +574,24 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
   .menu-sections li:nth-child(4) { animation-delay: 230ms !important; }
   .menu-label, .menu-inbox, .menu-links { animation-delay: 290ms !important; }
 }
-@keyframes pour-a { 0% { transform: translateX(14%) scaleY(.2); } 40% { transform: translateX(3%) scaleY(1); } 100% { transform: translateX(-14%) scaleY(0); } }
-@keyframes pour-b { 0% { transform: translateX(-12%) scaleY(.1); } 45% { transform: translateX(-2%) scaleY(1); } 100% { transform: translateX(12%) scaleY(0); } }
-@keyframes sink { 40% { opacity: 1; } to { transform: translateY(calc(var(--vh) * 16)) scale(.93); opacity: .25; } }
-@keyframes arrive { 0% { transform: translateY(60px) scale(var(--big, 1.7)); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; opacity: 1; } }
-@keyframes arrive-late { 0% { transform: translateX(calc(.9em * var(--dir))); } 100% { transform: none; } }
+/* Two jobs: the svg slides sideways, the path inside it is redrawn taller and flatter.
+   Stretching the svg instead can look blurry while the scroll bar is being dragged. */
+@keyframes slide-a { 0% { transform: translateX(14%); } 40% { transform: translateX(3%); } 100% { transform: translateX(-14%); } }
+@keyframes slide-b { 0% { transform: translateX(-12%); } 45% { transform: translateX(-2%); } 100% { transform: translateX(12%); } }
+@keyframes swell-a {
+  0% { d: path('M0 104q150-14 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
+  40% { d: path('M0 40q150-70 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
+  100% { d: path('M0 120q150-0 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
+}
+@keyframes swell-b {
+  0% { d: path('M0 114q150-8 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
+  45% { d: path('M0 62q150-80 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
+  100% { d: path('M0 120q150-0 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
+}
+/* Phones keep the simple stretch: it is lighter for them and stays sharp there */
+@keyframes pour-a-phone { 0% { transform: translateX(14%) scaleY(.2); } 40% { transform: translateX(3%) scaleY(1); } 100% { transform: translateX(-14%) scaleY(0); } }
+@keyframes pour-b-phone { 0% { transform: translateX(-12%) scaleY(.1); } 45% { transform: translateX(-2%) scaleY(1); } 100% { transform: translateX(12%) scaleY(0); } }
+@keyframes sink { 40% { opacity: 1; } to { transform: translateY(var(--sink, 0px)) scale(.93); opacity: .25; } }
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes roll { from { transform: translateY(105%); } }
@@ -587,6 +599,19 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
 @keyframes gather { from { transform: translate(calc(var(--from, 0) * 14 * var(--vw)), 48px); } to { transform: translateY(48px); } }
 @keyframes menu-in { from { transform: translateX(calc(60px * var(--dir))); opacity: 0; } }
 @keyframes menu-item { from { transform: translateY(28px); opacity: 0; } }
+
+/* ---------- Titles ---------- */
+/* Each word rises out of its own invisible mask, one after another. Plays by time, not by
+   scroll, so it always finishes. Heading.tsx sets data-wait while a title is off the screen.
+   Without scripts, on paper, or with reduced motion, none of this applies. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* The mask is larger than the word, for tails, dots, marks and slanted letters. */
+  .word { display: inline-block; clip-path: inset(-.3em -.25em); }
+  .word > span { display: inline-block; transform-origin: 0 100%; animation: word .9s calc(var(--w) * 130ms + .1s) cubic-bezier(.2, .9, .25, 1) both; }
+  [dir='rtl'] .word > span { transform-origin: 100% 100%; }
+  [data-wait] .word > span { animation: none; transform: translateY(calc(100% + .4em)); }
+}
+@keyframes word { from { transform: translateY(calc(100% + .4em)) rotate(calc(6deg * var(--dir))); } }
 
 /* ---------- Arabic ---------- */
 html[lang='ar'] body, html[lang='ar'] .mono, html[lang='ar'] button, html[lang='ar'] .btn, html[lang='ar'] .hero-demo text {
@@ -635,6 +660,9 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   .hero p { font-size: 18px; max-width: none; line-height: 1.45; }
   .hero .actions { margin: 0; gap: 12px; }
   .hero-body, .hero-demo { animation: none !important; }
+  .pour svg:first-child { animation-name: pour-a-phone; }
+  .pour svg:last-child { animation-name: pour-b-phone; }
+  .pour svg path { animation: none !important; }
   .hero-demo { max-width: none; margin: 0; }
   .hero-demo .hd-label, html[lang='ar'] .hero-demo .hd-label { font-size: 17px; }
   .hero-demo .hd-value { font-size: 18.5px; }
@@ -728,7 +756,7 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   .menu-inbox p, .menu-inbox li a { font-size: 18px; }
   .menu-inbox small { font-size: 16px; }
   .menu-links a, .menu-links button, html[lang='ar'] .menu-links button { font-size: 21px; padding: 13px 0; }
-  .menu-links a.pill { font-size: 19px; padding: 17px 12px; }
+  .menu-links a.menu-go { font-size: 24px; padding: 15px 12px; }
 
   /* Contact */
   .contact { padding: 96px var(--side) 0; }

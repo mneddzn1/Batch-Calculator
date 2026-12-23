@@ -8,8 +8,10 @@ const wave = (y: number, h: number) =>
 export function Pour() {
   return (
     <div className="pour" aria-hidden="true">
-      <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d={wave(40, 70)} /></svg>
-      <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d={wave(62, 80)} /></svg>
+      <div>
+        <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d={wave(40, 70)} /></svg>
+        <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d={wave(62, 80)} /></svg>
+      </div>
     </div>
   );
 }

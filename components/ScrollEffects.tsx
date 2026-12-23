@@ -11,7 +11,7 @@ export function ScrollEffects() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const root = document.documentElement;
-    root.dataset.motion = CSS.supports('animation-timeline: view()') ? 'full' : 'simple';
+    root.dataset.motion = 'on';
     const watch = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { e.target.setAttribute('data-seen', ''); watch.unobserve(e.target); }
     }, { rootMargin: '0px 0px -45% 0px' });

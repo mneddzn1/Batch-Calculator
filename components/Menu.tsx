@@ -96,8 +96,8 @@ export function Menu({ dialog, open, onClose, signedIn, upgraded, unread, onLogO
             </>
           ) : (
             <>
-              <Link href="/login" className="pill" onClick={close}>{t.nav.logIn}</Link>
-              <Link href="/signup" className="pill" onClick={close}>{t.nav.signUp}</Link>
+              <Link href="/login" className="menu-go serif" onClick={close}>{t.nav.logIn}</Link>
+              <Link href="/signup" className="menu-go serif" onClick={close}>{t.nav.signUp}</Link>
             </>
           )}
         </div>
