@@ -8,7 +8,6 @@ import { date } from '@/lib/format';
 import { noteTitle } from '@/lib/note-title';
 import type { Notification } from '@/lib/types';
 import { useI18n } from './I18n';
-import { wave } from './Pour';
 
 export type Unread = { messages: number; notifications: number };
 type Latest = { messages: Notification[]; notifications: Notification[] };
@@ -101,10 +100,6 @@ export function Menu({ dialog, open, onClose, signedIn, upgraded, unread, onLogO
               <Link href="/signup" className="menu-go serif" onClick={close}>{t.nav.signUp}</Link>
             </>
           )}
-        </div>
-        <div className="menu-pour" aria-hidden="true">
-          <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d={wave(34, 60)} /></svg>
-          <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d={wave(56, 60)} /></svg>
         </div>
       </div>
     </dialog>
