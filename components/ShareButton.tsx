@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import Link from 'next/link';
 import { api, ApiError } from '@/lib/client';
+import { FastLink } from './FastLink';
 import { useI18n } from './I18n';
 
 /** Sends a copy of a recipe to a friend, by username. */
@@ -35,7 +35,7 @@ export function ShareButton({ recipeId, name, hasUsername }: { recipeId: string;
       <div className="share">
         <button type="button" className="icon" aria-label={`${r.share}: ${name}`}
           onClick={() => { setOpen(hasUsername); setStatus(hasUsername ? { text: '' } : { text: t.account.need, choose: true }); }}>{r.share}</button>
-        {status.text && <p className="note" role="status">{status.text} {status.choose && <Link href="/account" className="text-link">{t.account.choose}</Link>}</p>}
+        {status.text && <p className="note" role="status">{status.text} {status.choose && <FastLink href="/account" className="text-link">{t.account.choose}</FastLink>}</p>}
       </div>
     );
   }

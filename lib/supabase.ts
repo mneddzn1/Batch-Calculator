@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { COOKIE_OPTIONS, supabaseConfig } from './config';
@@ -30,6 +31,27 @@ export async function getSession() {
   if (!db) return { db: null, user: null };
   const { data } = await db.auth.getUser();
   return { db, user: data.user };
+}
+
+type Db = NonNullable<Awaited<ReturnType<typeof getDb>>>;
+// The layout and the page both ask who is visiting. They share one answer.
+const visitor = cache(getSession);
+
+/**
+ * For pages: checks the visitor and loads their data at the same time, instead of one after
+ * the other. The signature on the login cookie is checked first, and the database only ever
+ * gives people their own rows, so nothing can leak while the auth server is still answering.
+ * Returns null for anyone who is not logged in.
+ */
+export async function visit<T>(load: (db: Db, userId: string, upgraded: boolean) => Promise<T>) {
+  const db = await getDb();
+  const userId = (await db?.auth.getClaims())?.data?.claims.sub;
+  if (!db || !userId) return null;
+  const ready = isUpgraded(db);
+  const loading = ready.then((yes) => load(db, userId, yes));
+  loading.catch(() => {}); // an ended login fails here too, and that must send people to log in, not to an error
+  const { user } = await visitor();
+  return user && { db, user, upgraded: await ready, data: await loading };
 }
 
 let upgraded = false;

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { saveUsername } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
 import { BlockedList } from '@/components/BlockButtons';
+import { FastLink } from '@/components/FastLink';
 import { Newsletter } from '@/components/Newsletter';
 import { PageShell } from '@/components/PageShell';
 import { getLang } from '@/lib/lang';
@@ -12,12 +12,12 @@ import { isSubscribed } from '@/lib/supabase';
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.account });
 
 export default async function AccountPage() {
-  const { db, user, upgraded } = await requireUser('/account');
-  const { t } = await getLang();
-  const [username, subscribed, blocked] = upgraded ? await Promise.all([
-    getUsername(db, user.id), isSubscribed(db),
+  const { user, upgraded, data } = await requireUser('/account', async (db, userId, ready): Promise<[string | null, boolean, { id: string; username: string }[]]> => (ready ? Promise.all([
+    getUsername(db, userId), isSubscribed(db),
     db.from('user_blocks').select('id, username').order('created_at').then((r) => r.data ?? []),
-  ]) : [null, false, []];
+  ]) : [null, false, []]));
+  const { t } = await getLang();
+  const [username, subscribed, blocked] = data;
   return (
     <PageShell eyebrow={t.auth.eyebrow} title={t.account.title} narrow>
       <p className="hint">{t.account.signedInAs(user.email ?? '')}</p>
@@ -39,7 +39,7 @@ export default async function AccountPage() {
           <BlockedList people={blocked} />
         </section>
       )}
-      <p className="note"><Link className="text-link" href="/account/password">{t.account.password}</Link></p>
+      <p className="note"><FastLink className="text-link" href="/account/password">{t.account.password}</FastLink></p>
     </PageShell>
   );
 }

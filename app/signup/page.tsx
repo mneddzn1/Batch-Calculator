@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { signUp } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
+import { FastLink } from '@/components/FastLink';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PageShell } from '@/components/PageShell';
 import { getLang } from '@/lib/lang';
@@ -19,7 +19,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <p className="hint">{t.auth.signupText}</p>
       <GoogleButton next={upgraded && next === '/' ? '/account' : next} />
       <AuthForm action={signUp} button={t.auth.create} password="new-password" next={next} username={upgraded ? '' : undefined} />
-      <p className="note">{t.auth.have} <Link className="text-link" href={next === '/' ? '/login' : `/login?next=${encodeURIComponent(next)}`}>{t.auth.logIn}</Link></p>
+      <p className="note">{t.auth.have} <FastLink className="text-link" href={next === '/' ? '/login' : `/login?next=${encodeURIComponent(next)}`}>{t.auth.logIn}</FastLink></p>
     </PageShell>
   );
 }

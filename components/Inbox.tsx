@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { must } from '@/lib/api';
 import { date } from '@/lib/format';
 import { getLang } from '@/lib/lang';
@@ -7,29 +6,34 @@ import type { PriceAlert } from '@/lib/price-alerts';
 import { getUsername, requireUser } from '@/lib/require-user';
 import type { Notification } from '@/lib/types';
 import { DeleteButton } from './DeleteButton';
+import { FastLink } from './FastLink';
 import { MarkRead, PriceDetails, ShareActions } from './NotificationCards';
 import { PageShell } from './PageShell';
 
 /** The messages page and the notifications page: the same list, with different news in it. */
 export async function Inbox({ kind }: { kind: 'messages' | 'notifications' }) {
-  const { db, user, upgraded } = await requireUser(`/${kind}`);
+  const mail = kind === 'messages';
+  const { upgraded, data } = await requireUser(`/${kind}`, (db, userId) => Promise.all([
+    db.from('notifications').select('*').in('type', mail ? ['share'] : ['price', 'sold']).order('created_at', { ascending: false }).limit(100),
+    mail ? db.from('recipe_shares').select('id, sender_id, saved_recipe_id') : null,
+    mail ? db.from('user_blocks').select('blocked_id') : null,
+    mail ? getUsername(db, userId) : null,
+  ]));
   const { t, lang } = await getLang();
   const n = t.notes;
-  const mail = kind === 'messages';
   const head = { eyebrow: mail ? n.msgEyebrow : n.eyebrow, title: mail ? n.msgTitle : n.title };
   if (!upgraded) return <PageShell {...head}><p className="hint">{t.notUpgraded}</p></PageShell>;
 
-  const notes: Notification[] = must(await db.from('notifications').select('*')
-    .in('type', mail ? ['share'] : ['price', 'sold']).order('created_at', { ascending: false }).limit(100));
-  const shares = new Map((mail ? must(await db.from('recipe_shares').select('id, sender_id, saved_recipe_id')) : []).map((s) => [s.id as string, s]));
-  const blocked = new Set((mail ? (await db.from('user_blocks').select('blocked_id')).data ?? [] : []).map((b) => b.blocked_id as string));
+  const notes: Notification[] = must(data[0]);
+  const shares = new Map((data[1] ? must(data[1]) : []).map((s) => [s.id as string, s]));
+  const blocked = new Set((data[2]?.data ?? []).map((b) => b.blocked_id as string));
   const canBlock = (id: string) => { const sender = shares.get(id)?.sender_id; return Boolean(sender) && !blocked.has(sender); };
-  const username = mail ? await getUsername(db, user.id) : null;
+  const username = data[3];
 
   return (
     <PageShell {...head}>
       <MarkRead kind={kind} />
-      {mail && !username && <p className="hint">{t.account.need} <Link href="/account" className="text-link">{t.account.choose}</Link></p>}
+      {mail && !username && <p className="hint">{t.account.need} <FastLink href="/account" className="text-link">{t.account.choose}</FastLink></p>}
       {notes.length === 0 && <p className="hint">{mail ? n.msgEmpty : n.empty}</p>}
       <ul className="cards">
         {notes.map((note) => (

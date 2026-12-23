@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // How long the browser keeps a page that FastLink loaded early. The shortest time allowed.
+  experimental: { staleTimes: { static: 30 } },
   async headers() {
     return [{
       source: '/:path*',

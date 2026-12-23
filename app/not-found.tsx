@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { FastLink } from '@/components/FastLink';
 import { PageShell } from '@/components/PageShell';
 import { getLang } from '@/lib/lang';
 
@@ -7,7 +7,7 @@ export default async function NotFound() {
   return (
     <PageShell eyebrow="404" title={t.lost.title} narrow>
       <p className="hint">{t.lost.text}</p>
-      <div className="actions"><Link href="/" className="btn primary">{t.contact.back}</Link></div>
+      <div className="actions"><FastLink href="/" className="btn primary">{t.contact.back}</FastLink></div>
     </PageShell>
   );
 }

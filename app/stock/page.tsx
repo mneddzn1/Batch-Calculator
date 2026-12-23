@@ -11,10 +11,10 @@ import type { StockItem } from '@/lib/types';
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.stock });
 
 export default async function StockPage() {
-  const { db, upgraded } = await requireUser('/stock');
+  const { upgraded, data } = await requireUser('/stock', async (db) => db.from('stock_items').select('id, name, amount, unit').gt('amount', 0).order('name'));
   const { t, lang } = await getLang();
   if (!upgraded) return <PageShell eyebrow={t.stock.eyebrow} title={t.stock.title}><p className="hint">{t.notUpgraded}</p></PageShell>;
-  const stock: StockItem[] = must(await db.from('stock_items').select('id, name, amount, unit').gt('amount', 0).order('name'));
+  const stock: StockItem[] = must(data);
   return (
     <PageShell eyebrow={t.stock.eyebrow} title={t.stock.title}>
       <p className="hint">{t.stock.text}</p>

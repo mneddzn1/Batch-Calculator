@@ -37,6 +37,13 @@ nav {
   background: rgba(239, 233, 221, 0.95); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--hairline);
 }
+/* Loading line: a click on a link is answered at once, even when the page still needs a moment */
+nav::after {
+  content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--lemon);
+  transform: scaleX(0); transform-origin: left; opacity: 0; transition: opacity .25s;
+}
+[dir='rtl'] nav::after { transform-origin: right; }
+[data-going] nav::after { opacity: 1; transform: scaleX(.92); transition: transform 3s cubic-bezier(.05, .75, .2, 1); }
 nav .logo { font-size: 19px; }
 nav .logo span, .accent { color: var(--accent); }
 nav .links { display: flex; align-items: center; gap: 32px; height: 100%; }

@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState } from 'react';
-import Link from 'next/link';
+import { useActionState, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type { AuthState, Field } from '@/app/auth/actions';
 import { focusOnShow } from '@/lib/focus';
+import { FastLink } from './FastLink';
 import { useI18n } from './I18n';
 import { Resend } from './Resend';
 
@@ -16,9 +17,18 @@ type Props = {
   stay?: boolean;
 };
 
-export function AuthForm({ action, button, next, email = true, password, notice, username, stay }: Props) {
+export function AuthForm(props: Props) {
+  // "Use another email" starts over with an empty form.
+  const [round, setRound] = useState(0);
+  return <Form key={round} {...props} again={round > 0} startOver={() => setRound(round + 1)} />;
+}
+
+function Form({ action, button, next, email = true, password, notice, username, stay, again, startOver }: Props & { again: boolean; startOver: () => void }) {
   const { t } = useI18n();
   const [state, submit, pending] = useActionState(action, {});
+  const router = useRouter();
+  // Something was saved: forget the pages that were loaded before it.
+  useEffect(() => { if (stay && state.message) router.refresh(); }, [stay, state, router]);
   const bad = (field: Field) => (state.field === field ? { 'aria-invalid': true, 'aria-describedby': 'auth-error' } : {});
   if (state.message && !stay) {
     return (
@@ -26,9 +36,11 @@ export function AuthForm({ action, button, next, email = true, password, notice,
         <p className="hint" role="status" tabIndex={-1} ref={focusOnShow}>{state.message}</p>
         {state.mail && state.email && (
           <>
-            <Resend kind={state.mail} email={state.email} justSent />
+            <Resend kind={state.mail} email={state.email} justSent>
+              {state.mail === 'reset' && <button type="button" onClick={startOver}>{t.auth.otherEmail}</button>}
+            </Resend>
             <p className="note">{state.mail === 'signup' ? t.auth.noMailSignup : t.auth.noMail}
-              {state.mail === 'signup' && <> <Link className="text-link" href="/forgot">{t.auth.forgot}</Link></>}</p>
+              {state.mail === 'signup' && <> <FastLink className="text-link" href="/forgot">{t.auth.forgot}</FastLink></>}</p>
           </>
         )}
       </>
@@ -50,7 +62,7 @@ export function AuthForm({ action, button, next, email = true, password, notice,
       {email && (
         <div>
           <label htmlFor="email">{t.auth.email}</label>
-          <input id="email" name="email" type="email" dir="ltr" autoComplete="email" required defaultValue={state.email} {...bad('login')} />
+          <input id="email" name="email" type="email" dir="ltr" autoComplete="email" required autoFocus={again} defaultValue={state.email} {...bad('login')} />
         </div>
       )}
       {password && (

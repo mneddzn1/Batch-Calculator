@@ -1,15 +1,14 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
-import { getSession, isUpgraded } from './supabase';
+import { visit } from './supabase';
 
-/** For pages that need an account: sends visitors to log in, then back here. */
-export async function requireUser(path: string) {
-  const { db, user } = await getSession();
-  if (!db || !user) redirect(`/login?next=${encodeURIComponent(path)}`);
-  return { db, user, upgraded: await isUpgraded(db) };
+type Load<T> = Parameters<typeof visit<T>>[0];
+type Db = Parameters<Load<unknown>>[0];
+
+/** For pages that need an account: loads their data, or sends visitors to log in and then back here. */
+export async function requireUser<T>(path: string, load: Load<T>) {
+  return (await visit(load)) ?? redirect(`/login?next=${encodeURIComponent(path)}`);
 }
-
-type Db = Awaited<ReturnType<typeof requireUser>>['db'];
 
 /** The user's own username, or null if they have not chosen one yet. */
 export async function getUsername(db: Db, userId: string): Promise<string | null> {

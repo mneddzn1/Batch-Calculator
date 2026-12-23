@@ -10,7 +10,7 @@ import { money, percent, quantity } from '@/lib/format';
 import type { Dict, Lang } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
 import { getRates } from '@/lib/rates';
-import { getSession, isSubscribed, isUpgraded } from '@/lib/supabase';
+import { isSubscribed, visit } from '@/lib/supabase';
 import type { StockItem } from '@/lib/types';
 
 /** Real numbers for the hero animation, from the same math and demo as the calculator. */
@@ -37,10 +37,13 @@ function heroExample(lang: Lang, t: Dict) {
 }
 
 export default async function Home() {
-  const [{ db, user }, rates, { lang, t }] = await Promise.all([getSession(), getRates(), getLang()]);
-  const [stock, subscribed]: [StockItem[], boolean] = user && (await isUpgraded(db))
-    ? await Promise.all([db!.from('stock_items').select('id, name, amount, unit').gt('amount', 0).then((r) => r.data ?? []), isSubscribed(db!)])
-    : [[], false];
+  const [visitor, rates, { lang, t }] = await Promise.all([
+    visit(async (db, _, ready): Promise<[StockItem[], boolean]> => (ready
+      ? Promise.all([db.from('stock_items').select('id, name, amount, unit').gt('amount', 0).then((r) => r.data ?? []), isSubscribed(db)])
+      : [[], false])),
+    getRates(), getLang(),
+  ]);
+  const [stock, subscribed] = visitor?.data ?? [[], false];
   return (
     <>
       <main id="main" tabIndex={-1}>
@@ -66,9 +69,9 @@ export default async function Home() {
           </div>
           <Wordmark />
         </header>
-        <Calculator signedIn={Boolean(user)} rates={rates} stock={stock} />
+        <Calculator signedIn={Boolean(visitor)} rates={rates} stock={stock} />
       </main>
-      <Contact email={user?.email ?? null} subscribed={subscribed} />
+      <Contact email={visitor?.user.email ?? null} subscribed={subscribed} />
       <ScrollEffects />
     </>
   );

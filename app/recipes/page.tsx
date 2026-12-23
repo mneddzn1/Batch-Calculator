@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { DeleteButton } from '@/components/DeleteButton';
+import { FastLink } from '@/components/FastLink';
 import { PageShell } from '@/components/PageShell';
 import { ShareButton } from '@/components/ShareButton';
 import { must } from '@/lib/api';
@@ -12,11 +12,13 @@ import type { RecipeSummary } from '@/lib/types';
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.recipes });
 
 export default async function RecipesPage() {
-  const { db, user, upgraded } = await requireUser('/recipes');
+  const { upgraded, data } = await requireUser('/recipes', (db, userId, ready) => Promise.all([
+    db.from('recipes').select('id, name, bottles, bottle_ml, currency, selling_price, updated_at').order('updated_at', { ascending: false }),
+    ready ? getUsername(db, userId) : null,
+  ]));
   const { t, lang } = await getLang();
-  const recipes: RecipeSummary[] = must(await db.from('recipes')
-    .select('id, name, bottles, bottle_ml, currency, selling_price, updated_at').order('updated_at', { ascending: false }));
-  const username = upgraded ? await getUsername(db, user.id) : null;
+  const recipes: RecipeSummary[] = must(data[0]);
+  const username = data[1];
   return (
     <PageShell eyebrow={t.recipes.eyebrow} title={t.recipes.title}>
       {recipes.length === 0 ? <p className="hint">{t.recipes.empty}</p> : (
@@ -34,7 +36,7 @@ export default async function RecipesPage() {
           ))}
         </ul>
       )}
-      <div className="actions"><Link href="/#inputs" className="btn primary">{t.recipes.open}</Link></div>
+      <div className="actions"><FastLink href="/#inputs" className="btn primary">{t.recipes.open}</FastLink></div>
     </PageShell>
   );
 }

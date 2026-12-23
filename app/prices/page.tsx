@@ -11,10 +11,10 @@ import type { Price } from '@/lib/types';
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.prices });
 
 export default async function PricesPage() {
-  const { db } = await requireUser('/prices');
-  const { t, lang } = await getLang();
-  const prices: Price[] = must(await db.from('ingredient_prices')
+  const { data } = await requireUser('/prices', async (db) => db.from('ingredient_prices')
     .select('id, name, pack_size, pack_unit, pack_price, currency').order('updated_at', { ascending: false }));
+  const { t, lang } = await getLang();
+  const prices: Price[] = must(data);
   const startCurrency = prices[0]?.currency || 'EGP'; // the one used last
   prices.sort((a, b) => a.name.localeCompare(b.name, lang));
   return (

@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logOut } from '@/app/auth/actions';
 import { LANG_COOKIE } from '@/lib/i18n';
+import { FastLink } from './FastLink';
 import { useI18n } from './I18n';
 import { Menu, type Unread } from './Menu';
 
@@ -38,20 +38,20 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
     window.location.reload();
   }
   const link = (href: string, text: string) => (
-    <Link href={href} className="mono" aria-current={path === href ? 'page' : undefined}>{text}</Link>
+    <FastLink href={href} className="mono" aria-current={path === href ? 'page' : undefined}>{text}</FastLink>
   );
   const language = <button type="button" className="link mono lang" lang={lang === 'ar' ? 'en' : 'ar'} onClick={switchLanguage}>{t.nav.otherLang}</button>;
   const icon = (kind: keyof Unread, label: string) => (
-    <Link href={`/${kind}`} className="bell" aria-label={label}>
+    <FastLink href={`/${kind}`} prefetch={false} className="bell" aria-label={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[kind]} /></svg>
       {unread[kind] > 0 && <span className="badge">{unread[kind] > 9 ? '9+' : unread[kind]}</span>}
-    </Link>
+    </FastLink>
   );
 
   return (
     <>
       <nav aria-label={t.nav.label}>
-        <Link href="/" className="logo serif" dir="ltr">BATCH<span>.</span></Link>
+        <FastLink href="/" className="logo serif" dir="ltr">BATCH<span>.</span></FastLink>
         <div className="nav-side">
           <div className="links">
             {link('/#inputs', t.nav.calculator)}
@@ -66,7 +66,7 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
               </>
             ) : link('/login', t.nav.logIn)}
           </div>
-          {!signedIn && <Link href="/signup" className="btn primary nav-btn">{t.nav.signUp}</Link>}
+          {!signedIn && <FastLink href="/signup" className="btn primary nav-btn">{t.nav.signUp}</FastLink>}
           {language}
           {signedIn && upgraded && (
             <>

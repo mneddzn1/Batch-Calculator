@@ -8,7 +8,7 @@ import { requireUser } from '@/lib/require-user';
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.auth.change });
 
 export default async function PasswordPage() {
-  await requireUser('/account/password');
+  await requireUser('/account/password', async () => null);
   const { t } = await getLang();
   return (
     <PageShell eyebrow={t.auth.eyebrow} title={t.auth.choose} narrow>

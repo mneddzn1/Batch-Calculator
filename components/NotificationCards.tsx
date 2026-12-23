@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { api } from '@/lib/client';
 import { focusOnShow } from '@/lib/focus';
 import { downloadRecipe } from '@/lib/export';
@@ -18,8 +19,11 @@ export function MarkRead({ kind }: { kind: 'messages' | 'notifications' }) {
 }
 
 /** Buttons for a recipe a friend shared: keep it in my recipes, or download it as a file. */
-export function ShareActions({ shareId, savedId, from, canBlock }: { shareId: string; savedId: string | null; from: string; canBlock: boolean }) {
-  const [offerBlock] = useState(canBlock); // keeps the "blocked" line on screen after the list reloads
+export function ShareActions({ shareId, savedId: savedNow, from, canBlock }: { shareId: string; savedId: string | null; from: string; canBlock: boolean }) {
+  // Both as they were at first, so what just happened stays on screen after the list reloads.
+  const [offerBlock] = useState(canBlock);
+  const [savedId] = useState(savedNow);
+  const router = useRouter();
   const { t, errorText } = useI18n();
   const [id, setId] = useState(savedId);
   const [busy, setBusy] = useState(false);
@@ -35,7 +39,7 @@ export function ShareActions({ shareId, savedId, from, canBlock }: { shareId: st
       <div className="actions">
         {id ? <a className="btn primary" ref={savedId ? undefined : focusOnShow} href={`/?recipe=${id}`}>{t.notes.openRecipe}</a> : (
           <button type="button" className="solid" disabled={busy}
-            onClick={() => run(async () => setId((await api<{ id: string }>(`/api/shares/${shareId}`, 'POST')).id))}>{t.notes.add}</button>
+            onClick={() => run(async () => { setId((await api<{ id: string }>(`/api/shares/${shareId}`, 'POST')).id); router.refresh(); })}>{t.notes.add}</button>
         )}
         <button type="button" disabled={busy}
           onClick={() => run(async () => downloadRecipe((await api<{ draft: Draft }>(`/api/shares/${shareId}`)).draft))}>{t.notes.download}</button>
@@ -51,6 +55,7 @@ export function ShareActions({ shareId, savedId, from, canBlock }: { shareId: st
 export function PriceDetails({ id, alert }: { id: string; alert: PriceAlert }) {
   const { t, money, percent, errorText } = useI18n();
   const n = t.notes;
+  const router = useRouter();
   const [status, setStatus] = useState<{ text: string; bad?: boolean; done?: boolean }>({ text: '' });
   const [busy, setBusy] = useState(false);
   const unit = t.units[alert.unit] ?? alert.unit;
@@ -60,6 +65,7 @@ export function PriceDetails({ id, alert }: { id: string; alert: PriceAlert }) {
     try {
       const { updated } = await api<{ updated: number }>(`/api/notifications/${id}`, 'POST');
       setStatus({ text: n.applied(updated), done: true });
+      router.refresh();
     } catch (e) {
       setStatus({ text: errorText(e), bad: true });
     } finally {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { logIn } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
+import { FastLink } from '@/components/FastLink';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PageShell } from '@/components/PageShell';
 import { getLang } from '@/lib/lang';
@@ -18,8 +18,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <GoogleButton next={next} />
       <AuthForm action={logIn} button={t.auth.logIn} password="current-password" next={next}
         notice={params.link === 'expired' ? t.auth.expired : params.link === 'google' ? t.auth.googleFailed : params.link === 'slow' ? t.auth.tooMany : undefined} />
-      <p className="note"><Link className="text-link" href="/forgot">{t.auth.forgot}</Link></p>
-      <p className="note">{t.auth.newHere} <Link className="text-link" href="/signup">{t.auth.createOne}</Link></p>
+      <p className="note"><FastLink className="text-link" href="/forgot">{t.auth.forgot}</FastLink></p>
+      <p className="note">{t.auth.newHere} <FastLink className="text-link" href="/signup">{t.auth.createOne}</FastLink></p>
     </PageShell>
   );
 }

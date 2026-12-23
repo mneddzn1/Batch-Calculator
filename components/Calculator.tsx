@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import calc from '@/lib/calc.js';
 import { api, ApiError } from '@/lib/client';
@@ -11,6 +10,7 @@ import { downloadRecipe } from '@/lib/export';
 import type { Dict } from '@/lib/i18n';
 import type { Draft, Item, Price, StockItem } from '@/lib/types';
 import { CurrencySelect } from './CurrencySelect';
+import { FastLink } from './FastLink';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
 import { focusFirst } from '@/lib/focus';
@@ -299,6 +299,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     setDraft(next);
     setIsDemo(false);
     writeSaved(next);
+    router.refresh();
     return c.savedRecipe(draft.name.trim());
   });
   const logBatch = () => run(async () => {
@@ -311,8 +312,8 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     const prices = own.filter((i) => !i.estimated)
       .map((i) => ({ name: i.name, packSize: i.packSize, packUnit: i.packUnit, packPrice: i.packPrice, currency: draft.currency }));
     if (own.length && !prices.length) return c.onlyEstimates;
-    const { saved, alerts } = await api<{ saved: number; alerts: number }>('/api/prices', 'POST', { prices });
-    if (alerts) router.refresh();
+    const { saved } = await api<{ saved: number }>('/api/prices', 'POST', { prices });
+    router.refresh();
     return c.savedPrices(saved);
   });
   const fillPrices = () => run(async () => {
@@ -516,7 +517,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
           </div>
           <p className={status.bad ? 'error' : 'note'} id="status" role="status">{status.text}</p>
           {!signedIn && (
-            <p className="note"><Link href="/signup" className="text-link">{c.account[0]}</Link>{c.account[1]}</p>
+            <p className="note"><FastLink href="/signup" className="text-link">{c.account[0]}</FastLink>{c.account[1]}</p>
           )}
         </div>
       </section>

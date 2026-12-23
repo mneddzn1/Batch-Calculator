@@ -18,10 +18,10 @@ function realProfit(b: Batch) {
 }
 
 export default async function HistoryPage() {
-  const { db, upgraded } = await requireUser('/history');
+  const { upgraded, data } = await requireUser('/history', async (db) => db.from('batches').select('*').order('made_at', { ascending: false }).limit(200));
   const { t, lang } = await getLang();
   const h = t.history;
-  const batches: Batch[] = must(await db.from('batches').select('*').order('made_at', { ascending: false }).limit(200));
+  const batches: Batch[] = must(data);
 
   // Different currencies cannot be added together, so each one gets its own total.
   const totals = new Map<string, { made: number; sold: number; spend: number; ifAll: number; real: number }>();
