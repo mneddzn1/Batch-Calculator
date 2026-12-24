@@ -24,5 +24,5 @@ export function Motion() {
     light.current?.arrive();
   }, [path]);
 
-  return <div className="fx" aria-hidden="true"><i /><i /></div>;
+  return <div className="fx" aria-hidden="true"><i /></div>;
 }

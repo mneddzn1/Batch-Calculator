@@ -10,7 +10,6 @@ import '@fontsource/alexandria/arabic-400.css';
 import '@fontsource/alexandria/arabic-600.css';
 import '@fontsource/el-messiri/arabic-700.css';
 import './globals.css';
-import './light.css';
 import './dark.css';
 import './motion.css';
 import { I18nProvider } from '@/components/I18n';

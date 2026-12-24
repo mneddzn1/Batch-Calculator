@@ -69,9 +69,8 @@ The site is light until a visitor presses the button at the top. The choice is k
 |------|---------------|
 | `app/globals.css` | The layout, and the light colours at the top |
 | `app/dark.css` | The dark colours, under the same names |
-| `app/light.css` | The colours of the lamps in the light theme |
-| `app/motion.css` | How everything moves, the same in both themes |
-| `lib/motion/`, `components/Motion.tsx` | When it moves, and the light that follows the mouse |
+| `app/motion.css` | The light and glow of the dark theme, and the movement both themes share |
+| `lib/motion/`, `components/Motion.tsx` | When it moves, and the light that follows the mouse in the dark theme |
 | `components/ThemeButton.tsx` | The button |
 | `lib/theme.ts`, `lib/theme-names.ts` | Reads the cookie, and the colour of the browser's bar on phones |
 

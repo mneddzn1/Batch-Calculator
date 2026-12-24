@@ -23,11 +23,8 @@ test("the phone's own bar has the colour of the top bar", () => {
   assert.ok(css('dark').includes(`--nav-bg: ${THEME_COLOR.dark};`));
 });
 
-test('every light the shared movement uses has a colour in both themes', () => {
-  const motion = css('motion');
-  const lights = [...css('light').matchAll(/(--[\w-]+):/g), ...css('dark').matchAll(/(--[\w-]+):/g)].map((m) => m[1]);
-  for (const name of new Set(lights)) {
-    if (!motion.includes(`var(${name})`)) continue;
-    for (const theme of ['light', 'dark']) assert.ok(css(theme).includes(`${name}:`) || css('globals').includes(`${name}:`), `${name} in ${theme}`);
-  }
+test('the light theme has no glow and no lamp: every rule about light is only for the dark theme', () => {
+  const both = css('motion').split('\n').filter((line) => line.includes(':root[data-theme]'));
+  assert.ok(both.length);
+  for (const line of both) assert.ok(!/\bon-|glow|lamp|pool|--lit/.test(line), line);
 });

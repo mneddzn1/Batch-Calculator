@@ -1,5 +1,5 @@
 /**
- * The light, in both themes. The looks and the timing are in app/motion.css. This file only says when:
+ * The light of the dark theme. The looks and the timing are in app/motion.css. This file only says when:
  * it keeps lamps that are off the screen waiting, lights them when you get there, and moves the lamp
  * that follows the mouse a little late. Without it, everything is simply lit.
  */
@@ -27,7 +27,7 @@ export function startLight() {
   }, { rootMargin: '120px' });
   const changed = new Map<Element, { at: number; timer?: ReturnType<typeof setTimeout> }>();
   function relight(el: Element) {
-    if (el.isConnected && el.matches(PRICES)) el.animate([
+    if (root.dataset.theme === 'dark' && el.isConnected && el.matches(PRICES)) el.animate([
       { opacity: 0.35, easing: 'steps(1, end)' }, { opacity: 0.8, offset: 0.3, easing: 'steps(1, end)' },
       { opacity: 0.45, offset: 0.48, easing: 'steps(1, end)' }, { opacity: 0.85, offset: 0.64 }, { opacity: 1 },
     ], 340);
@@ -73,23 +73,23 @@ export function startLight() {
   on(window, 'pageshow', (e: PageTransitionEvent) => { if (e.persisted) root.removeAttribute('data-going'); });
 
   /* ---- a lamp that follows the mouse. Only for a real mouse, only transform, asleep when still ---- */
-  const lamps = document.querySelectorAll<HTMLElement>('.fx > i'); // the second one is for the light theme's dark footer
-  if (lamps.length && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const lamp = document.querySelector<HTMLElement>('.fx > i');
+  if (lamp && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0;
     const step = (now: number) => {
       const k = 1 - Math.exp(-Math.min(now - last, 50) / 90); last = now;
       x += (tx - x) * k; y += (ty - y) * k;
-      for (const l of lamps) l.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      lamp.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.4 ? requestAnimationFrame(step) : 0;
     };
     on(window, 'pointermove', (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || root.dataset.theme !== 'dark') return;
       tx = e.clientX; ty = e.clientY;
-      if (!lamps[0].hasAttribute('data-on')) { x = tx; y = ty; lamps.forEach((l) => l.setAttribute('data-on', '')); }
+      if (!lamp.hasAttribute('data-on')) { x = tx; y = ty; lamp.setAttribute('data-on', ''); }
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
     });
-    on(root, 'mouseleave', () => lamps.forEach((l) => l.removeAttribute('data-on')));
-    undo.push(() => { cancelAnimationFrame(raf); lamps.forEach((l) => { l.removeAttribute('data-on'); l.style.transform = ''; }); });
+    on(root, 'mouseleave', () => lamp.removeAttribute('data-on'));
+    undo.push(() => { cancelAnimationFrame(raf); lamp.removeAttribute('data-on'); lamp.style.transform = ''; });
   }
   return { arrive: setup, stop: () => undo.forEach((f) => f()) };
 }
