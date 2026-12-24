@@ -17,6 +17,7 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 - **Sharing** recipes by username with a short **message**, and **notifications** for price changes and sales
 - **Newsletter** for accounts with a confirmed email, and a contact section (its phone number and social links are demo ones, change them in `lib/contact.ts`)
 - **English and Arabic**, right to left
+- **Light and dark theme**, with a button at the top
 - **Privacy policy** at `/privacy`, in both languages
 
 ## How it is built
@@ -42,6 +43,7 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 | `lib/validate.ts` | The server's checks on everything the browser sends |
 | `lib/import/` | Reads uploaded recipe files, and the estimated prices |
 | `lib/i18n.ts` | Every text on the site, in English and Arabic |
+| `lib/motion/` | The light and the movement, see below |
 | `lib/price-alerts.ts` | Works out what a price change does to each recipe |
 | `lib/demo.ts` | The demo drinks |
 | `lib/currency.ts`, `lib/rates.ts` | Currencies and daily exchange rates |
@@ -58,6 +60,22 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 - `stock_items` is what is left over. `log_batch` and `delete_batch` keep it in step with the history.
 - `profiles` holds usernames. `recipe_shares` holds a copy of each shared recipe, and `notifications` tells people about them.
 - `newsletter_subscribers` holds newsletter emails. Nobody can read it through the site or the API. See it in Supabase under Table Editor.
+
+### Light and dark theme
+
+The site is light until a visitor presses the button at the top. The choice is kept for a year in a cookie called `theme`. The server reads it and writes `data-theme` into the page, so the page never flashes in the wrong colours.
+
+| File | What is in it |
+|------|---------------|
+| `app/globals.css` | The layout, and the light colours at the top |
+| `app/dark.css` | The dark colours, under the same names |
+| `app/light.css` | The colours of the lamps in the light theme |
+| `app/motion.css` | How everything moves, the same in both themes |
+| `lib/motion/`, `components/Motion.tsx` | When it moves, and the light that follows the mouse |
+| `components/ThemeButton.tsx` | The button |
+| `lib/theme.ts`, `lib/theme-names.ts` | Reads the cookie, and the colour of the browser's bar on phones |
+
+To change a colour, change its variable, for example `--accent`, once in `globals.css` for light and once in `dark.css` for dark. If you change the colour of the top bar, change `THEME_COLOR` in `lib/theme-names.ts` too. Visitors who ask their device for less motion get both themes without movement.
 
 ### Main API routes
 

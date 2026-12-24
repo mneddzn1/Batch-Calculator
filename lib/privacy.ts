@@ -5,7 +5,7 @@ import { PRIVACY_AR } from './privacy.ar.ts';
 export type Privacy = { updated: string; title: string[]; intro: string; parts: { title: string; text: string[] }[] };
 
 const PRIVACY_EN: Privacy = {
-  updated: 'Last updated: 23 December 2026',
+  updated: 'Last updated: 24 December 2026',
   title: ['Your data, ', 'in plain words.'],
   intro: 'BATCH is a free calculator for people who make drinks in small batches. This page says what we keep about you, why we keep it, and how to have it removed.',
   parts: [
@@ -35,7 +35,7 @@ const PRIVACY_EN: Privacy = {
       'Like most websites, these services may record technical details of a visit, such as your IP address, to keep things working and to stop attacks. BATCH also counts login, sign-up and email tries by IP address and email address, so nobody can guess passwords. We do not save these counts in our database.',
     ] },
     { title: 'Cookies', text: [
-      'We use cookies only to log you in safely, to keep you logged in and to remember your language. Your browser also remembers your last calculator list, until you log out or clear it. There are no advertising or tracking cookies.',
+      'We use cookies only to log you in safely, to keep you logged in, and to remember your language and your choice of light or dark mode. Your browser also remembers your last calculator list, until you log out or clear it. There are no advertising or tracking cookies.',
     ] },
     { title: 'Deleting your data', text: [
       `You can delete recipes, prices, stock, batches, messages and notifications yourself at any time. A recipe that someone sent you stays in our database until your account is deleted, even if you delete the message. To get a copy of your data, or to delete your whole account, write to ${CONTACT.email} from the email address of the account. We do it within 30 days.`,

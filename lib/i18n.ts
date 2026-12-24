@@ -23,7 +23,7 @@ const en = {
   nav: {
     label: 'Main', calculator: 'Calculator', recipes: 'Recipes', stock: 'Stock', prices: 'Prices', history: 'History',
     notifications: 'Notifications', unread: (n: number) => `Notifications, ${n} new`, account: 'Account',
-    logIn: 'Log in', signUp: 'Sign up', logOut: 'Log out', menu: 'Menu', close: 'Close', otherLang: 'العربية',
+    logIn: 'Log in', signUp: 'Sign up', logOut: 'Log out', menu: 'Menu', close: 'Close', otherLang: 'العربية', otherLangShort: 'ع', dark: 'Dark mode', light: 'Light mode',
     messages: 'Messages', unreadMessages: (n: number) => `Messages, ${n} new`,
   },
   menu: {
@@ -203,7 +203,7 @@ const ar: Dict = {
   nav: {
     label: 'القائمة الرئيسية', calculator: 'الحاسبة', recipes: 'وصفاتي', stock: 'المخزون', prices: 'الأسعار', history: 'السجل',
     notifications: 'الإشعارات', unread: (n) => `الإشعارات، ${count(n, 'إشعار جديد', 'إشعاران جديدان', 'إشعارات جديدة', 'إشعارًا جديدًا')}`, account: 'حسابي',
-    logIn: 'دخول', signUp: 'حساب جديد', logOut: 'خروج', menu: 'القائمة', close: 'إغلاق', otherLang: 'English',
+    logIn: 'دخول', signUp: 'حساب جديد', logOut: 'خروج', menu: 'القائمة', close: 'إغلاق', otherLang: 'English', otherLangShort: 'EN', dark: 'الوضع الداكن', light: 'الوضع الفاتح',
     messages: 'الرسائل', unreadMessages: (n) => `الرسائل، ${count(n, 'رسالة جديدة', 'رسالتان جديدتان', 'رسائل جديدة', 'رسالة جديدة')}`,
   },
   menu: {

@@ -7,6 +7,7 @@ import { LANG_COOKIE } from '@/lib/i18n';
 import { FastLink } from './FastLink';
 import { useI18n } from './I18n';
 import { Menu, type Unread } from './Menu';
+import { ThemeButton } from './ThemeButton';
 
 type Props = { signedIn: boolean; upgraded: boolean; unread: Unread };
 
@@ -40,7 +41,9 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
   const link = (href: string, text: string) => (
     <FastLink href={href} className="mono" aria-current={path === href ? 'page' : undefined}>{text}</FastLink>
   );
-  const language = <button type="button" className="link mono lang" lang={lang === 'ar' ? 'en' : 'ar'} onClick={switchLanguage}>{t.nav.otherLang}</button>;
+  const language = <button type="button" className="link mono lang" lang={lang === 'ar' ? 'en' : 'ar'} onClick={switchLanguage}>
+    <span className="long">{t.nav.otherLang}</span><span className="short" aria-hidden="true">{t.nav.otherLangShort}</span>
+  </button>;
   const icon = (kind: keyof Unread, label: string) => (
     <FastLink href={`/${kind}`} prefetch={false} className="bell" aria-label={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[kind]} /></svg>
@@ -67,6 +70,7 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
             ) : link('/login', t.nav.logIn)}
           </div>
           {!signedIn && <FastLink href="/signup" className="btn primary nav-btn">{t.nav.signUp}</FastLink>}
+          <ThemeButton />
           {language}
           {signedIn && upgraded && (
             <>

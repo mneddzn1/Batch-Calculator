@@ -1,0 +1,93 @@
+/* The dark theme: a juice shop at night with its sign lit. Only looks are here, movement is in motion.css. */
+@media screen { /* paper is always light */
+:root[data-theme='dark'] {
+  /* light in motion.css */
+  --pool: rgba(255,196,104,.15), rgba(255,190,96,.075) 38%, rgba(255,186,92,.025) 68%, transparent; --pool-phone: rgba(255,196,104,.13), rgba(255,190,96,.055) 48%, rgba(255,186,92,.018) 74%, transparent;
+  --lamp: rgba(255,206,124,.075), rgba(255,200,112,.042) 38%, rgba(255,196,104,.012) 72%, transparent; --behind-menu: rgba(8,7,5,.64);
+  --logo-off: #5C574C; --logo-on: #FFF4D2; --logo-glow: 0 0 2px rgba(255,236,190,.35), 0 0 14px rgba(255,208,122,.5), 0 0 34px rgba(255,192,92,.45);
+  --farewell: #FFF4D2; --farewell-glow: 0 0 3px rgba(255,236,190,.4), 0 0 34px rgba(255,208,122,.3), 0 0 100px rgba(255,192,92,.32);
+  --edge-glow: inset 0 0 12px rgba(255,212,128,.16), 0 0 16px rgba(255,212,128,.2); --button-glow: 0 0 14px rgba(255,226,160,.5), 0 0 44px rgba(255,208,122,.42); --focus-glow: 0 0 0 1px rgba(255,239,191,.28), 0 0 20px rgba(255,208,122,.2);
+  --pressed: #D8C894; --plate-off: #2B2822; --plate-off-line: #6E685D; --plate-off-ink: #F1EADA; --plate-half: #8E8468; --plate-half-ink: #0B0A08; --plate-warm: #D9CBA3; --plate-warm-ink: #17140D;
+  color-scheme: dark; --label: #EFE9DD; --label-ink: #141C2B; --label-dot: #2C4A8F; --glass: rgba(255, 255, 255, .06); --outline: var(--ink); --on-lemon: #141C2B;
+  --ground: #141311; --ground-alt: #0E0D0C; --ink: #D8D3C9; --ink-2: #B0AAA0; --muted: #989288;
+  --accent: #E6DCC4; --hairline: rgba(216,211,201,.17); --warn: #EE9A7C; --lemon: #E5C04F;
+  --nav-bg: #0E0D0C; --card-line: #57524A; --field: #746E64; --foot: #090807; --foot-ink: #D8D3C9;
+  --foot-quiet: #A29C92; --foot-line: rgba(216,211,201,.2); --cap: #3B5DB0; --drink: #B0AAA0;
+  --badge: #E5C04F; --on-badge: #17140D; --edge: #6E685D; --plate: #2B2822;
+  --lit: #FFEFBF; --halo: 0 0 22px rgba(255,212,128,.2), 0 0 56px rgba(255,200,104,.2);
+}
+/* the sign: lit in the hero, switched off in the footer */
+:root[data-theme='dark'] .hero .wordmark { padding-top: 90px; margin-top: -90px; }
+:root[data-theme='dark'] .hero .wordmark span {
+  color: #FFF4D2; text-shadow: 0 0 3px rgba(255,236,190,.45), 0 0 34px rgba(255,208,122,.32), 0 0 110px rgba(255,192,92,.36);
+}
+:root[data-theme='dark'] .contact .wordmark span { color: #D8D3C9; opacity: .1; }
+:root[data-theme='dark'] .accent-italic { color: var(--lit); text-shadow: var(--halo); }
+/* Arabic: one even halo, no hot rim around the joined letters */
+:root[data-theme='dark'][lang='ar'] .accent-italic { text-shadow: 0 0 30px rgba(255,208,122,.3); }
+/* the small sign over the door: always on, and the lit sign on phones */
+:root[data-theme='dark'] nav .logo, :root[data-theme='dark'] nav .logo span { color: #FFF4D2; }
+:root[data-theme='dark'] nav .logo { text-shadow: 0 0 2px rgba(255,236,190,.35), 0 0 14px rgba(255,208,122,.5), 0 0 34px rgba(255,192,92,.45); }
+/* money earned is lit, all other numbers are not, a loss is a dead tube in warm red */
+:root[data-theme='dark'] .stat.hi:nth-child(even):not(.loss) b { color: var(--lit); filter: drop-shadow(0 0 9px rgba(255,208,122,.42)); }
+:root[data-theme='dark'] .stat.loss.loss b { color: var(--warn); }
+:root[data-theme='dark'] .card-main .good { color: #FBE3A0; }
+:root[data-theme='dark'] .hd-result rect.hi { fill: var(--lit); stroke: var(--lit); filter: drop-shadow(0 0 10px rgba(255,208,122,.35)); }
+/* one lit button per section */
+:root[data-theme='dark'] :is(.hero .btn.primary, #demo, #add, #copy, .contact .news-btn, .page .solid, .page > .wrap > .actions .primary) {
+  background: var(--lit); border-color: var(--lit); color: #17140D; font-weight: 700; box-shadow: var(--halo);
+}
+:root[data-theme='dark'] :is(.hero .btn.primary, #demo, #add, #copy, .contact .news-btn, .page .solid, .page > .wrap > .actions .primary):hover { background: #FFF9E6; border-color: #FFF9E6; color: #17140D; }
+/* everything else is unlit */
+:root[data-theme='dark'] :is(#save, .page:has(.google-btn) .solid, .page .news-btn) {
+  background: var(--plate); border-color: var(--edge); color: #F1EADA; font-weight: 700; box-shadow: none;
+}
+:root[data-theme='dark'] :is(#save, .page:has(.google-btn) .solid, .page .news-btn):hover { background: #3A362E; border-color: var(--lit); color: var(--lit); }
+/* the same button on every card: switched on, but without a halo, so a long inbox stays calm */
+:root[data-theme='dark'] #main .cards .solid { background: var(--accent); border-color: var(--accent); box-shadow: none; }
+:root[data-theme='dark'] #main .cards .solid:hover { background: var(--lit); border-color: var(--lit); }
+:root[data-theme='dark'] :is(#demo, #add, #copy, button):is(:disabled, [aria-disabled='true']) { box-shadow: none; }
+/* a button you cannot press now is switched off: no light, also not under the mouse, but you can still read it */
+:root[data-theme='dark'] button:disabled { opacity: .7; }
+:root[data-theme='dark'] :is(#demo, #add, #copy, #save, .solid, .news-btn, .google-btn):disabled {
+  background: var(--plate) !important; border-color: var(--edge) !important; color: #F1EADA !important;
+}
+/* the yellow Google button is the lit one on log in and sign up */
+:root[data-theme='dark'] .google-btn.serif { box-shadow: 0 0 22px rgba(229,192,79,.22), 0 0 56px rgba(229,192,79,.16); }
+:root[data-theme='dark'] .google-btn.serif:hover { background: #F2D06A; color: var(--on-lemon); }
+:root[data-theme='dark'] nav .btn.primary { color: var(--ink); border-color: var(--field); }
+:root[data-theme='dark'] :is(input, select, textarea) { border-color: var(--field); background: #0B0A09; }
+:root[data-theme='dark'] :is(.btn, button):not(:hover, .primary, .solid, .link, .menu-btn, .ing-summary, .social button, .news-btn, .google-btn, .danger, #add) { border-color: var(--edge); }
+:root[data-theme='dark'] :is(input, select, textarea):focus { border-color: var(--lit); box-shadow: inset 0 -2px 0 var(--lit); }
+/* boxes the browser fills in by itself: a thick inner shadow covers its own blue or yellow */
+:root[data-theme='dark'] :is(input:not([type='checkbox']), select, textarea):autofill {
+  -webkit-text-fill-color: var(--ink); caret-color: var(--ink); box-shadow: inset 0 0 0 99px #0B0A09;
+}
+:root[data-theme='dark'] :is(input:not([type='checkbox']), select, textarea):autofill:focus {
+  box-shadow: inset 0 -2px 0 var(--lit), inset 0 0 0 99px #0B0A09, var(--focus-glow);
+}
+/* selected words and scroll bars */
+:root[data-theme='dark'] { scrollbar-color: #6E685D #0E0D0C; }
+:root[data-theme='dark'] ::selection { background: #5E4E26; color: #FFF4D2; }
+:root[data-theme='dark'] .stat > span { color: var(--muted); }
+:root[data-theme='dark'] :is(.buy, .suggest b) { color: #F1EADA; }
+:root[data-theme='dark'] .stat.hi b { color: var(--ink); }
+:root[data-theme='dark'] .hd-bottle { --accent: #3B5DB0; }
+:root[data-theme='dark'] .phone svg { fill: var(--muted); }
+/* waves: unlit tubes, the first one catches the sign */
+:root[data-theme='dark'] :is(.sec, #results) { --crest: #4B463D; }
+:root[data-theme='dark'] #inputs { --crest: #A08C58; }
+:root[data-theme='dark'] .mini-bar { background: #211F1B; color: var(--ink); border-top: 1px solid #57524A; }
+/* menu: a cupboard door next to the dimmed shop */
+:root[data-theme='dark'] .menu { background: #1A1815; border-inline-start: 1px solid var(--edge); box-shadow: 0 0 60px rgba(0,0,0,.6); }
+:root[data-theme='dark'] .menu::backdrop { background: var(--behind-menu); }
+:root[data-theme='dark'] .contact .news-off:hover { border-color: var(--lit); color: var(--lit); }
+:root[data-theme='dark'] .menu-inbox li a { background: #0F0E0C; }
+:root[data-theme='dark'] .menu-sections a:hover span { color: var(--lit); }
+/* inbox: new things are yellow, quotes stay quiet */
+:root[data-theme='dark'] .new { background: var(--badge); color: var(--on-badge); font-weight: 700; }
+:root[data-theme='dark'] .quote { border-color: #A08C58; }
+:root[data-theme='dark'] option { background: var(--ground); color: var(--ink); }
+/* pressed: dark words on the lit plate */
+:root[data-theme='dark'] .page:has(.google-btn) .solid:active:not(:disabled) { color: #17140D; }
+}

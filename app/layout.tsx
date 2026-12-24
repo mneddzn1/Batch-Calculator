@@ -10,31 +10,40 @@ import '@fontsource/alexandria/arabic-400.css';
 import '@fontsource/alexandria/arabic-600.css';
 import '@fontsource/el-messiri/arabic-700.css';
 import './globals.css';
+import './light.css';
+import './dark.css';
+import './motion.css';
 import { I18nProvider } from '@/components/I18n';
+import { Motion } from '@/components/Motion';
 import { Nav } from '@/components/Nav';
 import { getLang } from '@/lib/lang';
 import { visit } from '@/lib/supabase';
+import { getTheme, THEME_COLOR } from '@/lib/theme';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getLang();
   return { title: { default: 'BATCH.', template: '%s | BATCH.' }, description: t.meta };
 }
-export const viewport: Viewport = { themeColor: '#EFE9DD' };
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: THEME_COLOR[await getTheme()] };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [visitor, { lang, t }] = await Promise.all([
+  const [visitor, { lang, t }, theme] = await Promise.all([
     visit(async (db, _, ready) => (ready ? (await db.from('notifications').select('type').is('read_at', null).limit(100)).data ?? [] : [])),
     getLang(),
+    getTheme(),
   ]);
   const unread = visitor?.data ?? [];
   const messages = unread.filter((n) => n.type === 'share').length;
   return (
-    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-scroll-behavior="smooth">
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme} data-scroll-behavior="smooth">
       <body>
         <I18nProvider lang={lang}>
           <a href="#main" className="skip">{t.skip}</a>
           <Nav signedIn={Boolean(visitor)} upgraded={visitor?.upgraded ?? false} unread={{ messages, notifications: unread.length - messages }} />
           {children}
+          <Motion />
         </I18nProvider>
       </body>
     </html>

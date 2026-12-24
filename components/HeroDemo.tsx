@@ -55,29 +55,29 @@ export function HeroDemo({ inputs, results }: { inputs: Fact[]; results: Fact[] 
 
         <g className="hd-bottle">
           <g clipPath="url(#bottle-shape)">
-            <rect x="160" y="88" width="120" height="234" fill="var(--ground)" />
+            <rect x="160" y="88" width="120" height="234" fill="var(--glass)" />
             <g className="hd-liquid">
               <path className="hd-wave" d="M116 122q11-7 22 0t22 0 22 0 22 0 22 0 22 0 22 0 22 0V330H116Z" fill="var(--lemon)" />
             </g>
-            <g fill="var(--ground)" className="hd-bubbles"><circle cx="194" cy="296" r="3" /><circle cx="222" cy="302" r="2.2" /><circle cx="246" cy="292" r="2.8" /></g>
+            <g fill="var(--label)" className="hd-bubbles"><circle cx="194" cy="296" r="3" /><circle cx="222" cy="302" r="2.2" /><circle cx="246" cy="292" r="2.8" /></g>
             {/* Light on the plastic, and the grip lines */}
             <path d="M180 124V174M180 244V296" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".6" />
-            <path d="M184 201Q220 209 256 201M184 213Q220 221 256 213" fill="none" stroke="var(--ink)" strokeWidth="1.6" opacity=".45" />
+            <path d="M184 201Q220 209 256 201M184 213Q220 221 256 213" fill="none" stroke="var(--outline)" strokeWidth="1.6" opacity=".45" />
             {/* A slanted label */}
-            <path d="M160 148 280 126V168L160 190Z" fill="var(--ground)" />
+            <path d="M160 148 280 126V168L160 190Z" fill="var(--label)" />
             <path d="M160 194 280 172" stroke="var(--accent)" strokeWidth="4" />
-            <path d="M160 270 280 248M160 284 280 262" stroke="var(--ground)" strokeWidth="5" opacity=".9" />
+            <path d="M160 270 280 248M160 284 280 262" stroke="var(--label)" strokeWidth="5" opacity=".9" />
           </g>
-          <path d={BOTTLE} fill="none" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
-          <text x="220" y="0" textAnchor="middle" className="hd-brand" transform="translate(0 168) skewY(-10.4) translate(0 40)" direction="ltr">B<tspan fill="var(--accent)">.</tspan></text>
+          <path d={BOTTLE} fill="none" stroke="var(--outline)" strokeWidth="2.4" strokeLinejoin="round" />
+          <text x="220" y="0" textAnchor="middle" className="hd-brand" transform="translate(0 168) skewY(-10.4) translate(0 40)" direction="ltr">B<tspan fill="var(--label-dot)">.</tspan></text>
         </g>
 
         {/* A screw cap. It twists off, waits to the side while the bottle fills, then twists back on.
             The ridges slide sideways behind its outline, which reads as turning. */}
-        <g className="hd-cap" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round">
-          <rect x="190" y="84" width="60" height="9" rx="2.500" fill="var(--accent)" />
-          <path d="M188 82V67Q188 61 194 61H246Q252 61 252 67V82Z" fill="var(--accent)" />
-          <g clipPath="url(#cap-side)"><path className="hd-ridges" d={RIDGES} stroke="var(--ground)" strokeWidth="1.8" strokeLinecap="round" opacity=".6" /></g>
+        <g className="hd-cap" stroke="var(--outline)" strokeWidth="2.4" strokeLinejoin="round">
+          <rect x="190" y="84" width="60" height="9" rx="2.500" fill="var(--cap)" />
+          <path d="M188 82V67Q188 61 194 61H246Q252 61 252 67V82Z" fill="var(--cap)" />
+          <g clipPath="url(#cap-side)"><path className="hd-ridges" d={RIDGES} stroke="var(--label)" strokeWidth="1.8" strokeLinecap="round" opacity=".6" /></g>
         </g>
 
         {ICONS.map((_, i) => (
