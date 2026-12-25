@@ -185,7 +185,6 @@ button.link:hover { color: var(--accent); }
 button.danger { color: var(--warn); border-color: var(--warn); }
 .text-link, .demo-note button.link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .bar form { display: flex; }
-.bar .nav-btn { padding: 8px 16px; }
 .split { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
 .split h2 { margin-bottom: 0; }
 .demo-note { color: var(--ink-2); min-height: 1.6em; margin-top: 16px; display: flex; gap: 16px; flex-wrap: wrap; }
@@ -225,9 +224,9 @@ a.card-main:hover b { color: var(--accent); }
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
   input, select { font-size: 16px; } /* stops iPhones zooming in when you tap a field */
   .bar .mono, .bar .btn { letter-spacing: 0; font-size: 12.5px; }
-  .bar .nav-btn { padding: 8px 12px; }
   .row { gap: 16px; }
   .field, .field.wide { flex: 1 1 calc(50% - 8px); }
+  .field.currency { flex-basis: 100%; } /* a currency's whole name fits */
   .field.wide { flex-basis: 100%; }
   .split button { width: 100%; }
   .ing { padding: 0; }
@@ -606,7 +605,6 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   .bar .logo { font-size: 24px; }
   .nav-side { gap: 8px; }
   .nav-side:has(.bell) { gap: 4px; }
-  .bar .nav-btn, html[lang='ar'] .bar .nav-btn { font-size: 15px; padding: 9px 12px; white-space: nowrap; }
   .link.lang, html[lang='ar'] .link.lang { font-size: 17px; }
   .bell, .menu-btn { width: 44px; height: 44px; padding: 8px 9px; }
   .bell svg, .menu-btn svg { width: 26px; height: 26px; }
@@ -724,35 +722,30 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   html[lang='ar'] .shopping .buy::before { line-height: 1.9; }
 }
 
-/* The button that changes between light and dark. Its name is always there for screen readers, even where only the picture fits. */
-.mode { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; height: 40px; padding: 0 12px; border-color: var(--card-line); font-size: 14px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-.mode svg { width: 20px; height: 20px; flex: none; fill: var(--lemon); stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The button that changes between light and dark: only a sun or a moon. Its name is there for screen readers. */
+.mode { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; }
+.mode svg { width: 23px; height: 23px; fill: var(--lemon); stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mode span, .mode::after { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root[data-theme='light'] .to-light, :root[data-theme='dark'] .to-dark, .lang .short { display: none; }
 @media (hover: none) { .mode:hover { color: inherit; } } /* a tap would leave it in its hover colour */
-@media (min-width: 561px) and (max-width: 1180px) {
-  .mode { width: 40px; padding: 0; }
-  .mode span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
 /* Phones: only pictures, and a short name for the other language, so all of it fits in one line */
 @media (max-width: 560px), (max-device-width: 600px) and (min-width: 960px) {
   .nav-side { gap: 4px; }
-  .mode { width: 44px; height: 44px; padding: 0; border: 0; }
+  .mode { width: 44px; height: 44px; }
   .mode svg { width: 25px; height: 25px; }
   .mode:focus-visible { outline-offset: -2px; }
-  .mode span, .bar .lang .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar .lang .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bar .lang .short { display: inline; }
   .bar button.link.lang { width: 44px; height: 44px; padding: 0; flex: none; }
   html[lang] .bar .link.lang { font-size: 18px; line-height: 1; }
 }
 @media (max-width: 399px) {
   .nav-side, .nav-side:has(.bell) { gap: 2px; }
-  .bar .nav-btn, html[lang='ar'] .bar .nav-btn { padding: 9px; }
 }
 @media (max-width: 374px) { .bar .logo { font-size: 24px; } }
 @media (max-width: 345px) {
   .bar { padding-inline: 14px 4px; }
   .bar .logo { font-size: 22px; }
   .nav-side, .nav-side:has(.bell) { gap: 0; }
-  .bar .nav-btn, html[lang='ar'] .bar .nav-btn { font-size: 14px; padding: 9px 7px; }
   .mode, .bar button.link.lang, .bar .bell, .bar .menu-btn { width: 41px; }
 }

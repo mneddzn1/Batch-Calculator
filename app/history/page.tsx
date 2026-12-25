@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DeleteButton } from '@/components/DeleteButton';
+import { FastLink } from '@/components/FastLink';
 import { PageShell } from '@/components/PageShell';
 import { SoldForm } from '@/components/SoldForm';
 import { must } from '@/lib/api';
@@ -35,7 +36,10 @@ export default async function HistoryPage() {
   const cents = (n: number) => Math.round(n * 100) / 100;
   return (
     <PageShell eyebrow={h.eyebrow} title={h.title}>
-      {batches.length === 0 && <p className="hint">{h.empty}</p>}
+      {batches.length === 0 && <>
+        <p className="hint">{h.empty}</p>
+        <div className="actions"><FastLink href="/calculator" className="btn primary">{t.recipes.open}</FastLink></div>
+      </>}
       {[...totals].map(([currency, s]) => (
         <div className={`stats ${upgraded ? '' : 'three'}`} key={currency}>
           <div className="stat"><span>{h.made}</span><b>{fmt(s.made)}</b></div>

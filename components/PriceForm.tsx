@@ -44,7 +44,7 @@ export function PriceForm({ startCurrency }: { startCurrency: string }) {
           <UnitSelect id="p-unit" value={price.packUnit} onChange={(packUnit) => set({ packUnit })} /></div>
         <div className="field"><label htmlFor="p-price">{t.calc.packPrice}</label>
           <input id="p-price" type="number" min="0" step="any" inputMode="decimal" required value={price.packPrice} onChange={(e) => set({ packPrice: e.target.value })} /></div>
-        <div className="field"><label htmlFor="p-currency">{t.calc.currency}</label>
+        <div className="field currency"><label htmlFor="p-currency">{t.calc.currency}</label>
           <CurrencySelect id="p-currency" value={currency} onChange={setCurrency} /></div>
       </div>
       <div className="actions"><button type="submit" className="solid" disabled={busy}>{t.prices.save}</button></div>

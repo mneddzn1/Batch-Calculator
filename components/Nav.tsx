@@ -50,7 +50,6 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
       <nav className="bar" aria-label={t.nav.label}>
         <FastLink href="/" className="logo serif" dir="ltr">BATCH<span>.</span></FastLink>
         <div className="nav-side">
-          {!signedIn && <FastLink href="/signup" className="btn primary nav-btn">{t.nav.signUp}</FastLink>}
           <ThemeButton />
           {language}
           {/* Only on phones, where the dock has no room for it */}
