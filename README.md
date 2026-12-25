@@ -48,7 +48,7 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 | `skills/` | The AI skill used for the design |
 | `supabase/migrations/` | The database structure |
 | `tests/` | Automated tests, the ones for the database security are in `tests/db/` |
-| `.github/workflows/ci.yml` | Runs all of it on every push: secrets, types, tests, build, database security |
+| `.github/workflows/ci.yml` | Runs all of it on every pull request: secrets, types, tests, build, database security |
 | `CLAUDE.md`, `.claude/` | The rules and the hooks for working on this project with Claude |
 
 `tests/structure.test.ts` keeps `lib/` in order: input and output may use core, never each other.
