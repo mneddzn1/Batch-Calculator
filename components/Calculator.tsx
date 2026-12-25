@@ -99,7 +99,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
       setNote([c.opened(loaded.name)]);
       if (saved && saved.draft.recipeId !== loaded.recipeId) setUndo(saved);
       writeSaved(loaded);
-      window.history.replaceState(null, '', '/#inputs');
+      window.history.replaceState(null, '', '/calculator');
       document.getElementById('inputs')?.scrollIntoView();
     }).catch((e) => active && setUploadError(errorText(e)));
     return () => { active = false; };
@@ -359,7 +359,7 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
           <div className="split">
             <div>
               <span className="mono eyebrow">{c.s1}</span>
-              <Heading parts={c.h1} />
+              <Heading as="h1" parts={c.h1} className="calc-title" />
             </div>
             <div className="split-actions">
               <button type="button" id="upload" disabled={busy} title={c.uploadHint} aria-describedby="upload-hint" onClick={() => fileRef.current?.click()}>{c.upload}</button>

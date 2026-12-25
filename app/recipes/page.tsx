@@ -25,7 +25,7 @@ export default async function RecipesPage() {
         <ul className="cards">
           {recipes.map((r) => (
             <li key={r.id}>
-              <a href={`/?recipe=${r.id}`} className="card-main">
+              <a href={`/calculator?recipe=${r.id}`} className="card-main">
                 <b className="serif">{r.name}</b>
                 <small>{packs(r.bottles, r.bottle_ml, 'ml', lang)}{r.selling_price !== null && ` · ${t.recipes.sells(money(r.selling_price, r.currency, lang))}`}</small>
                 <small>{t.recipes.updated(date(r.updated_at, lang))}</small>
@@ -36,7 +36,7 @@ export default async function RecipesPage() {
           ))}
         </ul>
       )}
-      <div className="actions"><FastLink href="/#inputs" className="btn primary">{t.recipes.open}</FastLink></div>
+      <div className="actions"><FastLink href="/calculator" className="btn primary">{t.recipes.open}</FastLink></div>
     </PageShell>
   );
 }

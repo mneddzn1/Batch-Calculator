@@ -26,8 +26,8 @@
 /* Arabic: one even halo, no hot rim around the joined letters */
 :root[data-theme='dark'][lang='ar'] .accent-italic { text-shadow: 0 0 30px rgba(255,208,122,.3); }
 /* the small sign over the door: always on, and the lit sign on phones */
-:root[data-theme='dark'] nav .logo, :root[data-theme='dark'] nav .logo span { color: #FFF4D2; }
-:root[data-theme='dark'] nav .logo { text-shadow: 0 0 2px rgba(255,236,190,.35), 0 0 14px rgba(255,208,122,.5), 0 0 34px rgba(255,192,92,.45); }
+:root[data-theme='dark'] .bar .logo, :root[data-theme='dark'] .bar .logo span { color: #FFF4D2; }
+:root[data-theme='dark'] .bar .logo { text-shadow: 0 0 2px rgba(255,236,190,.35), 0 0 14px rgba(255,208,122,.5), 0 0 34px rgba(255,192,92,.45); }
 /* money earned is lit, all other numbers are not, a loss is a dead tube in warm red */
 :root[data-theme='dark'] .stat.hi:nth-child(even):not(.loss) b { color: var(--lit); filter: drop-shadow(0 0 9px rgba(255,208,122,.42)); }
 :root[data-theme='dark'] .stat.loss.loss b { color: var(--warn); }
@@ -55,7 +55,7 @@
 /* the yellow Google button is the lit one on log in and sign up */
 :root[data-theme='dark'] .google-btn.serif { box-shadow: 0 0 22px rgba(229,192,79,.22), 0 0 56px rgba(229,192,79,.16); }
 :root[data-theme='dark'] .google-btn.serif:hover { background: #F2D06A; color: var(--on-lemon); }
-:root[data-theme='dark'] nav .btn.primary { color: var(--ink); border-color: var(--field); }
+:root[data-theme='dark'] .bar .btn.primary { color: var(--ink); border-color: var(--field); }
 :root[data-theme='dark'] :is(input, select, textarea) { border-color: var(--field); background: #0B0A09; }
 :root[data-theme='dark'] :is(.btn, button):not(:hover, .primary, .solid, .link, .menu-btn, .ing-summary, .social button, .news-btn, .google-btn, .danger, #add) { border-color: var(--edge); }
 :root[data-theme='dark'] :is(input, select, textarea):focus { border-color: var(--lit); box-shadow: inset 0 -2px 0 var(--lit); }
@@ -78,12 +78,24 @@
 :root[data-theme='dark'] :is(.sec, #results) { --crest: #4B463D; }
 :root[data-theme='dark'] #inputs { --crest: #A08C58; }
 :root[data-theme='dark'] .mini-bar { background: #211F1B; color: var(--ink); border-top: 1px solid #57524A; }
-/* menu: a cupboard door next to the dimmed shop */
-:root[data-theme='dark'] .menu { background: #1A1815; border-inline-start: 1px solid var(--edge); box-shadow: 0 0 60px rgba(0,0,0,.6); }
-:root[data-theme='dark'] .menu::backdrop { background: var(--behind-menu); }
 :root[data-theme='dark'] .contact .news-off:hover { border-color: var(--lit); color: var(--lit); }
-:root[data-theme='dark'] .menu-inbox li a { background: #0F0E0C; }
-:root[data-theme='dark'] .menu-sections a:hover span { color: var(--lit); }
+/* the dock: a shelf of small signs, the one you are on is lit */
+:root[data-theme='dark'] { --sheet-1: #E5C04F; --sheet-2: #57524A; --tip: #FFEFBF; --tip-glow: rgba(255, 208, 122, .55); }
+:root[data-theme='dark'] .dock-back { border-color: var(--edge); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+:root[data-theme='dark'] .dock a { border-color: var(--edge); }
+:root[data-theme='dark'] .dock a:hover { color: var(--lit); border-color: var(--lit); }
+:root[data-theme='dark'] .dock a[aria-current='page'] { background: var(--lit); border-color: var(--lit); color: #17140D; box-shadow: 0 0 14px rgba(255, 208, 122, .35); }
+:root[data-theme='dark'] .dock .dock-name { background: var(--lit); color: #17140D; }
+:root[data-theme='dark'] .ride { --word: #F6F1E6; --pop: #E5C04F; }
+/* the menu */
+:root[data-theme='dark'] .menu-in { background: #1A1815; }
+:root[data-theme='dark'] .menu::backdrop { background: var(--behind-menu); }
+:root[data-theme='dark'] .menu-pages :is(a:hover, a[aria-current='page']) { color: var(--lit); text-shadow: 0 0 26px rgba(255, 208, 122, .35); }
+@media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
+  :root[data-theme='dark'] .dock a, :root[data-theme='dark'] .dock a:hover { border-color: transparent; color: var(--ink); }
+  :root[data-theme='dark'] .dock a[aria-current='page'] { background: none; color: var(--lit); box-shadow: none; }
+  :root[data-theme='dark'] .dock .dock-name { background: none; color: inherit; }
+}
 /* inbox: new things are yellow, quotes stay quiet */
 :root[data-theme='dark'] .new { background: var(--badge); color: var(--on-badge); font-weight: 700; }
 :root[data-theme='dark'] .quote { border-color: #A08C58; }

@@ -11,12 +11,13 @@ import { isSubscribed } from '@/lib/supabase';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.account });
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { user, upgraded, data } = await requireUser('/account', async (db, userId, ready): Promise<[string | null, boolean, { id: string; username: string }[]]> => (ready ? Promise.all([
     getUsername(db, userId), isSubscribed(db),
     db.from('user_blocks').select('id, username').order('created_at').then((r) => r.data ?? []),
   ]) : [null, false, []]));
   const { t } = await getLang();
+  const problem = (await searchParams).export;
   const [username, subscribed, blocked] = data;
   return (
     <PageShell eyebrow={t.auth.eyebrow} title={t.account.title} narrow>
@@ -40,6 +41,10 @@ export default async function AccountPage() {
         </section>
       )}
       <p className="note"><FastLink className="text-link" href="/account/password">{t.account.password}</FastLink></p>
+      {/* A plain link, because FastLink would fetch the file before anyone asks for it. */}
+      <p className="note"><a className="text-link" href="/account/export">{t.account.download}</a></p>
+      {problem && <p className="error" role="alert">{problem === 'slow' ? t.account.exportWait : t.account.exportFailed}</p>}
+      <p className="note"><FastLink className="text-link" href="/account/delete">{t.account.del}</FastLink></p>
     </PageShell>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { logIn } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
+import { ForgetList } from '@/components/DeleteAccount';
 import { FastLink } from '@/components/FastLink';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PageShell } from '@/components/PageShell';
@@ -13,6 +15,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const { t } = await getLang();
   const next = safePath(params.next, '/recipes');
+  if (params.account === 'deleted' && (await cookies()).has('deleted')) {
+    return (
+      <PageShell eyebrow={t.auth.eyebrow} title={t.account.deleted} narrow>
+        <ForgetList />
+        <p className="hint" role="status">{t.account.deletedText}</p>
+        <p className="note"><FastLink className="text-link" href="/calculator">{t.recipes.open}</FastLink></p>
+      </PageShell>
+    );
+  }
   return (
     <PageShell eyebrow={t.auth.eyebrow} title={t.auth.welcome} narrow>
       <GoogleButton next={next} />

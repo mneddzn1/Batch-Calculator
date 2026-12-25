@@ -1,0 +1,146 @@
+/* The landing page: the bottle slider, the sideways ride and what is behind BATCH. */
+.lead { max-width: 34rem; margin: 0 0 40px; font-size: 17px; color: var(--ink-2); }
+
+/* ---------- 01 The slider ---------- */
+.try-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 72px; align-items: center; }
+.try-count { display: block; font-size: 60px; line-height: 1.1; letter-spacing: -.035em; }
+html[lang='ar'] .try-count { font-size: 46px; line-height: 1.5; letter-spacing: 0; }
+.shelf { display: flex; gap: 6px; margin: 20px 0 6px; padding-bottom: 3px; border-bottom: 2px solid var(--ink); }
+.shelf svg { flex: 1 1 0; min-width: 0; display: block; overflow: visible; }
+.shelf-drink { fill: var(--lemon); transform: scaleY(var(--fill-to)); transform-origin: 0 100%; transform-box: fill-box; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.shelf-glass { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.shelf-cap { fill: var(--cap); stroke: var(--ink); stroke-width: 1.4; }
+.range { appearance: none; width: 100%; height: 48px; margin: 0; padding: 0; border: 0; background: none !important; cursor: grab; touch-action: pan-y; }
+.range:active { cursor: grabbing; }
+.range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--lemon) var(--p), var(--hairline) var(--p)); }
+.range::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--lemon) var(--p), var(--hairline) var(--p)); }
+[dir='rtl'] .range::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--lemon) var(--p), var(--hairline) var(--p)); }
+[dir='rtl'] .range::-moz-range-track { background: linear-gradient(to left, var(--lemon) var(--p), var(--hairline) var(--p)); }
+.range::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -12px; border: 3px solid var(--ground); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--accent); transition: transform .15s; }
+.range::-moz-range-thumb { width: 26px; height: 26px; border: 3px solid var(--ground); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.range:active::-webkit-slider-thumb { transform: scale(1.15); }
+.try-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+.try-row b { font-size: 22px; line-height: 1.3; }
+.try-row > :nth-child(even) { text-align: end; }
+.try-row > :nth-child(2), .try-row .left { color: var(--muted); }
+.try-row strong { color: var(--accent); }
+.try-money { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 20px; margin: 0; padding-top: 22px; border-top: 2px solid var(--ink); }
+.try-money dt { font-size: 13px; color: var(--muted); }
+.try-money dd { margin: 0; font-size: 25px; white-space: nowrap; }
+.try-money .good dd { color: var(--accent); } .try-money .bad dd { color: var(--warn); }
+
+/* ---------- 02 The ride ---------- */
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* First the plain text: for people who want no motion, for very low screens, and without scripts */
+.ride { background: var(--ground); --word: var(--ink); --pop: var(--accent); --u: 46px; }
+.ride-pin { padding: 112px 96px 160px; }
+.ride-line { display: none; }
+.ticker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 56px; }
+/* The looks of the words. Sizes are parts of --u, the height of a normal letter. */
+.tk { display: inline-flex; flex-wrap: wrap; align-items: baseline; font: 700 var(--u)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.025em; color: var(--word); }
+.tk-word { display: inline-flex; margin-inline-end: .25em; }
+.tk-char { display: inline-block; }
+.tk-black { font-weight: 900; letter-spacing: -.05em; }
+.tk-serif, .tk-real { font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--pop); }
+.tk-real { font-size: calc(var(--u) * 1.22); font-weight: 900; }
+.tk-line, .tk-colour { font-weight: 900; letter-spacing: .1em; color: var(--ground); -webkit-text-stroke: max(2px, .034em) var(--word); paint-order: stroke fill; }
+.tk-colour { font-size: calc(var(--u) * 1.11); letter-spacing: -.02em; -webkit-text-stroke-color: var(--pop); }
+.tk-slant { font-weight: 900; font-style: italic; }
+.tk-last { font-size: calc(var(--u) * 1.33); font-weight: 900; letter-spacing: -.05em; color: transparent; }
+.tk-last .tk-char { padding-inline-end: .06em; margin-inline-end: -.06em; background: linear-gradient(90deg, var(--pop), var(--word), var(--pop)) calc(var(--i) / var(--len) * 100%) 0 / calc((var(--len) + 1) * 100%) 100%; background-clip: text; -webkit-background-clip: text; }
+.tk-small { font-size: calc(var(--u) * .5); font-weight: 300; letter-spacing: 0; color: var(--muted); }
+html[lang='ar'] .tk { font-family: 'Alexandria', sans-serif; font-weight: 600; font-style: normal; letter-spacing: 0; line-height: 1.5; }
+html[lang='ar'] :is(.tk-serif, .tk-real, .tk-last) { font-family: 'El Messiri', sans-serif; font-weight: 700; }
+html[lang='ar'] .tk-small { font-weight: 400; }
+/* The shapes */
+.tk-shape { flex: none; }
+.tk-shape svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tk-disc, .tk-ring { width: var(--u); height: var(--u); display: grid; place-items: center; border-radius: 50%; }
+.tk-disc { background: var(--pop); color: var(--ground); } .tk-disc svg { width: 62%; }
+.tk-ring { border: max(2px, .017em) solid var(--word); color: var(--word); } .tk-ring svg { width: 54%; }
+.tk-lemon { width: calc(var(--u) * .83); color: var(--lemon); } .tk-lemon circle { fill: color-mix(in srgb, var(--lemon) 22%, transparent); }
+.tk-card { width: calc(var(--u) * .89); height: calc(var(--u) * .89); display: grid; place-items: center; border-radius: 16px; background: var(--word); color: var(--lemon); rotate: 12deg; transition: rotate .5s; }
+.tk-card:hover { rotate: 0deg; } .tk-card svg { width: 54%; }
+.tk-bars { display: flex; gap: calc(var(--u) * .035); } .tk-bars i { width: calc(var(--u) * .07); height: calc(var(--u) * .83); border-radius: 99px; background: var(--pop); }
+.unlock { max-width: 640px; padding: 32px 36px; border: 1px solid var(--card-line); background: var(--ground); }
+.unlock h3 { margin: 0 0 12px; font-size: 38px; line-height: 1.12; }
+html[lang='ar'] .unlock h3 { font-size: 32px; line-height: 1.45; }
+.unlock p { margin: 0; font-size: 16px; color: var(--ink-2); }
+.perks { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; margin: 24px 0 28px; padding: 0; }
+.perks li { display: flex; gap: 12px; align-items: flex-start; }
+.perks svg { flex: none; width: 26px; height: 26px; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.perks b, .perks small { display: block; line-height: 1.4; }
+.perks small { font-size: 14px; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (scripting: enabled) {
+  /* ride.ts sets the exact height. This one is close, so little moves when it does. */
+  .ride { --u: calc(18 * var(--vh)); height: calc(var(--vh) * 1150); }
+  html[lang='ar'] .ride { --u: calc(16 * var(--vh)); height: calc(var(--vh) * 900); }
+  .ride-pin { position: sticky; top: 0; height: calc(var(--vh) * 100); padding: 0; overflow: clip; }
+  .ride-track { position: relative; width: max-content; height: 100%; padding: 0 calc(var(--vw) * 12); display: flex; align-items: center; gap: calc(var(--vw) * 16); will-change: transform; }
+  .ticker { position: relative; z-index: 1; flex-wrap: nowrap; gap: 0; margin: 0; white-space: nowrap; }
+  .tk { flex-wrap: nowrap; margin-inline-end: calc(var(--u) * .14); }
+  .tk-shape { margin-inline: calc(var(--u) * .1); }
+  .tk-shape:has(.tk-lemon, .tk-card, .tk-ring, .tk-bars) { margin-inline: calc(var(--u) * .2) calc(var(--u) * .3); }
+  .tk-way { width: calc(var(--vw) * 34); }
+  .tk-small { position: relative; z-index: 1; align-self: flex-end; margin: 0 calc(var(--u) * .42) calc(var(--u) * .12) calc(var(--u) * .42); padding: .12em .1em .12em .3em; background: var(--ground); transition: color .4s; }
+  [dir='rtl'] .tk-small { padding: 0 .3em 0 .1em; }
+  .tk-small.on { color: var(--ink); }
+  .tk-char { transform-origin: 50% 50%; }
+  .unlock { position: relative; z-index: 1; flex: none; width: min(640px, calc(var(--vw) * 90)); max-width: none; margin-top: var(--nav); }
+  .ride-line { display: block; position: absolute; inset: 0; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  [data-ride] .ride-line { opacity: 1; }
+  [dir='rtl'] .ride-line { transform: scaleX(-1); }
+  .ride-line svg { display: block; width: 100%; height: 100%; }
+  .ride-line path { fill: none; stroke: var(--lemon); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ride-head { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--tip); box-shadow: 0 0 5px 1px var(--tip-glow), 0 0 12px 3px var(--tip-glow); }
+  /* The shapes are alive, but only while you can see them */
+  [data-near] .tk-bars i { animation: tk-jump 1s infinite; } .tk-bars i:nth-child(2) { animation-delay: .1s !important; } .tk-bars i:nth-child(3) { animation-delay: .2s !important; }
+  [data-near] .tk-lemon { animation: tk-turn 14s linear infinite; }
+  /* The line reaches the last box: its perks switch on one by one */
+  .unlock::before { content: ''; position: absolute; inset-inline-start: -1px; top: 50%; width: 3px; height: 0; background: var(--lemon); transition: height .5s cubic-bezier(.2, .8, .2, 1), top .5s cubic-bezier(.2, .8, .2, 1); }
+  .unlock.on::before { top: 0; height: 100%; }
+  [data-ride] .perks li { opacity: .42; transition: opacity .35s calc(.1s + var(--n) * 90ms); }
+  [data-ride] .on .perks li { opacity: 1; }
+}
+@keyframes tk-jump { 0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(.8, 0, 1, 1); } 50% { transform: none; animation-timing-function: cubic-bezier(0, 0, .2, 1); } }
+@keyframes tk-turn { to { transform: rotate(1turn); } }
+:root { --tip: #E5B52F; --tip-glow: rgba(229, 181, 47, .5); }
+
+/* the one filled button of the ride */
+.unlock .solid { background: var(--accent); border-color: var(--accent); color: var(--ground); }
+.unlock .solid:hover { background: var(--ink); border-color: var(--ink); }
+
+/* ---------- 03 Behind it ---------- */
+.built { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin: 16px 0 40px; padding: 0; }
+.built li { padding-top: 18px; border-top: 2px solid var(--ink); }
+.built h3 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+html[lang='ar'] .built h3 { font-size: 21px; line-height: 1.5; }
+.built p { margin: 0; font-size: 15px; color: var(--ink-2); }
+.built-by { margin: 0; }
+
+@media (max-width: 1000px) { .try-grid { grid-template-columns: 1fr; gap: 40px; } .built { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
+  .lead { font-size: 17px; margin-bottom: 26px; }
+  .try-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .try-count { font-size: 44px; } html[lang='ar'] .try-count { font-size: 36px; }
+  .shelf { gap: 3px; margin-top: 12px; }
+  .try-row { padding: 12px 0; } .try-row b { font-size: 20px; }
+  .try-money { grid-template-columns: 1fr 1fr; gap: 12px 16px; } .try-money dt { font-size: 15px; } .try-money dd { font-size: 24px; }
+  .ride-pin { padding: 76px var(--side) 110px; }
+  .built p { font-size: 16.5px; }
+  .perks { grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 16px 0 20px; } .perks small { display: none; } .perks li { align-items: center; }
+  .built { grid-template-columns: 1fr; gap: 22px; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (scripting: enabled) and (max-width: 720px),
+  (prefers-reduced-motion: no-preference) and (scripting: enabled) and (max-device-width: 600px) and (min-width: 960px) {
+  .ride { --u: calc(13 * var(--vh)); height: calc(var(--vh) * 850); }
+  html[lang='ar'] .ride { --u: calc(11.5 * var(--vh)); height: calc(var(--vh) * 700); }
+  .ride-pin { height: calc(var(--vh) * 100 - var(--dock-room)); padding: 0; }
+  .tk-way { width: calc(var(--vw) * 64); }
+  .ride-track { padding: 0 calc(var(--vw) * 5); }
+}
+@media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
+  .unlock { padding: 20px 18px; } .unlock h3 { font-size: 29px; } html[lang='ar'] .unlock h3 { font-size: 25px; }
+  .unlock .actions { margin: 0; gap: 10px; }
+}

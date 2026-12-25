@@ -35,28 +35,21 @@ body {
 a { color: inherit; text-decoration: none; }
  
 /* Navigation */
-nav {
+.bar {
   position: fixed; top: 0; left: 0; width: 100%; height: var(--nav); z-index: 100;
   display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
   background: var(--nav-bg); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--hairline);
 }
 /* Loading line: a click on a link is answered at once, even when the page still needs a moment */
-nav::after {
+.bar::after {
   content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--lemon);
   transform: scaleX(0); transform-origin: left; opacity: 0; transition: opacity .25s;
 }
-[dir='rtl'] nav::after { transform-origin: right; }
-[data-going] nav::after { opacity: 1; transform: scaleX(.92); transition: transform 3s cubic-bezier(.05, .75, .2, 1); }
-nav .logo { font-size: 19px; }
-nav .logo span, .accent { color: var(--accent); }
-nav .links { display: flex; align-items: center; gap: 32px; height: 100%; }
-nav .links a { transition: color .2s; }
-nav .links a:hover { color: var(--accent); }
-nav .go {
-  width: 42px; height: 42px; border: 1px solid var(--hairline);
-  display: flex; align-items: center; justify-content: center; font-size: 18px;
-}
+[dir='rtl'] .bar::after { transform-origin: right; }
+[data-going] .bar::after { opacity: 1; transform: scaleX(.92); transition: transform 3s cubic-bezier(.05, .75, .2, 1); }
+.bar .logo { font-size: 19px; }
+.bar .logo span, .accent { color: var(--accent); }
  
 /* Hero */
 .hero {
@@ -152,7 +145,7 @@ td small { display: block; color: var(--muted); font-size: 13px; font-weight: 40
   .hero-body { padding: 48px 24px; }
   .hero-copy { max-width: 100%; }
   .specs-bar { padding: 16px 24px; }
-  nav { padding: 0 16px; }
+  .bar { padding: 0 16px; }
   h2 { font-size: 32px; }
   .stats { grid-template-columns: 1fr; }
   .stat:nth-last-child(2) { border-bottom: 0; }
@@ -170,7 +163,7 @@ td small { display: block; color: var(--muted); font-size: 13px; font-weight: 40
   .wordmark span { transition: none; }
 }
 @media print {
-  nav, .skip, .hero, #inputs, #items, .actions, .note, footer, .pour { display: none !important; }
+  .bar, .skip, .hero, #inputs, #items, .actions, .note, footer, .pour { display: none !important; }
   :root { --ground: #fff; }
   body, .section.alt { background: #fff; }
   *, ::before, ::after { animation: none !important; transition: none !important; } /* paper shows the finished page, also when a part was never on the screen */
@@ -191,8 +184,8 @@ button.link { border: 0; padding: 0; color: inherit; }
 button.link:hover { color: var(--accent); }
 button.danger { color: var(--warn); border-color: var(--warn); }
 .text-link, .demo-note button.link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-nav form { display: flex; }
-nav .nav-btn { padding: 8px 16px; }
+.bar form { display: flex; }
+.bar .nav-btn { padding: 8px 16px; }
 .split { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
 .split h2 { margin-bottom: 0; }
 .demo-note { color: var(--ink-2); min-height: 1.6em; margin-top: 16px; display: flex; gap: 16px; flex-wrap: wrap; }
@@ -231,8 +224,8 @@ a.card-main:hover b { color: var(--accent); }
 }
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
   input, select { font-size: 16px; } /* stops iPhones zooming in when you tap a field */
-  nav .mono, nav .btn { letter-spacing: 0; font-size: 12.5px; }
-  nav .nav-btn { padding: 8px 12px; }
+  .bar .mono, .bar .btn { letter-spacing: 0; font-size: 12.5px; }
+  .bar .nav-btn { padding: 8px 12px; }
   .row { gap: 16px; }
   .field, .field.wide { flex: 1 1 calc(50% - 8px); }
   .field.wide { flex-basis: 100%; }
@@ -344,7 +337,7 @@ a.card-main:hover b { color: var(--accent); }
 
 .or { display: flex; align-items: center; gap: 16px; color: var(--muted); margin: 24px 0; }
 .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--hairline); }
-/* The same family as the yellow Log in and Sign up buttons in the menu (.menu-go), as tall as the Log in button under it */
+/* The same family as the yellow Log in and Sign up buttons , as tall as the Log in button under it */
 html[lang] .google-btn.serif {
   width: 100%; height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 12px;
   background: var(--lemon); color: var(--on-lemon); border-color: transparent; font-size: 21px; line-height: 1; letter-spacing: 0; text-transform: none;
@@ -362,8 +355,7 @@ html[lang='ar'] .google-btn.serif { height: 44px; }
 
 /* ---------- Menu ---------- */
 .nav-side { display: flex; align-items: center; gap: 24px; height: 100%; }
-nav .links { gap: 24px; }
-nav [aria-current='page'] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
+.bar [aria-current='page'] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
 .lang { text-transform: none; letter-spacing: 0; font-size: 15px; }
 .lang[lang='ar'] { font-family: 'Alexandria', sans-serif; }
 .bell, .menu-btn { position: relative; width: 40px; height: 40px; padding: 8px; border: 0; display: grid; place-items: center; }
@@ -386,12 +378,12 @@ nav [aria-current='page'] { color: var(--accent); text-decoration: underline; te
 .other summary { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 16px 0; cursor: pointer; list-style: none; }
 .other summary::-webkit-details-marker { display: none; }
 /* A plus made of two lines. The standing one shrinks away, which leaves a minus. */
-.plus, .other summary::before, .menu-inbox summary::after {
+.plus, .other summary::before {
   content: ''; flex: none; width: 14px; height: 14px; color: var(--accent);
   background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
 }
 .other summary::before { align-self: center; }
-.open > .ing-summary .plus, .other[open] summary::before, .menu-inbox details[open] summary::after { background-size: 100% 2px, 2px 0; }
+.open > .ing-summary .plus, .other[open] summary::before { background-size: 100% 2px, 2px 0; }
 .other summary span { color: var(--ink-2); }
 .other .note { margin-top: 0; }
 .other .row { margin: 16px 0 20px; }
@@ -426,8 +418,7 @@ textarea::placeholder { color: var(--muted); }
 
 @media (max-width: 1100px), (max-device-width: 600px) and (min-width: 960px) {
   .nav-side { gap: 12px; }
-  nav .links { display: none; }
-}
+  }
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
   .split-actions { width: 100%; grid-template-columns: 1fr 1fr; }
   .split .split-actions button { padding-left: 8px; padding-right: 8px; }
@@ -437,49 +428,7 @@ textarea::placeholder { color: var(--muted); }
   .check input { width: 22px; height: 22px; }
 }
 
-/* ---------- Menu behind the three lines ---------- */
-.menu {
-  margin: 0; margin-inline-start: auto; width: min(480px, 100%); max-width: none; height: 100%; max-height: none; padding: 0; border: 0;
-  background: var(--ground); color: var(--ink); overflow: auto; overscroll-behavior: contain;
-}
-.menu:focus { outline: none; }
-.menu::backdrop { background: rgba(20, 28, 43, .45); }
-html:has(.menu[open]) { overflow: hidden; }
-.menu-in { padding: 0 32px 40px; min-height: 100%; }
-.menu-top { display: flex; align-items: center; justify-content: space-between; height: var(--nav); }
-.menu-top .lang { padding: 8px 0; }
-/* On a phone, the tap that opens the menu would leave the X in its hover colour */
-@media (hover: none) { .menu-top .menu-btn { color: var(--ink); } }
-.menu ol, .menu ul { list-style: none; margin: 0; padding: 0; }
-.menu-sections { margin-top: 16px !important; }
-.menu-sections a { display: flex; align-items: baseline; gap: 18px; padding: 12px 0; border-top: 1px solid var(--hairline); transition: color .2s, padding .35s cubic-bezier(.2, .8, .2, 1); }
-.menu-sections li:last-child a { border-bottom: 1px solid var(--hairline); }
-.menu-sections a:hover { color: var(--accent); padding-inline-start: 10px; }
-.menu-sections small { font-size: 14px; color: var(--muted); }
-.menu-sections span { font-size: 40px; line-height: 1.15; }
-.menu-label { font: inherit; font-size: 14px; color: var(--muted); margin: 32px 0 4px; }
-.menu-inbox details { border-bottom: 1px solid var(--hairline); }
-.menu-inbox summary { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-size: 26px; line-height: 1.3; cursor: pointer; list-style: none; }
-.menu-inbox summary::-webkit-details-marker { display: none; }
-.menu-inbox summary::after { margin-inline-start: auto; }
-.count { min-width: 26px; padding: 0 7px; border-radius: 13px; background: var(--badge); color: var(--on-badge); font-size: 14px; line-height: 26px; text-align: center; }
-.menu-inbox p { margin: 0; padding: 0 0 16px; color: var(--ink-2); font-size: 16px; }
-.menu-inbox p a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
-.menu-inbox li a { display: grid; gap: 2px; padding: 12px 16px; margin-bottom: 8px; background: var(--ground-alt); overflow-wrap: anywhere; font-size: 16px; line-height: 1.45; }
-.menu-inbox li a:hover { color: var(--accent); }
-.menu-inbox li.unread a { box-shadow: inset 4px 0 0 var(--lemon); }
-[dir='rtl'] .menu-inbox li.unread a { box-shadow: inset -4px 0 0 var(--lemon); }
-.menu-inbox q { font-style: italic; color: var(--ink-2); quotes: none; }
-.menu-inbox small { color: var(--muted); font-size: 14px; }
-.menu-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
-.menu-links:has(.menu-go) { gap: 12px; }
-.menu-links a, .menu-links button { display: block; width: 100%; padding: 11px 0; font-size: 18px; text-align: start; text-transform: none; letter-spacing: 0; }
-.menu-links a:hover { color: var(--accent); }
-.menu-links a.menu-go { margin-top: 10px; padding: 13px 12px; background: var(--lemon); color: var(--on-lemon); font-size: 21px; line-height: 1.3; text-align: center; transition: background .2s, transform .2s; }
-.menu-links a.menu-go:hover { background: var(--accent); color: var(--ground); }
-.menu-links a.menu-go:active { transform: scale(.97); }
-
-/* ---------- 04 / Contact ---------- */
+/* ---------- Contact ---------- */
 .contact {
   background: var(--foot); color: var(--foot-ink); padding: 140px 96px 0; scroll-margin-top: calc(var(--nav) - 1px);
   --quiet: var(--foot-quiet); --line: var(--foot-line);
@@ -512,6 +461,10 @@ html[lang='ar'] .policy p { line-height: 1.85; }
 /* Shows up only when someone presses Tab first */
 .skip { position: fixed; top: 8px; inset-inline-start: 8px; z-index: 200; padding: 12px 18px; background: var(--ink); color: var(--ground); transform: translateY(-200%); }
 .skip:focus { transform: none; }
+/* The calculator page starts right under the bar */
+.calc #inputs { padding-top: calc(var(--nav) + 64px); }
+.calc #inputs > .pour { display: none; }
+.calc .calc-title { font-size: clamp(32px, 4vw, 56px); line-height: 1.05; margin: 10px 0 24px; }
 #main { scroll-margin-top: var(--nav); }
 #main:focus, h1:focus, [role='status']:focus { outline: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -593,21 +546,14 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
   .ing-body { transition: grid-template-rows .38s cubic-bezier(.2, .8, .2, 1), visibility 0s .38s; }
   .ing.open .ing-body { transition: grid-template-rows .38s cubic-bezier(.2, .8, .2, 1); }
   .ing-fields { transition: opacity .28s, transform .38s cubic-bezier(.2, .8, .2, 1); }
-  .plus, .other summary::before, .menu-inbox summary::after { transition: background-size .3s cubic-bezier(.2, .8, .2, 1); }
-  .other, .menu-inbox details { interpolate-size: allow-keywords; }
-  .other::details-content, .menu-inbox details::details-content {
+  .plus, .other summary::before { transition: background-size .3s cubic-bezier(.2, .8, .2, 1); }
+  .other { interpolate-size: allow-keywords; }
+  .other::details-content {
     height: 0; overflow: clip; opacity: 0; transition: height .38s cubic-bezier(.2, .8, .2, 1), opacity .28s, content-visibility .38s allow-discrete;
   }
-  .other[open]::details-content, .menu-inbox details[open]::details-content { height: auto; opacity: 1; }
+  .other[open]::details-content { height: auto; opacity: 1; }
 
-  .menu[open] { animation: menu-in .45s cubic-bezier(.2, .8, .2, 1); }
   .menu[open]::backdrop { animation: fade .3s; }
-  .menu[open] :is(.menu-sections li, .menu-label, .menu-inbox, .menu-links) { animation: menu-item .6s cubic-bezier(.2, .8, .2, 1) both; }
-  .menu-sections li:nth-child(1) { animation-delay: 80ms !important; }
-  .menu-sections li:nth-child(2) { animation-delay: 130ms !important; }
-  .menu-sections li:nth-child(3) { animation-delay: 180ms !important; }
-  .menu-sections li:nth-child(4) { animation-delay: 230ms !important; }
-  .menu-label, .menu-inbox, .menu-links { animation-delay: 290ms !important; }
 }
 /* Two jobs: the svg slides sideways, the path inside it is redrawn taller and flatter.
    Stretching the svg instead can look blurry while the scroll bar is being dragged. */
@@ -632,8 +578,6 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
 @keyframes roll { from { transform: translateY(105%); } }
 @keyframes rise { from { transform: translateY(44px); opacity: 0; } }
 @keyframes gather { from { transform: translate(calc(var(--from, 0) * 14 * var(--vw)), 48px); } to { transform: translateY(48px); } }
-@keyframes menu-in { from { transform: translateX(calc(60px * var(--dir))); opacity: 0; } }
-@keyframes menu-item { from { transform: translateY(28px); opacity: 0; } }
 
 /* ---------- Titles ---------- */
 /* Each word rises out of its own invisible mask, one after another. Plays by time, not by
@@ -669,25 +613,25 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
 /* ---------- Phones ---------- */
 /* Everything here is only for small screens. Big enough to read at arm's length. */
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
-  :root { --nav: 64px; --side: 20px; }
-  body { font-size: 18px; line-height: 1.5; }
-  .mono, .eyebrow, .hint, .note, .demo-note, .field-hint { font-size: 16px; }
+  :root { --nav: 58px; --side: 20px; }
+  body { font-size: 16.5px; line-height: 1.5; }
+  .mono, .eyebrow, .hint, .note, .demo-note, .field-hint { font-size: 15px; }
   .eyebrow { letter-spacing: .04em; line-height: 1.5; }
-  .hint { font-size: 18px; }
-  nav { padding: 0 var(--side); padding-inline-end: 10px; }
-  nav .logo { font-size: 26px; }
+  .hint { font-size: 16.5px; }
+  .bar { padding: 0 var(--side); padding-inline-end: 10px; }
+  .bar .logo { font-size: 24px; }
   .nav-side { gap: 8px; }
   .nav-side:has(.bell) { gap: 4px; }
-  nav .nav-btn, html[lang='ar'] nav .nav-btn { font-size: 15px; padding: 9px 12px; white-space: nowrap; }
+  .bar .nav-btn, html[lang='ar'] .bar .nav-btn { font-size: 15px; padding: 9px 12px; white-space: nowrap; }
   .link.lang, html[lang='ar'] .link.lang { font-size: 17px; }
-  .bell, .menu-btn { width: 44px; height: 46px; padding: 8px 7px; }
-  .bell svg, .menu-btn svg { width: 30px; height: 30px; }
+  .bell, .menu-btn { width: 44px; height: 44px; padding: 8px 9px; }
+  .bell svg, .menu-btn svg { width: 26px; height: 26px; }
   .badge { font-size: 14px; line-height: 20px; min-width: 20px; border-radius: 10px; }
 
   /* Hero: the headline fills the first screen, the bottle comes right after it. */
   .hero { min-height: 0; }
   .hero-body { display: block; padding: 0 var(--side) 40px; }
-  .hero-copy { min-height: calc(var(--vh) * 100 - var(--nav)); justify-content: space-between; gap: 18px; padding: 22px 0 26px; }
+  .hero-copy { min-height: calc(var(--vh) * 100 - var(--nav) - var(--dock-room)); justify-content: space-between; gap: 18px; padding: 22px 0 26px; }
   .hero h1, html[lang='ar'] .hero h1 { font-size: min(calc(var(--vw) * 17.2), 96px); line-height: .98; letter-spacing: -.035em; text-wrap: initial; }
   /* Arabic script is shorter, so it gets bolder, taller lines, one thought on each. */
   html[lang='ar'] .hero h1 { font-size: min(calc(var(--vw) * 15.5), 104px); line-height: 1.6; font-weight: 700; letter-spacing: 0; }
@@ -707,106 +651,93 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   .specs-bar .group { gap: 14px 32px; }
   .specs-bar small { font-size: 15px; }
 
-  .btn, button { font-size: 16.5px; letter-spacing: .02em; padding: 15px 18px; }
-  html[lang='ar'] :is(button, .btn) { font-size: 16.5px; }
+  .btn, button { font-size: 15.5px; letter-spacing: .02em; padding: 12px 16px; }
+  html[lang='ar'] :is(button, .btn) { font-size: 15.5px; }
   button.link.lang { padding: 8px 2px; }
   button.link { padding: 6px 0; }
   .actions { gap: 12px; }
 
   /* Calculator */
-  .section { padding: 76px var(--side) 84px; }
-  .sec h2, html[lang='ar'] .sec h2 { font-size: min(calc(var(--vw) * 12.4), 64px); line-height: 1.02; margin: 10px 0 20px; }
-  html[lang='ar'] .sec h2 { line-height: 1.35; }
-  label, html[lang='ar'] label { font-size: 16px; letter-spacing: 0; text-transform: none; }
-  input, select { height: 56px; font-size: 20px; padding: 10px 14px; }
-  textarea { font-size: 18px; }
+  .section { padding: 60px var(--side) 72px; }
+  .sec h2:not(.ride-intro), html[lang='ar'] .sec h2:not(.ride-intro), .calc .calc-title, html[lang='ar'] .calc .calc-title { font-size: min(calc(var(--vw) * 9.8), 52px); line-height: 1.05; margin: 8px 0 16px; }
+  html[lang='ar'] .sec h2:not(.ride-intro), html[lang='ar'] .calc .calc-title { font-size: min(calc(var(--vw) * 9), 48px); line-height: 1.4; }
+  label, html[lang='ar'] label { font-size: 15px; letter-spacing: 0; text-transform: none; }
+  input, select { height: 48px; font-size: 17px; padding: 8px 12px; }
+  textarea { font-size: 17px; }
   .field label { min-height: 1.5em; }
   .row { gap: 18px 14px; align-items: end; }
   .field { flex: 1 1 calc(50% - 7px); }
   .split-actions { gap: 10px; }
   .split-actions small { font-size: 15px; }
-  .ing-summary, html[lang='ar'] .ing-summary { font-size: 21px; padding: 16px 0; line-height: 1.35; letter-spacing: 0; }
-  .ing-summary small { font-size: 17px; margin-top: 2px; }
+  .ing-summary, html[lang='ar'] .ing-summary { font-size: 18px; padding: 13px 0; line-height: 1.35; letter-spacing: 0; }
+  .ing-summary small { font-size: 15px; margin-top: 2px; }
   .ing-fields { gap: 14px 12px; grid-template-columns: 1fr 1fr; }
   .ing .name-cell, .ing .remove-cell { grid-column: 1 / -1; }
   .ing .remove-cell { justify-self: stretch; }
-  .ing .remove-cell button { width: 100%; height: 52px; }
+  .ing .remove-cell button { width: 100%; height: 46px; }
   .other { padding: 0 16px; }
-  .other summary { font-size: 19px; }
-  .other summary span { font-size: 17px; }
+  .other summary { font-size: 17px; }
+  .other summary span { font-size: 15px; }
 
   /* Results: four big numbers together, the rest under them, then one block per item. */
   .stats { grid-template-columns: 1fr 1fr; column-gap: 20px; margin: 4px 0 32px; }
   .stat, .stat:nth-last-child(2) { border-bottom: 0; }
-  .stat { grid-column: 1 / -1; padding: 15px 0; }
-  .stat > span, html[lang='ar'] .stat > span { font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
-  .stat b { font-size: 21px; }
+  .stat { grid-column: 1 / -1; padding: 12px 0; }
+  .stat > span, html[lang='ar'] .stat > span { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+  .stat b { font-size: 18px; }
   .stat.hi { grid-column: auto; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 0; padding: 14px 0 18px; }
   .stat.hi b { margin: 0; }
-  .stat.hi b, html[lang='ar'] .stat.hi b { display: block; font-size: min(34px, calc(var(--vw) * 78 / var(--len))); line-height: 1.2; margin-top: 2px; }
+  .stat.hi b, html[lang='ar'] .stat.hi b { display: block; font-size: min(28px, calc(var(--vw) * 72 / var(--len))); line-height: 1.2; margin-top: 2px; }
   html[lang='ar'] .stat.hi b { line-height: 1.5; }
   /* On the History page the one big number is alone, so it gets the whole line */
   .page .stat.hi { grid-column: 1 / -1; }
-  .page .stat.hi b, html[lang='ar'] .page .stat.hi b { font-size: 32px; }
+  .page .stat.hi b, html[lang='ar'] .page .stat.hi b { font-size: 28px; }
   .stats.three { grid-template-columns: 1fr; }
   .stats.three .stat { border-bottom: 0; flex-wrap: nowrap; }
   .tip { margin-top: 0; }
-  .suggest { font-size: 20px; padding: 20px 16px; line-height: 2; }
-  .suggest input { width: 86px; height: 52px; }
-  .suggest b { font-size: 24px; }
-  .check { font-size: 18px; }
+  .suggest { font-size: 17px; padding: 16px 14px; line-height: 2; }
+  .suggest input { width: 76px; height: 46px; }
+  .suggest b { font-size: 21px; }
+  .check { font-size: 16.5px; }
   .check input { width: 26px; height: 26px; flex: none; }
-  th, td, html[lang='ar'] th { font-size: 17px; padding: 14px 4px; }
-  td small { font-size: 16px; }
+  th, td, html[lang='ar'] th { font-size: 15.5px; padding: 12px 4px; }
+  td small { font-size: 14.5px; }
   .shopping thead { position: absolute; clip-path: inset(50%); }
   .shopping, .shopping tbody { display: block; }
-  .shopping tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
+  .shopping tr { display: grid; grid-template-columns: 1fr auto; gap: 3px 16px; padding: 14px 0; border-top: 1px solid var(--hairline); }
   .shopping tr:last-child { border-bottom: 1px solid var(--hairline); }
   .shopping td, .shopping tbody tr:last-child td { border: 0; padding: 0; text-align: start; }
-  .shopping td:first-child { font-size: 22px; line-height: 1.3; order: 1; }
-  .shopping .cost { font-size: 22px; line-height: 1.3; order: 2; white-space: nowrap; }
-  .shopping .buy { font-size: 20px; order: 3; }
-  .shopping .buy small { font-size: 17px; }
-  .shopping .need, .shopping tbody tr:last-child .need { font-size: 18px; order: 4; text-align: end; }
-  .shopping .need::before { content: attr(data-label); display: block; font-size: 16px; color: var(--muted); }
-  .shopping .buy::before { content: attr(data-label); display: block; font-size: 16px; font-weight: 400; color: var(--muted); }
-  .shopping td.empty { grid-column: 1 / -1; font-size: 18px; }
+  .shopping td:first-child { font-size: 18.5px; line-height: 1.3; order: 1; }
+  .shopping .cost { font-size: 18.5px; line-height: 1.3; order: 2; white-space: nowrap; }
+  .shopping .buy { font-size: 17px; order: 3; }
+  .shopping .buy small { font-size: 15px; }
+  .shopping .need, .shopping tbody tr:last-child .need { font-size: 16.5px; order: 4; text-align: end; }
+  .shopping .need::before { content: attr(data-label); display: block; font-size: 14.5px; color: var(--muted); }
+  .shopping .buy::before { content: attr(data-label); display: block; font-size: 14.5px; font-weight: 400; color: var(--muted); }
+  .shopping td.empty { grid-column: 1 / -1; font-size: 16.5px; }
 
   /* Other pages */
-  .page { padding-top: calc(var(--nav) + 40px); }
-  .page-title, html[lang='ar'] .page-title { font-size: min(calc(var(--vw) * 12.4), 64px); line-height: 1.04; margin: 10px 0 20px; }
-  html[lang='ar'] .page-title { line-height: 1.35; }
-  .card-main b { font-size: 27px; line-height: 1.2; }
-  .card-main small { font-size: 17px; margin-top: 2px; }
-  .cards li { padding: 24px 0; }
+  .page { padding-top: calc(var(--nav) + 30px); }
+  .page-title, html[lang='ar'] .page-title { font-size: min(calc(var(--vw) * 9.8), 52px); line-height: 1.06; margin: 8px 0 16px; }
+  html[lang='ar'] .page-title { font-size: min(calc(var(--vw) * 9), 48px); line-height: 1.4; }
+  .card-main b { font-size: 23px; line-height: 1.2; }
+  .card-main small { font-size: 15px; margin-top: 2px; }
+  .cards li { padding: 18px 0; }
   .cards li:has(.card-main:only-child) { gap: 0; }
   .sold input { width: 110px; }
-  .quote { font-size: 19px; }
-
-  /* Menu: the whole screen */
-  .menu { width: 100%; }
-  .menu-in { padding: 0 var(--side) 40px; }
-  .menu-top { margin-inline-end: -10px; }
-  .menu-sections span { font-size: 46px; }
-  .menu-sections small, .menu-label { font-size: 16px; }
-  .menu-inbox summary { font-size: 30px; padding: 16px 0; }
-  .plus, .menu-inbox summary::after { width: 18px; height: 18px; margin-inline-end: 8px; }
-  .menu-inbox p, .menu-inbox li a { font-size: 18px; }
-  .menu-inbox small { font-size: 16px; }
-  .menu-links a, .menu-links button, html[lang='ar'] .menu-links button { font-size: 21px; padding: 13px 0; }
-  .menu-links a.menu-go { font-size: 24px; padding: 15px 12px; }
+  .quote { font-size: 17px; }
 
   /* Contact */
-  .contact { padding: 96px var(--side) 0; }
+  .contact { padding: 76px var(--side) 0; }
   .contact .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .soon { margin: 10px 0 -28px; }
-  .sec.contact h2, html[lang='ar'] .sec.contact h2 { font-size: min(calc(var(--vw) * 17), 96px); }
-  .contact-text { font-size: 19px; margin-bottom: 28px; }
-  .contact h3 { font-size: 17px; }
-  .contact-details p.serif { font-size: min(30px, calc(var(--vw) * 7.4)); }
+  .sec.contact h2, html[lang='ar'] .sec.contact h2 { font-size: min(calc(var(--vw) * 12.5), 68px); }
+  .contact-text { font-size: 17px; margin-bottom: 22px; }
+  .contact h3 { font-size: 15.5px; }
+  .contact-details p.serif { font-size: min(25px, calc(var(--vw) * 6.4)); }
   .social { gap: 0 20px; }
-  .social button, html[lang='ar'] .social button { font-size: 22px; padding: 16px 0; }
-  .contact-end { font-size: 17px; }
+  .social button, html[lang='ar'] .social button { font-size: 18px; padding: 12px 0; }
+  .contact-end { font-size: 15px; }
 }
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
   html[lang='ar'] .shopping .buy::before { line-height: 1.9; }
@@ -817,30 +748,30 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
 .mode svg { width: 20px; height: 20px; flex: none; fill: var(--lemon); stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme='light'] .to-light, :root[data-theme='dark'] .to-dark, .lang .short { display: none; }
 @media (hover: none) { .mode:hover { color: inherit; } } /* a tap would leave it in its hover colour */
-@media (min-width: 1101px) and (max-width: 1180px) {
+@media (min-width: 561px) and (max-width: 1180px) {
   .mode { width: 40px; padding: 0; }
   .mode span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* Phones: only pictures, and a short name for the other language, so all of it fits in one line */
 @media (max-width: 560px), (max-device-width: 600px) and (min-width: 960px) {
   .nav-side { gap: 4px; }
-  .mode { width: 44px; height: 46px; padding: 0; border: 0; }
-  .mode svg { width: 28px; height: 28px; }
+  .mode { width: 44px; height: 44px; padding: 0; border: 0; }
+  .mode svg { width: 25px; height: 25px; }
   .mode:focus-visible { outline-offset: -2px; }
-  .mode span, nav .lang .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  nav .lang .short { display: inline; }
-  nav button.link.lang { width: 44px; height: 46px; padding: 0; flex: none; }
-  html[lang] nav .link.lang { font-size: 18px; line-height: 1; }
+  .mode span, .bar .lang .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar .lang .short { display: inline; }
+  .bar button.link.lang { width: 44px; height: 44px; padding: 0; flex: none; }
+  html[lang] .bar .link.lang { font-size: 18px; line-height: 1; }
 }
 @media (max-width: 399px) {
   .nav-side, .nav-side:has(.bell) { gap: 2px; }
-  nav .nav-btn, html[lang='ar'] nav .nav-btn { padding: 9px; }
+  .bar .nav-btn, html[lang='ar'] .bar .nav-btn { padding: 9px; }
 }
-@media (max-width: 374px) { nav .logo { font-size: 24px; } }
+@media (max-width: 374px) { .bar .logo { font-size: 24px; } }
 @media (max-width: 345px) {
-  nav { padding-inline: 14px 4px; }
-  nav .logo { font-size: 22px; }
+  .bar { padding-inline: 14px 4px; }
+  .bar .logo { font-size: 22px; }
   .nav-side, .nav-side:has(.bell) { gap: 0; }
-  nav .nav-btn, html[lang='ar'] nav .nav-btn { font-size: 14px; padding: 9px 7px; }
-  .mode, nav button.link.lang, nav .bell, nav .menu-btn { width: 41px; }
+  .bar .nav-btn, html[lang='ar'] .bar .nav-btn { font-size: 14px; padding: 9px 7px; }
+  .mode, .bar button.link.lang, .bar .bell, .bar .menu-btn { width: 41px; }
 }

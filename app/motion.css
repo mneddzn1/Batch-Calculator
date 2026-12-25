@@ -36,9 +36,9 @@
   :root[data-theme='dark'] .hero :is(.hero-copy, .hero-demo, .specs-bar) { animation: on-room var(--room) var(--room-at) cubic-bezier(.3,0,.5,1) backwards; }
   :root[data-theme='dark']:not([data-quick]) .nav-side { animation: on-room 1.1s .25s cubic-bezier(.3,0,.5,1) backwards; }
   /* the small sign over the door: a lit copy uncovered letter by letter */
-  :root[data-theme='dark'] nav .logo { position: relative; transition: opacity .16s; }
-  :root[data-theme='dark']:not([data-quick]) nav .logo, :root[data-theme='dark']:not([data-quick]) nav .logo span { animation: on-logo-off 1.25s step-end; }
-  :root[data-theme='dark']:not([data-quick]) nav .logo::after { content: 'BATCH.'; content: 'BATCH.' / ''; position: absolute; left: 0; top: 0; opacity: 0; color: var(--logo-on); text-shadow: var(--logo-glow); animation: on-logo 1.25s step-end; }
+  :root[data-theme='dark'] .bar .logo { position: relative; transition: opacity .16s; }
+  :root[data-theme='dark']:not([data-quick]) .bar .logo, :root[data-theme='dark']:not([data-quick]) .bar .logo span { animation: on-logo-off 1.25s step-end; }
+  :root[data-theme='dark']:not([data-quick]) .bar .logo::after { content: 'BATCH.'; content: 'BATCH.' / ''; position: absolute; left: 0; top: 0; opacity: 0; color: var(--logo-on); text-shadow: var(--logo-glow); animation: on-logo 1.25s step-end; }
 
   /* ---------- 2. Titles: the words rise, then the italic ones get power ---------- */
   :root[data-theme='dark'] .word > span { animation-duration: .5s; animation-delay: calc(var(--w) * 45ms); }
@@ -46,7 +46,7 @@
   :root[data-theme='dark'] .hero .accent-italic .word { animation-duration: var(--word); animation-delay: calc(var(--head) + var(--w) * var(--head-step)); }
   :root[data-theme='dark'] [data-wait] .accent-italic .word { animation: none; opacity: .26; }
 
-  :root[data-theme='dark'] nav [aria-current='page'] { animation: on-chip .3s .12s; }
+  :root[data-theme='dark'] .bar [aria-current='page'] { animation: on-chip .3s .12s; }
 
   /* ---------- 4. Buttons ---------- */
   :root[data-theme='dark'] :is(.btn, button):not(.link, .menu-btn, .ing-summary, .social *) {
@@ -92,11 +92,6 @@
   :root[data-theme='dark'] :is(.badge, .new) { animation: on-chip .34s .36s backwards; }
   :root[data-theme='dark'] .menu[open] .count { animation: on-chip .34s .5s backwards; }
 
-  /* The menu is a cupboard door: the shop behind it goes dark, warm and not blue, and the door closes again. */
-  :root[data-theme='dark'] .menu::backdrop { background: var(--behind-menu); }
-  :root[data-theme='dark'] .menu, :root[data-theme='dark'] .menu::backdrop { transition: opacity .17s ease-in, transform .17s ease-in, display .17s allow-discrete, overlay .17s allow-discrete; }
-  :root[data-theme='dark'] .menu:not([open]) { opacity: 0; transform: translateX(calc(40px * var(--dir))); pointer-events: none; }
-  :root[data-theme='dark'] .menu:not([open])::backdrop { opacity: 0; }
 
   /* ---------- 8. The farewell: the last BATCH comes on when you reach the end ---------- */
   :root[data-theme='dark'] .contact .wordmark[data-lit] span {
@@ -201,8 +196,8 @@
 /* Each letter of the sign is its own layer, so scrolling moves it and does not draw its wide glow again */
 @media (prefers-reduced-motion: no-preference) { :root[data-theme='dark'] .hero .wordmark span { will-change: transform; } }
 /* The bar is solid at night, and on phones it is as good as solid: no blur of what is behind it */
-:root[data-theme='dark'] nav { backdrop-filter: none; }
-@media (max-width: 720px) { :root[data-theme='light'] nav { backdrop-filter: none; background: var(--ground); } }
+:root[data-theme='dark'] .bar { backdrop-filter: none; }
+@media (max-width: 720px) { :root[data-theme='light'] .bar { backdrop-filter: none; background: var(--ground); } }
 @media (hover: none) { .fx { display: none; } }
 
 /* Paper shows everything, finished */

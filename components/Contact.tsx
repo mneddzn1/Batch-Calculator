@@ -43,7 +43,7 @@ export function Contact({ email, subscribed }: { email: string | null; subscribe
         <div className="contact-end">
           <span>{c.made}</span>
           <FastLink href="/privacy">{t.privacy}</FastLink>
-          <a href="#inputs">{c.back}</a>
+          <FastLink href="/calculator">{c.back}</FastLink>
         </div>
       </div>
       <Wordmark faint />

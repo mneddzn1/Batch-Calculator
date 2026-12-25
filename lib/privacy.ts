@@ -7,7 +7,7 @@ export type Privacy = { updated: string; title: string[]; intro: string; parts: 
 const PRIVACY_EN: Privacy = {
   updated: 'Last updated: 24 December 2026',
   title: ['Your data, ', 'in plain words.'],
-  intro: 'BATCH is a free calculator for people who make drinks in small batches. This page says what we keep about you, why we keep it, and how to have it removed.',
+  intro: 'BATCH is a free calculator for people who make drinks in small batches. This page says what we keep about you, why we keep it, and how to download it or delete it.',
   parts: [
     { title: 'Without an account', text: [
       'The calculator works without an account. Your recipe stays in your own browser and is not sent to us.',
@@ -35,11 +35,11 @@ const PRIVACY_EN: Privacy = {
       'Like most websites, these services may record technical details of a visit, such as your IP address, to keep things working and to stop attacks. BATCH also counts login, sign-up and email tries by IP address and email address, so nobody can guess passwords. We do not save these counts in our database.',
     ] },
     { title: 'Cookies', text: [
-      'We use cookies only to log you in safely, to keep you logged in, and to remember your language and your choice of light or dark mode. Your browser also remembers your last calculator list, until you log out or clear it. There are no advertising or tracking cookies.',
+      'We use cookies only to log you in safely, to keep you logged in, to remember your language and your choice of light or dark mode and, for one minute, to tell you that your account was deleted. Your browser also remembers your last calculator list, until you log out or clear it. There are no advertising or tracking cookies.',
     ] },
-    { title: 'Deleting your data', text: [
-      `You can delete recipes, prices, stock, batches, messages and notifications yourself at any time. A recipe that someone sent you stays in our database until your account is deleted, even if you delete the message. To get a copy of your data, or to delete your whole account, write to ${CONTACT.email} from the email address of the account. We do it within 30 days.`,
-      'We keep your data until you delete it or your account is deleted. Deleting an account removes everything saved in it. If you shared a recipe, the person you sent it to keeps the copy, your message and the username you had then.',
+    { title: 'Downloading and deleting your data', text: [
+      `You can delete recipes, prices, stock, batches, messages and notifications yourself at any time. A recipe that someone sent you stays in our database until your account is deleted, even if you delete the message. On the Account page you can download a copy of what is saved in your account, and you can delete your whole account at once. The copy does not include recipes you sent to other people. If you cannot log in, write to ${CONTACT.email} from the email address of the account, and we do it for you within 30 days.`,
+      'We keep your data until you delete it or your account is deleted. Deleting an account removes everything saved in it. If you shared a recipe, the person you sent it to keeps the copy, your message and the username you had then. Technical logs at the services we use may still mention your account for a short time, usually about a day.',
     ] },
     { title: 'Children', text: ['BATCH is not meant for children under 13.'] },
     { title: 'Changes and questions', text: [

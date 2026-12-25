@@ -37,7 +37,7 @@ export function ShareActions({ shareId, savedId: savedNow, from, canBlock }: { s
   return (
     <>
       <div className="actions">
-        {id ? <a className="btn primary" ref={savedId ? undefined : focusOnShow} href={`/?recipe=${id}`}>{t.notes.openRecipe}</a> : (
+        {id ? <a className="btn primary" ref={savedId ? undefined : focusOnShow} href={`/calculator?recipe=${id}`}>{t.notes.openRecipe}</a> : (
           <button type="button" className="solid" disabled={busy}
             onClick={() => run(async () => { setId((await api<{ id: string }>(`/api/shares/${shareId}`, 'POST')).id); router.refresh(); })}>{t.notes.add}</button>
         )}
