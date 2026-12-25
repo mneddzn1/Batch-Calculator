@@ -33,6 +33,7 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 ## Known limits
 
 - The app's own per-minute counters are kept per server, so they are a brake and not an exact limit.
-- A very large attack (DDoS) is handled by Vercel, not by this code. A rate limit rule in the Vercel firewall is recommended.
+- A very large attack (DDoS) is handled by Vercel, not by this code. Two settings in the Vercel firewall help: **Bot Protection** on Challenge, which stops scripts, and one rate limit rule for all requests, 600 a minute from one address, also on Challenge.
+- An attacker who controls many real browsers at many addresses can still use up the free allowance. Vercel then pauses the site. It never sends a bill.
 
 Found a problem? Please report it privately to the owner, not in a public issue.

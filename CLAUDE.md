@@ -33,8 +33,16 @@ Input and output may use core. They never use each other. Pages (`app/`) and int
 - The site must stay free to run, and has no AI inside.
 - Movement uses only `transform` and `opacity`, and stops for people who ask for less motion.
 
+## Publishing
+
+`main` is the live site, and GitHub only takes code into it that passed both CI jobs. So never push to `main` directly:
+
+1. Push the commit to a new branch and open a pull request.
+2. Wait until "Secrets, types, tests, build" and "Database security" are green.
+3. Merge it with "Rebase and merge", which keeps the author of every commit, and delete the branch.
+
 ## Hooks and CI
 
 - `.claude/hooks/guard.mjs` runs before a change: it protects `.env` files and live migrations.
 - `.claude/hooks/check.mjs` runs after a change: it checks the types and runs the tests.
-- `.github/workflows/ci.yml` runs on every push: secrets, types, tests, build and database security.
+- `.github/workflows/ci.yml` runs on every pull request, and again on `main`: secrets, types, tests, build and database security.
