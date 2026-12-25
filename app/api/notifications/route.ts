@@ -7,8 +7,8 @@ const KINDS: Record<string, string[]> = { messages: ['share'], notifications: ['
 const LATEST = 4;
 
 // The latest few of each, for the menu.
-export async function GET() {
-  return withUser(async ({ db }) => {
+export async function GET(request: Request) {
+  return withUser(request, async ({ db }) => {
     const latest = async (kind: string): Promise<Notification[]> => must(await db.from('notifications')
       .select('id, type, data, share_id, read_at, created_at').in('type', KINDS[kind]).order('created_at', { ascending: false }).limit(LATEST));
     const [messages, notifications] = await Promise.all([latest('messages'), latest('notifications')]);
@@ -18,7 +18,7 @@ export async function GET() {
 
 // Marks one kind as read. Called when its page is opened.
 export async function PATCH(request: Request) {
-  return withUser(async ({ db }) => {
+  return withUser(request, async ({ db }) => {
     const kind = new URL(request.url).searchParams.get('kind') ?? '';
     if (!Object.hasOwn(KINDS, kind)) throw new InputError('data', 'Unknown kind');
     const rows = must(await db.from('notifications').update({ read_at: new Date().toISOString() })

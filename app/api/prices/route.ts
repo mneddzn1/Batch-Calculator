@@ -5,8 +5,8 @@ import { isUpgraded } from '@/lib/input/supabase';
 import type { Price } from '@/lib/core/types';
 import { parsePrices } from '@/lib/input/validate';
 
-export async function GET() {
-  return withUser(async ({ db }) => ({
+export async function GET(request: Request) {
+  return withUser(request, async ({ db }) => ({
     prices: must(await db.from('ingredient_prices')
       .select('id, name, pack_size, pack_unit, pack_price, currency').order('name')),
   }));
@@ -15,7 +15,7 @@ export async function GET() {
 // Adds prices. An item that is already in the price book gets its price updated,
 // and the user is told which saved recipes the change affects.
 export async function POST(request: Request) {
-  return withUser(async ({ db, userId }) => {
+  return withUser(request, async ({ db, userId }) => {
     const rows = parsePrices(await readJson(request));
     const before: Price[] = must(await db.from('ingredient_prices').select('id, name, pack_size, pack_unit, pack_price, currency'));
     const saved = must(await db.from('ingredient_prices')

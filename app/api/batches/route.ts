@@ -4,7 +4,7 @@ import type { StockItem } from '@/lib/core/types';
 import { parseBatch } from '@/lib/input/validate';
 
 export async function POST(request: Request) {
-  return withUser(async ({ db }) => {
+  return withUser(request, async ({ db }) => {
     const body = await readJson(request);
     const upgraded = await isUpgraded(db);
     // The stock comes from the database, not from the browser, so it is always the latest.

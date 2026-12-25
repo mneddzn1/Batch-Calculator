@@ -30,3 +30,15 @@ test('input and output only know core, never each other', () => {
     }
   }
 });
+
+test('every API route goes through withUser with its request, so other sites are always refused', () => {
+  const API = new URL('../app/api/', import.meta.url);
+  const routes = (readdirSync(API, { recursive: true }) as string[]).filter((f) => f.endsWith('route.ts'));
+  assert.ok(routes.length >= 14);
+  for (const f of routes) {
+    const code = readFileSync(new URL(f.split(sep).join('/'), API), 'utf8');
+    const handlers = code.match(/export (async )?(function|const) (GET|HEAD|POST|PUT|PATCH|DELETE)\b/g) ?? [];
+    assert.ok(handlers.length > 0, f);
+    assert.equal(code.match(/return withUser\(request, /g)?.length, handlers.length, f);
+  }
+});

@@ -6,7 +6,7 @@ type Context = { params: Promise<{ id: string }> };
 
 // Saves how many bottles of this batch were really sold.
 export async function PATCH(request: Request, { params }: Context) {
-  return withUser(async ({ db }) => {
+  return withUser(request, async ({ db }) => {
     const id = parseId((await params).id);
     const [batch] = must(await db.from('batches').select('*').eq('id', id));
     if (!batch) throw notFound();
@@ -22,8 +22,8 @@ export async function PATCH(request: Request, { params }: Context) {
   });
 }
 
-export async function DELETE(_: Request, { params }: Context) {
-  return withUser(async ({ db }) => {
+export async function DELETE(request: Request, { params }: Context) {
+  return withUser(request, async ({ db }) => {
     const id = parseId((await params).id);
     const done = (await isUpgraded(db))
       ? (await db.rpc('delete_batch', { p_id: id }).then(({ data, error }) => { if (error) throw new Error(error.message); return data === true; }))

@@ -115,8 +115,11 @@ To set up the database, run the files in `supabase/migrations/` in order, in the
 3. `20261223060000_newsletter_messages.sql`
 4. `20261223120000_newsletter_accounts_blocks.sql`
 5. `20261224000000_delete_account.sql` (needed for **Delete my account**)
+6. `20261225170000_list_limits.sql`
 
-To check the security rules, run `tests/db/rls.sql`, `tests/db/rls_sharing.sql`, `tests/db/rls_newsletter.sql` and `tests/db/rls_delete.sql` there. They undo everything they do.
+Then switch on **Require current password when updating** in Authentication > Sign In / Providers > Email. The site already asks for the current password. With this on, Supabase asks for it too.
+
+To check the security rules, run `tests/db/rls.sql`, `tests/db/rls_sharing.sql`, `tests/db/rls_newsletter.sql`, `tests/db/rls_delete.sql` and `tests/db/rls_limits.sql` there. They undo everything they do.
 
 ## The emails
 

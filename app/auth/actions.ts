@@ -3,6 +3,8 @@
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { AuthError } from '@supabase/supabase-js';
+import { provedByEmail } from '@/lib/core/email-proof';
+import { checkPassword, proofNeeded } from '@/lib/input/check-password';
 import { TRIP_COOKIE, TRIP_OPTIONS, googleAddress, newTrip, packTrip } from '@/lib/input/google';
 import { errorText } from '@/lib/output/i18n';
 import { getLang } from '@/lib/output/lang';
@@ -12,7 +14,7 @@ import { parseUsername, safePath } from '@/lib/input/validate';
 
 export type MailKind = 'signup' | 'reset';
 /** Which box an error is about, so screen readers can say it. */
-export type Field = 'username' | 'password' | 'login';
+export type Field = 'username' | 'password' | 'login' | 'current';
 /** `mail` says which email was sent, or is needed, so the form can offer to send it again. */
 export type AuthState = { error?: string; message?: string; email?: string; username?: string; mail?: MailKind; field?: Field };
 
@@ -177,7 +179,15 @@ export async function changePassword(_: AuthState, form: FormData): Promise<Auth
   const password = field(form, 'password').slice(0, 72);
   if (password.length < 8) return { error: t.auth.short, field: 'password' };
   if (!allow(`password:${user.id}`, 5, 3600)) return { error: t.auth.changeWait };
-  const { error } = await db.auth.updateUser({ password });
+  const current = field(form, 'current').slice(0, 72);
+  const proof = await proofNeeded(db, user);
+  if (proof === 'link') return { error: t.auth.googleLink };
+  if (proof === 'password') {
+    const answer = await checkPassword(user.email ?? '', current, user.id);
+    if (answer !== 'ok') return answer === 'wrong' ? { error: t.auth.wrongCurrent, field: 'current' } : { error: t.auth.changeFailed };
+  }
+  // Supabase checks it once more, when "Require current password when updating" is on there.
+  const { error } = await db.auth.updateUser({ password, ...(current && { current_password: current }) });
   if (error) return { error: t.auth.changeFailed };
   // Anyone else who was logged in to this account is logged out.
   await db.auth.signOut({ scope: 'others' });

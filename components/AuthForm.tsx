@@ -11,6 +11,8 @@ import { Resend } from './Resend';
 type Props = {
   action: (state: AuthState, form: FormData) => Promise<AuthState>;
   button: string; next?: string; email?: boolean; password?: 'current-password' | 'new-password'; notice?: string;
+  /** Also ask for the password they have now. */
+  current?: boolean;
   /** Show the username box, with this value in it. */
   username?: string;
   /** Keep the form on screen after it worked. */
@@ -23,7 +25,7 @@ export function AuthForm(props: Props) {
   return <Form key={round} {...props} again={round > 0} startOver={() => setRound(round + 1)} />;
 }
 
-function Form({ action, button, next, email = true, password, notice, username, stay, again, startOver }: Props & { again: boolean; startOver: () => void }) {
+function Form({ action, button, next, email = true, password, current, notice, username, stay, again, startOver }: Props & { again: boolean; startOver: () => void }) {
   const { t } = useI18n();
   const [state, submit, pending] = useActionState(action, {});
   const router = useRouter();
@@ -65,9 +67,15 @@ function Form({ action, button, next, email = true, password, notice, username, 
           <input id="email" name="email" type="email" dir="ltr" autoComplete="email" required autoFocus={again} defaultValue={state.email} {...bad('login')} />
         </div>
       )}
+      {current && (
+        <div>
+          <label htmlFor="current">{t.auth.currentPassword}</label>
+          <input id="current" name="current" type="password" dir="ltr" autoComplete="current-password" required {...bad('current')} />
+        </div>
+      )}
       {password && (
         <div>
-          <label htmlFor="password">{password === 'new-password' ? t.auth.newPassword : t.auth.password}</label>
+          <label htmlFor="password">{current ? t.auth.nextPassword : password === 'new-password' ? t.auth.newPassword : t.auth.password}</label>
           <input id="password" name="password" type="password" dir="ltr" autoComplete={password} required
             minLength={password === 'new-password' ? 8 : undefined} {...bad(password === 'new-password' ? 'password' : 'login')} />
         </div>
@@ -76,6 +84,7 @@ function Form({ action, button, next, email = true, password, notice, username, 
       {state.message && <p className="note" role="status">{state.message}</p>}
       <p className="error" id="auth-error" role="alert">{state.error ?? notice}</p>
     </form>
+    {current && <p className="note"><FastLink className="text-link" href="/forgot">{t.auth.forgot}</FastLink></p>}
     {state.mail && state.error && state.email && !pending && <Resend key={state.email} kind={state.mail} email={state.email} justSent={false} />}
     </>
   );

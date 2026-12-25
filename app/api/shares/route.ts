@@ -3,7 +3,7 @@ import { parseId, parseNote, parseUsername } from '@/lib/input/validate';
 
 // Sends a copy of a saved recipe to another user.
 export async function POST(request: Request) {
-  return withUser(async ({ db }) => {
+  return withUser(request, async ({ db }) => {
     const body = await readJson(request) as { username?: unknown; recipeId?: unknown; note?: unknown };
     const username = parseUsername(body.username);
     const note = parseNote(body.note);

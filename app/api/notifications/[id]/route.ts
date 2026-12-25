@@ -7,8 +7,8 @@ import { parseId } from '@/lib/input/validate';
 type Context = { params: Promise<{ id: string }> };
 
 // Uses the new price from a price notification in the recipes it lists.
-export async function POST(_: Request, { params }: Context) {
-  return withUser(async ({ db }) => {
+export async function POST(request: Request, { params }: Context) {
+  return withUser(request, async ({ db }) => {
     const [note] = must(await db.from('notifications').select('type, data').eq('id', parseId((await params).id)));
     if (!note || note.type !== 'price') throw notFound();
     const alert = note.data as PriceAlert;
@@ -32,8 +32,8 @@ export async function POST(_: Request, { params }: Context) {
   });
 }
 
-export async function DELETE(_: Request, { params }: Context) {
-  return withUser(async ({ db }) => {
+export async function DELETE(request: Request, { params }: Context) {
+  return withUser(request, async ({ db }) => {
     const rows = must(await db.from('notifications').delete().eq('id', parseId((await params).id)).select('id'));
     if (!rows.length) throw notFound();
     return { ok: true };

@@ -2,23 +2,13 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
-import { COOKIE_OPTIONS, supabaseConfig } from '@/lib/input/config';
+import { checkPassword } from '@/lib/input/check-password';
+import { COOKIE_OPTIONS } from '@/lib/input/config';
 import { getLang } from '@/lib/output/lang';
 import { allow, visitorIp } from '@/lib/input/rate-limit';
 import { getSession } from '@/lib/input/supabase';
 
 export type DeleteState = { error?: string; email?: string };
-
-/** Tries the password in a login of its own, so the cookies of this visit never change. */
-async function checkPassword(email: string, password: string, userId: string): Promise<'ok' | 'wrong' | 'failed'> {
-  const { url, key } = supabaseConfig()!;
-  const once = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-  const { data, error } = await once.auth.signInWithPassword({ email, password });
-  if (error) return error.code === 'invalid_credentials' ? 'wrong' : 'failed';
-  await once.auth.signOut({ scope: 'local' });
-  return data.user.id === userId ? 'ok' : 'wrong';
-}
 
 /** Deletes the account of the person who asks, after they prove once more that it is theirs. */
 export async function deleteAccount(_: DeleteState, form: FormData): Promise<DeleteState> {

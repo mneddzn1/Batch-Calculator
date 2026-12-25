@@ -2,6 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { InputError } from '../core/errors';
 import { allow } from './rate-limit';
+import { fromOurSite } from './same-site';
 import { getSession } from './supabase';
 
 type Session = Awaited<ReturnType<typeof getSession>>;
@@ -45,8 +46,12 @@ export async function readJson(request: Request): Promise<unknown> {
   return body;
 }
 
-/** Runs an API action for a signed-in user only. `limit` is how often per minute. */
-export async function withUser(action: (s: SignedIn) => Promise<unknown>, { limit = 120 } = {}) {
+/**
+ * Runs an API action for a signed-in user only, and never for a request that another site made.
+ * Every API route goes through here, so no address can get around it. `limit` is how often per minute.
+ */
+export async function withUser(request: Request, action: (s: SignedIn) => Promise<unknown>, { limit = 120 } = {}) {
+  if (!fromOurSite(request)) return fail(403, 'generic', 'Not allowed');
   return answer(async () => {
     const { db, user } = await getSession();
     if (!db) throw new InputError('notReady', 'Accounts are not set up yet');
