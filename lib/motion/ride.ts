@@ -100,7 +100,7 @@ export function startRide(section: HTMLElement) {
     raf = near && now !== to ? requestAnimationFrame(step) : 0;
   }
   const go = () => { if (!raf && near && can.matches) { time = performance.now(); raf = requestAnimationFrame(step); } };
-  const again = () => { measure(); if (can.matches) draw(wanted()); go(); };
+  const again = () => { if (!pin.clientWidth) return; /* the visitor already left this page */ measure(); if (can.matches) draw(wanted()); go(); };
   const watch = new IntersectionObserver((list) => { near = list[list.length - 1].isIntersecting; section.toggleAttribute('data-near', near); go(); }, { rootMargin: '30%' });
   // Only a new width counts: on a phone the height changes all the time, when the address bar hides
   let was = 0;
