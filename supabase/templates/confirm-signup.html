@@ -1,0 +1,65 @@
+{{ if .Data.arabic }}<table role="presentation" lang="ar" dir="rtl" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EFE9DD" style="background-color:#EFE9DD">
+  <tr>
+    <td align="center" style="padding:40px 16px">
+      <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
+        <tr>
+          <td align="right" style="padding:0 0 20px">
+            <span dir="ltr" style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;color:#141C2B">BATCH<span style="color:#2C4A8F">.</span></span>
+          </td>
+        </tr>
+        <tr>
+          <td align="right" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-top:4px solid #E5C04F;padding:36px 32px">
+            <h1 style="margin:0 0 14px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-weight:bold;font-size:26px;line-height:1.3;color:#141C2B">أهلًا بك في BATCH</h1>
+            <p style="margin:0 0 28px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7;color:#4A5364">بقيت خطوة واحدة. أكّد بريدك الإلكتروني، وبعدها يمكنك أن تحفظ وصفاتك وأسعارك وتعرف كم كسبت من كل كمية.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#2C4A8F" style="background-color:#2C4A8F">
+                  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" style="display:inline-block;padding:14px 30px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none">أكّد بريدي</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:28px 0 0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:14px;line-height:1.7;color:#4A5364">الرابط صالح لمرة واحدة، وتنتهي صلاحيته بعد ساعة.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="right" style="padding:20px 0 0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:13px;line-height:1.7;color:#4A5364">
+            وصلتك هذه الرسالة لأن هذا البريد استُخدم لإنشاء حساب في BATCH. إذا لم تكن أنت، فتجاهلها.<br>
+            <a href="mailto:support.batch@gmail.com" style="color:#2C4A8F">support.batch@gmail.com</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>{{ else }}<table role="presentation" lang="en" dir="ltr" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EFE9DD" style="background-color:#EFE9DD">
+  <tr>
+    <td align="center" style="padding:40px 16px">
+      <table role="presentation" dir="ltr" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
+        <tr>
+          <td align="left" style="padding:0 0 20px">
+            <span dir="ltr" style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;color:#141C2B">BATCH<span style="color:#2C4A8F">.</span></span>
+          </td>
+        </tr>
+        <tr>
+          <td align="left" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-top:4px solid #E5C04F;padding:36px 32px">
+            <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:30px;line-height:1.3;color:#141C2B">Welcome to BATCH</h1>
+            <p style="margin:0 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#4A5364">One step left. Confirm your email, then you can save your recipes and prices and see what every batch earned.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#2C4A8F" style="background-color:#2C4A8F">
+                  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" style="display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none">Confirm my email</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:28px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#4A5364">The link works once and expires in 1 hour.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="left" style="padding:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#4A5364">
+            You got this email because this address was used to create a BATCH account. If that was not you, you can ignore it.<br>
+            <a href="mailto:support.batch@gmail.com" style="color:#2C4A8F">support.batch@gmail.com</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>{{ end }}

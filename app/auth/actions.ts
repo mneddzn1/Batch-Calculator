@@ -30,6 +30,9 @@ async function siteUrl() {
   return h.get('origin') ?? `https://${h.get('host')}`;
 }
 
+/** Where a reset email leads. The email template looks for this exact address to know which language to write in. */
+const resetUrl = async (lang: string) => `${await siteUrl()}/auth/confirm?next=/account/password${lang === 'ar' ? '&lang=ar' : ''}`;
+
 /** Stops password guessing and email floods: per visitor, and per email address. */
 async function tooFast(action: string, email: string, perIp: number, perEmail: number, seconds: number) {
   const byIp = allow(`${action}:ip:${await visitorIp()}`, perIp, seconds);
@@ -66,7 +69,7 @@ export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
-  const { t } = await getLang();
+  const { t, lang } = await getLang();
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
   const email = field(form, 'email').trim().slice(0, 254);
@@ -82,7 +85,8 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const next = safePath(form.get('next'));
   const { data, error } = await steady(MAIL_MS, db.auth.signUp({
     email, password,
-    options: { data: username ? { username } : undefined, emailRedirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
+    // `arabic` is only there for the email template, see supabase/templates
+    options: { data: { ...(username && { username }), ...(lang === 'ar' && { arabic: true }) }, emailRedirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
   }));
   if (error) {
     // This address got its link less than a minute ago. Someone with an account never gets this error, so it must look the same.
@@ -133,13 +137,13 @@ export async function googleSignIn(form: FormData) {
 }
 
 export async function sendReset(_: AuthState, form: FormData): Promise<AuthState> {
-  const { t } = await getLang();
+  const { t, lang } = await getLang();
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
   const email = field(form, 'email').trim().slice(0, 254);
   if (await tooFast('reset', email, 10, 5, 3600)) return { email, error: t.auth.tooMany };
   const { error } = await steady(MAIL_MS, db.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await siteUrl()}/auth/confirm?next=/account/password`,
+    redirectTo: await resetUrl(lang),
   }));
   // Only an address with an account can fail here, so the visitor must not see the difference.
   if (error) console.warn('Reset email not sent', error.code);
@@ -153,14 +157,14 @@ export type ResendState = { sentAt?: number; error?: string };
  * not the address has an account, so nobody can use it to look people up.
  */
 export async function sendAgain(_: ResendState, form: FormData): Promise<ResendState> {
-  const { t } = await getLang();
+  const { t, lang } = await getLang();
   const db = await getDb();
   if (!db) return { error: t.auth.notReady };
   const email = field(form, 'email').trim().slice(0, 254);
   if (await tooFast('again', email, 10, 5, 3600)) return { error: t.auth.mailLimit };
   const site = await siteUrl();
   const { error } = await steady<{ error: AuthError | null }>(MAIL_MS, field(form, 'kind') === 'reset'
-    ? db.auth.resetPasswordForEmail(email, { redirectTo: `${site}/auth/confirm?next=/account/password` })
+    ? db.auth.resetPasswordForEmail(email, { redirectTo: await resetUrl(lang) })
     : db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${site}/auth/confirm?next=/` } }));
   if (error) console.warn('Email not sent again', error.code);
   return { sentAt: Date.now() };

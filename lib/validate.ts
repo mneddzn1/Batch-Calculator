@@ -208,6 +208,15 @@ export function safePath(value: unknown, fallback = '/'): string {
   return value;
 }
 
+/**
+ * The page to open after an email link. The sign-up email can only pass on the whole address it was
+ * given (`https://site/auth/confirm?next=/recipes`), so the page is taken out of it. Never leaves this site.
+ */
+export function linkPath(value: string | null): string {
+  if (!value?.startsWith('https://')) return safePath(value);
+  try { return safePath(new URL(value).searchParams.get('next')); } catch { return '/'; }
+}
+
 /** Turns saved database rows back into form values. */
 export function toDraft(recipe: RecipeRow & { id: string | null }, items: ItemRow[]): Draft {
   const s = (n: number | null) => (n === null ? '' : String(n));

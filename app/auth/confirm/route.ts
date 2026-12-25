@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { allow, visitorIp } from '@/lib/rate-limit';
 import { getDb } from '@/lib/supabase';
-import { safePath } from '@/lib/validate';
+import { linkPath } from '@/lib/validate';
 
 // Email links land here (confirm account, reset password).
 export async function GET(request: Request) {
@@ -19,5 +19,5 @@ export async function GET(request: Request) {
     const type = (params.get('type') ?? 'email') as EmailOtpType;
     ok = !(await db.auth.verifyOtp({ type, token_hash: tokenHash })).error;
   }
-  redirect(ok ? safePath(params.get('next')) : '/login?link=expired');
+  redirect(ok ? linkPath(params.get('next')) : '/login?link=expired');
 }

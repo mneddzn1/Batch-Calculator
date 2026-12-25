@@ -117,6 +117,10 @@ To set up the database, run the files in `supabase/migrations/` in order, in the
 
 To check the security rules, run `tests/rls.sql`, `tests/rls_sharing.sql`, `tests/rls_newsletter.sql` and `tests/rls_delete.sql` there. They undo everything they do.
 
+## The emails
+
+The two emails people get, "confirm your email" and "reset your password", are in `supabase/templates/`, in English and Arabic. Supabase sends them, so after a change here, paste them again: Authentication > Emails > Templates, the `.subject.txt` into **Subject** and the `.html` into **Body**. The reset email recognises Arabic by the address of the site, so change it there too if the site moves. The links go to our own site and not to Supabase, and there are no pictures, which helps the emails stay out of spam.
+
 ## Switch on Google sign-in
 
 The button appears by itself once Google is enabled in Supabase.
