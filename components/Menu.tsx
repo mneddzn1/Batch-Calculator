@@ -3,17 +3,17 @@
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { usePathname } from 'next/navigation';
 import { logOut } from '@/app/auth/actions';
-import { FastLink } from './FastLink';
+import { FastLink, FormGoing } from './FastLink';
 import { useI18n } from './I18n';
 import type { PageLink } from './pages';
 
-type Props = { dialog: RefObject<HTMLDialogElement | null>; onClose: () => void; items: PageLink[]; signedIn: boolean; onLogOut: () => void; language: ReactNode };
+type Props = { dialog: RefObject<HTMLDialogElement | null>; onClose: () => void; items: PageLink[]; early: boolean; signedIn: boolean; onLogOut: () => void; language: ReactNode };
 
 /**
  * The menu behind the three lines: every page by its name. Two coloured sheets slide in first,
- * then the page itself, then the names rise one after another. The motion is in globals.css.
+ * then the page itself, then the names rise one after another. The motion is in shell.css.
  */
-export function Menu({ dialog, onClose, items, signedIn, onLogOut, language }: Props) {
+export function Menu({ dialog, onClose, items, early, signedIn, onLogOut, language }: Props) {
   const { t } = useI18n();
   const path = usePathname();
   const close = () => dialog.current?.close();
@@ -31,7 +31,7 @@ export function Menu({ dialog, onClose, items, signedIn, onLogOut, language }: P
         <ol className="menu-pages">
           {items.map((p, i) => (
             <li key={p.id} style={{ '--n': i } as CSSProperties}>
-              <FastLink href={p.href} prefetch={p.count ? false : undefined} onClick={close} aria-current={path === p.href ? 'page' : undefined}>
+              <FastLink href={p.href} early={early} prefetch={p.count ? false : undefined} onClick={close} aria-current={path === p.href ? 'page' : undefined}>
                 <small dir="ltr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</small>
                 <span className="menu-name"><span className="serif">{p.label}</span></span>
                 {p.count > 0 && <b className="count">{p.count > 9 ? '9+' : p.count}</b>}
@@ -42,7 +42,7 @@ export function Menu({ dialog, onClose, items, signedIn, onLogOut, language }: P
         <div className="menu-end">
           <FastLink href="/#contact" onClick={close}>{t.menu.contact}</FastLink>
           <FastLink href="/privacy" onClick={close}>{t.privacy}</FastLink>
-          {signedIn && <form action={logOut} onSubmit={onLogOut}><button type="submit" className="link">{t.nav.logOut}</button></form>}
+          {signedIn && <form action={logOut} onSubmit={() => { onLogOut(); close(); }}><button type="submit" className="link">{t.nav.logOut}</button><FormGoing /></form>}
         </div>
       </div>
     </dialog>

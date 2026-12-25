@@ -19,7 +19,7 @@
 /* the sign: lit in the hero, switched off in the footer */
 :root[data-theme='dark'] .hero .wordmark { padding-top: 90px; margin-top: -90px; }
 :root[data-theme='dark'] .hero .wordmark span {
-  color: #FFF4D2; text-shadow: 0 0 3px rgba(255,236,190,.45), 0 0 34px rgba(255,208,122,.32), 0 0 110px rgba(255,192,92,.36);
+  color: #FFF4D2; text-shadow: 0 0 3px rgba(255,236,190,.45), 0 0 36px rgba(255,208,122,.3), 0 0 70px rgba(255,192,92,.3); /* wider than this is cut into squares by the browser */
 }
 :root[data-theme='dark'] .contact .wordmark span { color: #D8D3C9; opacity: .1; }
 :root[data-theme='dark'] .accent-italic { color: var(--lit); text-shadow: var(--halo); }
@@ -85,7 +85,7 @@
 :root[data-theme='dark'] .dock a { border-color: var(--edge); }
 :root[data-theme='dark'] .dock a:hover { color: var(--lit); border-color: var(--lit); }
 :root[data-theme='dark'] .dock a[aria-current='page'] { background: var(--lit); border-color: var(--lit); color: #17140D; box-shadow: 0 0 14px rgba(255, 208, 122, .35); }
-:root[data-theme='dark'] .dock .dock-name { background: var(--lit); color: #17140D; }
+:root[data-theme='dark'] .dock .dock-name { background: #1A1815; border-color: var(--edge); color: var(--ink); }
 :root[data-theme='dark'] .ride { --word: #F6F1E6; --pop: #E5C04F; }
 /* the menu */
 :root[data-theme='dark'] .menu-in { background: #1A1815; }

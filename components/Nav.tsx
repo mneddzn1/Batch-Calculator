@@ -15,6 +15,13 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
   const { t, lang } = useI18n();
   const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  // Pages start loading when the mouse comes near the dock or the menu opens. A finger gives no such sign, so there they load once the page is quiet.
+  const [early, setEarly] = useState(false);
+  useEffect(() => {
+    if (!matchMedia('(hover: none)').matches) return;
+    const timer = setTimeout(() => setEarly(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
   const [unread, setUnread] = useState(initialUnread);
   const { messages, notifications } = initialUnread;
   useEffect(() => setUnread({ messages, notifications }), [messages, notifications]);
@@ -52,13 +59,13 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
             {bell.count > 0 && <span className="badge">{bell.count > 9 ? '9+' : bell.count}</span>}
           </FastLink>}
           <button type="button" className="menu-btn" id="menu-btn" aria-haspopup="dialog" aria-expanded={open} aria-controls="menu"
-            aria-label={t.nav.menu} onClick={() => { menu.current?.showModal(); menu.current?.focus(); setOpen(true); }}>
+            aria-label={t.nav.menu} onClick={() => { menu.current?.showModal(); menu.current?.focus(); setOpen(true); setEarly(true); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
           </button>
         </div>
       </nav>
-      <Dock items={items} />
-      <Menu dialog={menu} onClose={() => setOpen(false)} items={items} signedIn={signedIn} onLogOut={forgetList} language={language} />
+      <Dock items={items} early={early} onNear={() => setEarly(true)} />
+      <Menu dialog={menu} early={early} onClose={() => setOpen(false)} items={items} signedIn={signedIn} onLogOut={forgetList} language={language} />
     </>
   );
 }

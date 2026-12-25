@@ -4,7 +4,7 @@
   --drink: #141C2B; /* the darkest blue, for lines and labels around the bottle */
   --lemon: #E5C04F; /* lemonade, softened to sit with the cream */
   /* Same in both themes, or named here so the dark theme (dark.css) can change them */
-  --nav-bg: rgba(239, 233, 221, .95); --card-line: rgba(20, 28, 43, .28); --on-lemon: #141C2B; --badge: var(--warn); --on-badge: #fff;
+  --nav-bg: #EFE9DD; --card-line: rgba(20, 28, 43, .28); --on-lemon: #141C2B; --badge: var(--warn); --on-badge: #fff;
   --foot: #141C2B; --foot-ink: #EFE9DD; --foot-quiet: rgba(239, 233, 221, .74); --foot-line: rgba(239, 233, 221, .22);
   --label: #EFE9DD; --label-ink: #141C2B; --label-dot: #2C4A8F; --glass: #EFE9DD; --cap: #2C4A8F; --outline: #141C2B; /* the bottle */
   --nav: 58px;
@@ -38,7 +38,7 @@ a { color: inherit; text-decoration: none; }
 .bar {
   position: fixed; top: 0; left: 0; width: 100%; height: var(--nav); z-index: 100;
   display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
-  background: var(--nav-bg); backdrop-filter: blur(12px);
+  background: var(--nav-bg);
   border-bottom: 1px solid var(--hairline);
 }
 /* Loading line: a click on a link is answered at once, even when the page still needs a moment */
@@ -514,10 +514,8 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .pour { view-timeline: --pour block; }
-    .pour svg, .pour path { animation: slide-a linear both; animation-timeline: --pour; }
-    .pour svg:last-child { animation-name: slide-b; }
-    .pour path { animation-name: swell-a; }
-    .pour svg:last-child path { animation-name: swell-b; }
+    .pour svg { animation: pour-a linear both; animation-timeline: --pour; }
+    .pour svg:last-child { animation-name: pour-b; }
 
     /* The section you leave sinks back and dims while the next one covers it. */
     .sec > .wrap { transform-origin: 50% 100%; animation: sink linear both; animation-timeline: --sec; animation-range: exit 30% exit 100%; }
@@ -553,25 +551,11 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
   }
   .other[open]::details-content { height: auto; opacity: 1; }
 
-  .menu[open]::backdrop { animation: fade .3s; }
+  .menu[open]::backdrop { animation: fade .2s; }
 }
-/* Two jobs: the svg slides sideways, the path inside it is redrawn taller and flatter.
-   Stretching the svg instead can look blurry while the scroll bar is being dragged. */
-@keyframes slide-a { 0% { transform: translateX(14%); } 40% { transform: translateX(3%); } 100% { transform: translateX(-14%); } }
-@keyframes slide-b { 0% { transform: translateX(-12%); } 45% { transform: translateX(-2%); } 100% { transform: translateX(12%); } }
-@keyframes swell-a {
-  0% { d: path('M0 104q150-14 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
-  40% { d: path('M0 40q150-70 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
-  100% { d: path('M0 120q150-0 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
-}
-@keyframes swell-b {
-  0% { d: path('M0 114q150-8 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
-  45% { d: path('M0 62q150-80 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
-  100% { d: path('M0 120q150-0 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V122H0Z'); }
-}
-/* Phones keep the simple stretch: it is lighter for them and stays sharp there */
-@keyframes pour-a-phone { 0% { transform: translateX(14%) scaleY(.2); } 40% { transform: translateX(3%) scaleY(1); } 100% { transform: translateX(-14%) scaleY(0); } }
-@keyframes pour-b-phone { 0% { transform: translateX(-12%) scaleY(.1); } 45% { transform: translateX(-2%) scaleY(1); } 100% { transform: translateX(12%) scaleY(0); } }
+/* Slides and swells at once. Only a transform, so the graphics chip moves a finished picture and nothing is drawn again while you scroll. */
+@keyframes pour-a { 0% { transform: translateX(14%) scaleY(.2); } 40% { transform: translateX(3%) scaleY(1); } 100% { transform: translateX(-14%) scaleY(0); } }
+@keyframes pour-b { 0% { transform: translateX(-12%) scaleY(.1); } 45% { transform: translateX(-2%) scaleY(1); } 100% { transform: translateX(12%) scaleY(0); } }
 @keyframes sink { 40% { opacity: 1; } to { transform: translateY(var(--sink, 0px)) scale(.93); opacity: .25; } }
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes fade { from { opacity: 0; } }
@@ -639,9 +623,6 @@ html[lang='ar'] .demo-note, html[lang='ar'] .hint, html[lang='ar'] .note { line-
   .hero p { font-size: 18px; max-width: none; line-height: 1.45; }
   .hero .actions { margin: 0; gap: 12px; }
   .hero-body, .hero-demo { animation: none !important; }
-  .pour svg:first-child { animation-name: pour-a-phone; }
-  .pour svg:last-child { animation-name: pour-b-phone; }
-  .pour svg path { animation: none !important; }
   .hero-demo { max-width: none; margin: 0; }
   .hero-demo .hd-label, html[lang='ar'] .hero-demo .hd-label { font-size: 17px; }
   .hero-demo .hd-value { font-size: 18.5px; }

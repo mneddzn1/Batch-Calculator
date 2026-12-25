@@ -78,21 +78,21 @@ export function startMoves() {
       const r = e.getBoundingClientRect(); const y = r.top + scrollY;
       if (!r.height || y + r.height < top) continue;
       if (!e.matches(ROW)) {
-        if (y < fold) waiting.push(play(e, [{ opacity: 0, transform: 'translateY(14px)' }, {}], 360, { delay: Math.min(blocks++ + rows, 9) * 40 }));
+        if (y < fold) waiting.push(play(e, [{ opacity: 0, transform: 'translateY(10px)' }, {}], 220, { delay: Math.min(blocks++ + rows, 9) * 16 }));
       } else if (y < fold) {
         // The row is uncovered from its start, which draws its line, and its words settle into it.
-        if (first < 0) first = Math.min(blocks, 4) * 40;
-        const delay = first + Math.min(rows++, 7) * 40;
+        if (first < 0) first = Math.min(blocks, 4) * 16;
+        const delay = first + Math.min(rows++, 7) * 16;
         const from = dir > 0 ? 'inset(-1px 100% -1px -20px)' : 'inset(-1px -20px -1px 100%)';
-        waiting.push(play(e, [{ clipPath: from }, { clipPath: 'inset(-1px -20px)' }], 380, { delay }));
-        for (const c of e.children) waiting.push(play(c, [{ opacity: 0, transform: 'translateY(12px)' }, {}], 340, { delay: delay + 40 }));
+        waiting.push(play(e, [{ clipPath: from }, { clipPath: 'inset(-1px -20px)' }], 240, { delay }));
+        for (const c of e.children) waiting.push(play(c, [{ opacity: 0, transform: 'translateY(8px)' }, {}], 220, { delay: delay + 16 }));
       } else if (held.size < 60) {
         // Further down, a row only waits a little lower. It stays readable whatever happens.
         const a = play(e, [{ transform: 'translateY(16px)' }, {}], 380); a.pause(); held.set(e, a); 
       }
     }
     waiting.forEach((a) => a.pause());
-    later(go, 60);
+    later(go, 0);
   }
   function go() {
     waiting.forEach((a) => a.playState === 'paused' && a.play()); waiting = [];

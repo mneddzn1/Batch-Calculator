@@ -160,9 +160,9 @@
 
 /* ---------- Page change: the old page steps back, the next one comes up ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-theme] .stage { transition: opacity .34s cubic-bezier(.2,.6,.3,1); }
+  :root[data-theme] .stage { transition: opacity .18s cubic-bezier(.2,.6,.3,1); }
   /* .75: clearly dimmer, but also the small texts can still be read while a slow answer is on its way */
-  [data-going]:root[data-theme] .stage { opacity: .75; transition: opacity .16s cubic-bezier(.4,0,.8,1); }
+  [data-going]:root[data-theme] .stage { opacity: .75; transition: opacity .1s cubic-bezier(.4,0,.8,1); }
 }
 
 /* ---------- Rows and fields that come, go and close up: lib/motion/moves.ts ---------- */
@@ -187,7 +187,7 @@
 }
 
 /* ---------- Changing the theme: the old page fades into the new one, then the sign switches on ---------- */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .38s; animation-timing-function: ease; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; animation-timing-function: ease; }
 :root[data-theme='dark'][data-off] .hero :is(.wordmark span:nth-child(n), .accent-italic .word) { animation: none; }
 
 /* ---------- Less work for the browser, same picture ---------- */
@@ -195,9 +195,6 @@
 :root[data-theme] [data-away], :root[data-theme] [data-away] * { animation-play-state: paused !important; }
 /* Each letter of the sign is its own layer, so scrolling moves it and does not draw its wide glow again */
 @media (prefers-reduced-motion: no-preference) { :root[data-theme='dark'] .hero .wordmark span { will-change: transform; } }
-/* The bar is solid at night, and on phones it is as good as solid: no blur of what is behind it */
-:root[data-theme='dark'] .bar { backdrop-filter: none; }
-@media (max-width: 720px) { :root[data-theme='light'] .bar { backdrop-filter: none; background: var(--ground); } }
 @media (hover: none) { .fx { display: none; } }
 
 /* Paper shows everything, finished */
