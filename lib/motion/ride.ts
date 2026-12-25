@@ -16,7 +16,6 @@ export function startRide(section: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(q: string) => section.querySelector<T>(q)!;
   const pin = $('.ride-pin'), track = $('.ride-track'), head = $('.ride-head'), last = $('.unlock');
   const path = $<SVGPathElement>('.ride-line path');
-  const way = document.createElementNS('http://www.w3.org/2000/svg', 'path'); // the whole way, only to measure it
   const stops = [...section.querySelectorAll<HTMLElement>('.tk-small'), last], ways = [...section.querySelectorAll<HTMLElement>('.tk-way')];
   const chars = [...section.querySelectorAll<HTMLElement>('.tk-char')].map((el) => ({ el, at: 0, was: -1 }));
   const can = matchMedia(CAN_RIDE);
@@ -43,8 +42,9 @@ export function startRide(section: HTMLElement) {
     const boxes = stops.map(place); from = boxes.map((b) => b.from);
     end = from[from.length - 1] + 2;
     // The way: waves under the big words, through the middle of the open gap, and to every small text
-    let x = 0, y = height * 0.84, d = `M0 ${y}`, up = false;
-    const to = (nx: number, ny: number) => { const h = (nx - x) / 2; d += `C${x + h} ${y} ${nx - h} ${ny} ${nx} ${ny}`; x = nx; y = ny; };
+    let x = 0, y = height * 0.84, up = false;
+    const curves: { x: number; y: number; w: number; h: number }[] = [];
+    const to = (nx: number, ny: number) => { if (nx > x) curves.push({ x, y, w: nx - x, h: ny - y }); x = nx; y = ny; };
     const waves = (goal: number) => {
       const n = Math.max(1, Math.round((goal - x) / (height * 0.62))), start = x;
       for (let i = 1; i < n; i++) { to(start + ((goal - start) * i) / n, height * (up ? 0.76 : 0.9)); up = !up; }
@@ -55,16 +55,17 @@ export function startRide(section: HTMLElement) {
       waves(m.from - height * 0.1); // the open gap: up through the middle, one wave, and down again
       const w = m.to - m.from; to(m.from + w * 0.3, height * 0.4); to(m.from + w * 0.7, height * 0.58); to(m.to + height * 0.1, height * 0.86); up = true;
     });
-    way.setAttribute('d', d);
-    // How high the line is at every step along the way
-    const total = way.getTotalLength(), xs: number[] = [], yy: number[] = [];
-    for (let i = 0; i <= POINTS; i++) { const p = way.getPointAtLength((total * i) / POINTS); xs.push(p.x); yy.push(p.y); }
+    // How high the line is at every step along the way. Each curve leaves and arrives level, with its two handles halfway:
+    // across = w(1.5t(1 - t) + t^3), up = h(3t^2 - 2t^3). Asking the browser instead (getPointAtLength) froze the page for seconds.
     ys = new Float32Array(POINTS + 1);
     for (let i = 0, j = 0; i <= POINTS; i++) {
       const want = (end * i) / POINTS;
-      while (j < POINTS - 1 && xs[j + 1] < want) j++;
-      const f = xs[j + 1] > xs[j] ? (want - xs[j]) / (xs[j + 1] - xs[j]) : 0;
-      ys[i] = yy[j] + (yy[j + 1] - yy[j]) * Math.min(1, Math.max(0, f));
+      while (j < curves.length - 1 && curves[j].x + curves[j].w < want) j++;
+      const c = curves[j], part = Math.min(1, Math.max(0, (want - c.x) / c.w));
+      let low = 0, high = 1;
+      for (let n = 0; n < 14; n++) { const t = (low + high) / 2; if (1.5 * t * (1 - t) + t * t * t < part) low = t; else high = t; }
+      const t = (low + high) / 2;
+      ys[i] = c.y + c.h * t * t * (3 - 2 * t);
     }
   }
   const wanted = () => {
