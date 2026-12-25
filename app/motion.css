@@ -90,7 +90,6 @@
 
   /* ---------- 7. Small lamps ---------- */
   :root[data-theme='dark'] :is(.badge, .new) { animation: on-chip .34s .36s backwards; }
-  :root[data-theme='dark'] .menu[open] .count { animation: on-chip .34s .5s backwards; }
 
 
   /* ---------- 8. The farewell: the last BATCH comes on when you reach the end ---------- */

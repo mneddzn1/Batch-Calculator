@@ -550,7 +550,6 @@ html[dir='rtl'] .phone { justify-content: flex-end; }
   }
   .other[open]::details-content { height: auto; opacity: 1; }
 
-  .menu[open]::backdrop { animation: fade .2s; }
 }
 /* Slides and swells at once. Only a transform, so the graphics chip moves a finished picture and nothing is drawn again while you scroll. */
 @keyframes pour-a { 0% { transform: translateX(14%) scaleY(.2); } 40% { transform: translateX(3%) scaleY(1); } 100% { transform: translateX(-14%) scaleY(0); } }

@@ -3,7 +3,7 @@
 :root[data-theme='dark'] {
   /* light in motion.css */
   --pool: rgba(255,196,104,.15), rgba(255,190,96,.075) 38%, rgba(255,186,92,.025) 68%, transparent; --pool-phone: rgba(255,196,104,.13), rgba(255,190,96,.055) 48%, rgba(255,186,92,.018) 74%, transparent;
-  --lamp: rgba(255,206,124,.075), rgba(255,200,112,.042) 38%, rgba(255,196,104,.012) 72%, transparent; --behind-menu: rgba(8,7,5,.64);
+  --lamp: rgba(255,206,124,.075), rgba(255,200,112,.042) 38%, rgba(255,196,104,.012) 72%, transparent;
   --logo-off: #5C574C; --logo-on: #FFF4D2; --logo-glow: 0 0 2px rgba(255,236,190,.35), 0 0 14px rgba(255,208,122,.5), 0 0 34px rgba(255,192,92,.45);
   --farewell: #FFF4D2; --farewell-glow: 0 0 3px rgba(255,236,190,.4), 0 0 34px rgba(255,208,122,.3), 0 0 100px rgba(255,192,92,.32);
   --edge-glow: inset 0 0 12px rgba(255,212,128,.16), 0 0 16px rgba(255,212,128,.2); --button-glow: 0 0 14px rgba(255,226,160,.5), 0 0 44px rgba(255,208,122,.42); --focus-glow: 0 0 0 1px rgba(255,239,191,.28), 0 0 20px rgba(255,208,122,.2);
@@ -89,7 +89,6 @@
 :root[data-theme='dark'] .ride { --word: #F6F1E6; --pop: #E5C04F; }
 /* the menu */
 :root[data-theme='dark'] .menu-in { background: #1A1815; }
-:root[data-theme='dark'] .menu::backdrop { background: var(--behind-menu); }
 :root[data-theme='dark'] .menu-pages :is(a:hover, a[aria-current='page']) { color: var(--lit); text-shadow: 0 0 26px rgba(255, 208, 122, .35); }
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
   :root[data-theme='dark'] .dock a, :root[data-theme='dark'] .dock a:hover { border-color: transparent; color: var(--ink); }

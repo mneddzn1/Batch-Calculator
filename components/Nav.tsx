@@ -58,13 +58,13 @@ export function Nav({ signedIn, upgraded, unread: initialUnread }: Props) {
             {bell.count > 0 && <span className="badge">{bell.count > 9 ? '9+' : bell.count}</span>}
           </FastLink>}
           <button type="button" className="menu-btn" id="menu-btn" aria-haspopup="dialog" aria-expanded={open} aria-controls="menu"
-            aria-label={t.nav.menu} onClick={() => { menu.current?.showModal(); menu.current?.focus(); setOpen(true); setEarly(true); }}>
+            aria-label={t.nav.menu} onClick={() => { menu.current?.showModal(); menu.current?.focus(); setOpen(true); setTimeout(() => setEarly(true), 400); /* after the menu is in */ }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
           </button>
         </div>
       </nav>
       <Dock items={items} early={early} onNear={() => setEarly(true)} />
-      <Menu dialog={menu} early={early} onClose={() => setOpen(false)} items={items} signedIn={signedIn} onLogOut={forgetList} language={language} />
+      <Menu dialog={menu} open={open} early={early} onClose={() => setOpen(false)} items={items} signedIn={signedIn} onLogOut={forgetList} language={language} />
     </>
   );
 }
