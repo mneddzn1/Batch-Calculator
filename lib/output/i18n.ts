@@ -34,10 +34,10 @@ const en = {
     howEyebrow: 'How it works',
     // One long sentence. The first word of every piece is its look, see .tk- in landing.css. A shape is a drawing between the words.
     ride: [
-      ['black', 'In every'], ['shape', 'bottle'], ['serif', 'bottle,'], ['small', '(type what goes in)'], ['bold', 'discover the'], ['shape', 'way'],
-      ['line', 'UNDENIABLE'], ['shape', 'lemon'], ['real', 'Real Cost'], ['small', '(yes, all of it)'], ['bold', 'of whole'], ['shape', 'box'], ['slant', 'packs,'],
-      ['small', '(we round up)'], ['colour', 'LEFTOVERS'], ['small', '(kept in your stock)'], ['shape', 'bars'], ['bold', 'and your work, so you'], ['shape', 'tag'],
-      ['bold', 'know your'], ['last', 'PROFIT.'], ['small', '(you earned it)'],
+      ['black', 'In every'], ['shape', 'bottle'], ['serif', 'bottle,'], ['small', '(type what goes in)'], ['bold', 'discover |the'], ['shape', 'way'],
+      ['line', 'UNDENIABLE'], ['shape', 'lemon'], ['real', 'Real |Cost'], ['small', '(yes, all of it)'], ['bold', 'of whole'], ['shape', 'box'], ['slant', 'packs,'],
+      ['small', '(we round up)'], ['colour', 'LEFTOVERS'], ['small', '(kept in your stock)'], ['shape', 'bars'], ['bold', 'and your |work, |so you'], ['shape', 'tag'],
+      ['bold', 'know |your'], ['last', 'PROFIT.'], ['small', '(you earned it)'],
     ] as string[][],
     unlockTitle: ['Log in to unlock ', 'the full BATCH.'], unlockText: 'The calculator is free and works without an account. A free account adds:',
     openTitle: ['Everything is ', 'unlocked.'], openText: 'All of this is in your account:',
@@ -248,7 +248,7 @@ const ar: Dict = {
     ride: [
       ['black', 'في كل'], ['shape', 'bottle'], ['serif', 'زجاجة،'], ['small', '(اكتب ما تضعه فيها)'], ['bold', 'اكتشف'], ['shape', 'way'],
       ['line', 'التكلفة'], ['shape', 'lemon'], ['real', 'الحقيقية:'], ['small', '(نعم، كلها)'], ['bold', 'عبوات'], ['shape', 'box'], ['slant', 'كاملة،'],
-      ['small', '(نقرّب لأعلى)'], ['colour', 'وما يتبقى منها،'], ['small', '(نحفظه في مخزونك)'], ['shape', 'bars'], ['bold', 'وأجر عملك،'], ['shape', 'tag'],
+      ['small', '(نقرّب لأعلى)'], ['colour', 'وما يتبقى |منها،'], ['small', '(نحفظه في مخزونك)'], ['shape', 'bars'], ['bold', 'وأجر |عملك،'], ['shape', 'tag'],
       ['bold', 'لتعرف'], ['last', 'كم تربح.'], ['small', '(وأنت تستحقه)'],
     ],
     unlockTitle: ['سجّل الدخول ', 'لتستفيد من كل المزايا.'], unlockText: 'الحاسبة مجانية وتعمل من دون حساب. والحساب المجاني يضيف لك:',

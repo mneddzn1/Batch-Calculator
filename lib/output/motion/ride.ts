@@ -6,6 +6,8 @@
  * the other. Everything is counted from the side where reading starts, so Arabic is the same
  * ride in the mirror. Same condition as "The ride" in landing.css. Phones have ride-phone.ts.
  */
+import { placeAt, sampleCurves, type Curve } from './curve';
+
 const CAN_RIDE = '(prefers-reduced-motion: no-preference) and (min-height: 500px) and (min-width: 721px) and (min-device-width: 601px)';
 const SPEED = 0.72; // how much you scroll for one pixel sideways
 const POINTS = 2400;
@@ -43,8 +45,8 @@ export function startRide(section: HTMLElement) {
     end = from[from.length - 1] + 2;
     // The way: waves under the big words, through the middle of the open gap, and to every small text
     let x = 0, y = height * 0.84, up = false;
-    const curves: { x: number; y: number; w: number; h: number }[] = [];
-    const to = (nx: number, ny: number) => { if (nx > x) curves.push({ x, y, w: nx - x, h: ny - y }); x = nx; y = ny; };
+    const curves: Curve[] = [];
+    const to = (nx: number, ny: number) => { if (nx > x) curves.push({ along: x, across: y, length: nx - x, shift: ny - y }); x = nx; y = ny; };
     const waves = (goal: number) => {
       const n = Math.max(1, Math.round((goal - x) / (height * 0.62))), start = x;
       for (let i = 1; i < n; i++) { to(start + ((goal - start) * i) / n, height * (up ? 0.76 : 0.9)); up = !up; }
@@ -55,18 +57,7 @@ export function startRide(section: HTMLElement) {
       waves(m.from - height * 0.1); // the open gap: up through the middle, one wave, and down again
       const w = m.to - m.from; to(m.from + w * 0.3, height * 0.4); to(m.from + w * 0.7, height * 0.58); to(m.to + height * 0.1, height * 0.86); up = true;
     });
-    // How high the line is at every step along the way. Each curve leaves and arrives level, with its two handles halfway:
-    // across = w(1.5t(1 - t) + t^3), up = h(3t^2 - 2t^3). Asking the browser instead (getPointAtLength) froze the page for seconds.
-    ys = new Float32Array(POINTS + 1);
-    for (let i = 0, j = 0; i <= POINTS; i++) {
-      const want = (end * i) / POINTS;
-      while (j < curves.length - 1 && curves[j].x + curves[j].w < want) j++;
-      const c = curves[j], part = Math.min(1, Math.max(0, (want - c.x) / c.w));
-      let low = 0, high = 1;
-      for (let n = 0; n < 14; n++) { const t = (low + high) / 2; if (1.5 * t * (1 - t) + t * t * t < part) low = t; else high = t; }
-      const t = (low + high) / 2;
-      ys[i] = c.y + c.h * t * t * (3 - 2 * t);
-    }
+    ys = sampleCurves(curves, end, POINTS); // how high the line is at every step along the way
   }
   const wanted = () => {
     const s = section.getBoundingClientRect(), p = pin.getBoundingClientRect();
@@ -76,7 +67,7 @@ export function startRide(section: HTMLElement) {
     const moved = p * (width - view), x = view * 0.42 + p * (end - view * 0.42);
     track.style.transform = `translate3d(${rtl ? moved : -moved}px, 0, 0)`;
     // Only the part of the line that is on the screen is drawn. The whole way would be too big a picture for a phone.
-    const high = (at: number) => { const f = Math.min(1, Math.max(0, at / end)) * POINTS, i = Math.min(POINTS - 1, Math.floor(f)); return ys[i] + (ys[i + 1] - ys[i]) * (f - i); };
+    const high = (at: number) => placeAt(ys, end, at);
     let d = '';
     for (let at = Math.max(0, moved - 12); at < x; at += 7) d += `${d ? 'L' : 'M'}${(at - moved).toFixed(1)} ${high(at).toFixed(1)}`;
     const tip = high(x).toFixed(1);

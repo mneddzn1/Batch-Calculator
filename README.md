@@ -76,7 +76,7 @@ The site is dark until a visitor presses the button at the top. The choice is ke
 | `app/dark.css` | The dark colours, under the same names |
 | `app/motion.css` | The light and glow of the dark theme, and the movement both themes share |
 | `lib/output/motion/`, `components/Motion.tsx` | When it moves, and the light that follows the mouse in the dark theme |
-| `lib/output/motion/ride.ts`, `components/Ride.tsx` | The long sentence on the landing page. It runs sideways on a computer. On a phone it runs down and its words light up (`ride-phone.ts`). Its words are in `lib/output/i18n.ts` under `ride` |
+| `lib/output/motion/ride.ts`, `components/Ride.tsx` | The long sentence on the landing page. It runs sideways on a computer. On a phone every row is one huge word and you scroll down (`ride-phone.ts`). The glowing line is the same on both (`curve.ts`). Its words are in `lib/output/i18n.ts` under `ride` |
 | `components/ThemeButton.tsx` | The button |
 | `lib/input/theme.ts`, `lib/core/theme-names.ts` | Reads the cookie, and the colour of the browser's bar on phones |
 

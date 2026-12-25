@@ -23,8 +23,9 @@ const SHAPES: Record<string, React.ReactNode> = {
  * Landing page, part 2: what BATCH does, in one very long sentence. You scroll down and it runs
  * sideways like a ticker tape. Its letters stand up from the floor as they come in (whole words
  * in Arabic, where letters connect), and a thin line with a small light at its head runs along.
- * On a phone it is a big text whose words light up as you scroll. Without motion, or on a very
- * low screen, it is a normal text. See ride.ts and ride-phone.ts in lib/output/motion.
+ * On a phone every row is one huge word and you scroll down, with the same line behind the words:
+ * a "|" in the text is where a phone starts a new row. Without motion, or on a very low screen,
+ * it is a normal text. See ride.ts and ride-phone.ts in lib/output/motion.
  */
 export function Ride({ signedIn }: { signedIn: boolean }) {
   const { t, lang } = useI18n();
@@ -45,11 +46,15 @@ export function Ride({ signedIn }: { signedIn: boolean }) {
       <div className="ride-pin">
         <div className="ride-line" aria-hidden="true"><svg><path /></svg><i className="ride-head" /></div>
         <div className="ride-track">
-          <h2 className="sr">{l.ride.filter(([kind]) => kind !== 'shape').map(([, text]) => text).join(' ')}</h2>
+          <h2 className="sr">{l.ride.filter(([kind]) => kind !== 'shape').map(([, text]) => text.replaceAll('|', '')).join(' ')}</h2>
           <div className="ticker" aria-hidden="true">
-            {l.ride.map(([kind, text], i) => (kind === 'shape' ? <div key={i} className="tk-shape">{SHAPES[text]}</div> : (
+            {l.ride.map(([kind, text], i) => (kind === 'shape' ? <div key={i} className={`tk-shape is-${text}`}>{SHAPES[text]}</div> : (
               <span key={i} className={`tk tk-${kind}`}>
-                {text.split(' ').map((word, j) => <span key={j} className="tk-word">{kind === 'small' ? word : letters(word)}</span>)}
+                {text.split('|').map((row, r) => (
+                  <span key={r} className="tk-row" style={{ '--n': row.trim().length } as CSSProperties}>
+                    {row.trim().split(' ').map((word, j) => <span key={j} className="tk-word">{kind === 'small' ? word : letters(word)}</span>)}
+                  </span>
+                ))}
               </span>
             )))}
           </div>

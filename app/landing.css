@@ -36,7 +36,8 @@ html[lang='ar'] .try-count { font-size: 46px; line-height: 1.5; letter-spacing: 
 .ride-pin { padding: 112px 96px 160px; }
 .ride-line { display: none; }
 .ticker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 56px; }
-/* The looks of the words. Sizes are parts of --u, the height of a normal letter. */
+/* The looks of the words. Sizes are parts of --u, the height of a normal letter. Only phones use the rows. */
+.tk-row { display: contents; }
 .tk { display: inline-flex; flex-wrap: wrap; align-items: baseline; font: 700 var(--u)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.025em; color: var(--word); }
 .tk-word { display: inline-flex; margin-inline-end: .25em; }
 .tk-char { display: inline-block; }
@@ -137,23 +138,27 @@ html[lang='ar'] .built h3 { font-size: 21px; line-height: 1.5; }
   .perks { grid-template-columns: 1fr 1fr; gap: 12px 8px; margin: 16px 0 20px; } .perks small { display: none; } .perks li { align-items: center; gap: 8px; }
   .built { grid-template-columns: 1fr; gap: 22px; }
 }
-/* Phones: the sentence is a big text. Its words light up as you scroll, and the line runs down beside it. */
+/* Phones: every row is one huge word. ride-phone.ts makes each row exactly as wide as the screen; these sizes are close. */
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
-  .ride { --u: calc(var(--vw) * 11.4); }
-  .ride-pin { position: relative; padding: 72px var(--side) 84px; }
-  .ticker { display: block; margin: 0 0 52px; padding-inline-start: 30px; line-height: calc(var(--u) * 1.3); }
-  .tk { display: inline; line-height: inherit; letter-spacing: -.035em; }
-  .tk-word { display: inline-block; margin-inline-end: .22em; white-space: nowrap; }
-  .tk-shape { display: inline-block; vertical-align: -.1em; margin-inline: 2px 12px; font-size: var(--u); }
-  .tk-shape:has(.tk-way) { display: none; }
-  .tk-card { border-radius: 10px; }
-  .tk-line { letter-spacing: .01em; }
-  .tk-small { display: inline-block; font-size: calc(var(--u) * .46); letter-spacing: 0; white-space: nowrap; } /* a note never splits over two rows */
-  .unlock { position: relative; }
-  [data-fall] :is(.tk-word, .tk-shape) { opacity: .16; transition: opacity .4s; }
-  [data-fall] :is(.tk-word, .tk-shape).on { opacity: 1; }
-  [data-fall] .ride-line { display: block; position: absolute; inset-block: 0; inset-inline-start: var(--side); width: 12px; pointer-events: none; }
-  [dir='rtl'] [data-fall] .ride-line { transform: scaleX(-1); }
+  .ride { --u: calc(var(--vw) * 36); }
+  .ride-pin { position: relative; padding: 76px var(--side) 84px; overflow-x: clip; }
+  .ticker { position: relative; z-index: 1; display: block; margin: 0 calc(var(--vw) * 3 - var(--side)) 44px; }
+  .tk, html[lang='ar'] .tk { display: block; font-size: inherit; line-height: 1.08; }
+  .tk-row { display: block; width: max-content; margin-bottom: 26px; font-size: min(calc(var(--vw) * 36), calc(var(--vw) * 125 / var(--n))); white-space: nowrap; }
+  .tk-word:last-child { margin-inline-end: 0; }
+  .tk-line { letter-spacing: .03em; }
+  html[lang='ar'] .tk { line-height: 1.42; } html[lang='ar'] .tk-row { margin-bottom: 14px; }
+  html[lang='ar'] .tk-shape { margin-top: 40px; } /* room for the dots under the word above */
+  .tk-shape { display: none; } .tk-shape.is-bottle { display: block; margin-bottom: 26px; }
+  /* A small text sits in the middle. The line and its light fade out before it and come back after it. */
+  .tk-small .tk-row, html[lang='ar'] .tk-small .tk-row { width: max-content; margin: 6px auto 34px; padding: 16px 12px; font-size: 19px; line-height: 1.3;
+    background: linear-gradient(transparent, var(--ground) 13px, var(--ground) calc(100% - 13px), transparent); transition: color .4s; }
+  .tk-small.on { color: var(--word); }
+  .tk-colour + .tk-small, html[lang='ar'] .tk-colour + .tk-small { display: none; }
+  .unlock { position: relative; z-index: 1; }
+  .unlock::before { inset-inline: 0; top: -2px; width: auto; height: 3px; transform: scaleX(0); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .unlock.on::before { top: -2px; height: 3px; transform: none; }
+  [data-fall] .ride-line { display: block; position: absolute; inset: 0; direction: ltr; pointer-events: none; }
   .ride-line svg { display: block; width: 100%; height: 100%; overflow: visible; }
 }
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
