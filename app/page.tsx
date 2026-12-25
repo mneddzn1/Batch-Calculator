@@ -15,7 +15,7 @@ import type { Dict, Lang } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
 import { isSubscribed, visit } from '@/lib/supabase';
 
-/** Real numbers for the hero animation and the ride, from the same math and demo as the calculator. */
+/** Real numbers for the hero animation, from the same math and demo as the calculator. */
 function example(lang: Lang, t: Dict) {
   const d = firstDemo(lang);
   const batch = calc.calculateBatch({
@@ -37,7 +37,7 @@ function example(lang: Lang, t: Dict) {
       { label: t.hero.margin, value: percent(profit?.marginPct ?? 0, lang) },
     ],
   };
-  return { hero, cost: hero.results[0].value, profit: hero.results[1].value };
+  return hero;
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ recipe?: string | string[] }> }) {
@@ -45,7 +45,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
   const { recipe } = await searchParams;
   if (typeof recipe === 'string') redirect(`/calculator?recipe=${encodeURIComponent(recipe)}`);
   const [visitor, { lang, t }] = await Promise.all([visit(async (db, _, ready) => (ready ? isSubscribed(db) : false)), getLang()]);
-  const { hero, cost, profit } = example(lang, t);
+  const hero = example(lang, t);
   return (
     <>
       <main id="main" tabIndex={-1}>
@@ -72,7 +72,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <Wordmark />
         </header>
         <BatchSlider />
-        <Ride signedIn={Boolean(visitor)} cost={cost} profit={profit} />
+        <Ride signedIn={Boolean(visitor)} />
         <Built t={t} />
       </main>
       <Contact email={visitor?.user.email ?? null} subscribed={visitor?.data ?? false} />

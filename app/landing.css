@@ -48,7 +48,7 @@ html[lang='ar'] .try-count { font-size: 46px; line-height: 1.5; letter-spacing: 
 .tk-slant { font-weight: 900; font-style: italic; }
 .tk-last { font-size: calc(var(--u) * 1.33); font-weight: 900; letter-spacing: -.05em; color: transparent; }
 .tk-last .tk-char { padding-inline-end: .06em; margin-inline-end: -.06em; background: linear-gradient(90deg, var(--pop), var(--word), var(--pop)) calc(var(--i) / var(--len) * 100%) 0 / calc((var(--len) + 1) * 100%) 100%; background-clip: text; -webkit-background-clip: text; }
-.tk-small { font-size: calc(var(--u) * .5); font-weight: 300; letter-spacing: 0; color: var(--muted); }
+.tk-small { font-size: calc(var(--u) * .5); font-weight: 500; letter-spacing: 0; color: color-mix(in srgb, var(--word) 72%, var(--ground)); }
 html[lang='ar'] .tk { font-family: 'Alexandria', sans-serif; font-weight: 600; font-style: normal; letter-spacing: 0; line-height: 1.5; }
 html[lang='ar'] :is(.tk-serif, .tk-real, .tk-last) { font-family: 'El Messiri', sans-serif; font-weight: 700; }
 html[lang='ar'] .tk-small { font-weight: 400; }
@@ -83,9 +83,11 @@ html[lang='ar'] .unlock h3 { font-size: 32px; line-height: 1.45; }
   .tk-shape { margin-inline: calc(var(--u) * .1); }
   .tk-shape:has(.tk-lemon, .tk-card, .tk-ring, .tk-bars) { margin-inline: calc(var(--u) * .2) calc(var(--u) * .3); }
   .tk-way { width: calc(var(--vw) * 34); }
-  .tk-small { position: relative; z-index: 1; align-self: flex-end; margin: 0 calc(var(--u) * .42) calc(var(--u) * .12) calc(var(--u) * .42); padding: .12em .1em .12em .3em; background: var(--ground); transition: color .4s; }
-  [dir='rtl'] .tk-small { padding: 0 .3em 0 .1em; }
-  .tk-small.on { color: var(--ink); }
+  .tk-small { position: relative; z-index: 1; align-self: flex-end; margin: 0 calc(var(--u) * .2) calc(var(--u) * .12); padding: .12em .62em;
+    /* The line and its light fade out before the words and come back after them */
+    background: linear-gradient(90deg, transparent, var(--ground) .5em, var(--ground) calc(100% - .5em), transparent); transition: color .4s; }
+  html[lang='ar'] .tk-small { padding-block: 0; }
+  .tk-small.on { color: var(--word); }
   .tk-char { transform-origin: 50% 50%; }
   .unlock { position: relative; z-index: 1; flex: none; width: min(640px, calc(var(--vw) * 90)); max-width: none; margin-top: var(--nav); }
   .ride-line { display: block; position: absolute; inset: 0; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .3s; }
