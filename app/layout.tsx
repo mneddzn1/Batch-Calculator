@@ -24,7 +24,7 @@ import { getTheme, THEME_COLOR } from '@/lib/theme';
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getLang();
   return { title: { default: 'BATCH.', template: '%s | BATCH.' }, description: t.meta,
-    // What a shared link shows. The picture is app/opengraph-image.png.
+    // What a shared link shows. The picture is app/opengraph-image.jpg.
     openGraph: { type: 'website', siteName: 'BATCH.', title: 'BATCH.', description: t.meta }, twitter: { card: 'summary_large_image' } };
 }
 export async function generateViewport(): Promise<Viewport> {
