@@ -2,6 +2,8 @@
 
 A web app for people who make and sell drinks in small batches. Enter what goes into one bottle, how the shop sells it, and your selling price. BATCH tells you what to buy, what each bottle really costs, and what you earn.
 
+**Created and owned by Mostafa Elnagar.** All rights reserved: please do not copy the code, the design or the idea. See [LICENSE](LICENSE).
+
 **Try it without an account:** open the calculator and press **Use demo data**.
 
 ## What it does

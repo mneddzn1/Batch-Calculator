@@ -1,0 +1,26 @@
+BATCH
+Copyright (c) 2026 Mostafa Elnagar. All rights reserved.
+
+This project is private property. It is shown here only so it can be looked at.
+
+BATCH, meaning its code, design, texts, name and logo, belongs to Mostafa
+Elnagar. Without his written permission you may not:
+
+  - copy, change, publish, share or sell any part of it
+  - use any part of it in another project or product, paid or free
+  - run it as your own website or service
+  - present it, or a copy of its idea and design, as your own work
+
+You may read it here and run it on your own computer to review or grade it.
+Nothing else is allowed, and seeing this code does not give you any license.
+
+The parts below were made by other people and keep their own licenses. This
+notice does not cover them:
+
+  - the skill in skills/superdesign (MIT, see the LICENSE file in that folder)
+  - the packages and fonts listed in package.json
+  - the social media logo shapes in lib/contact.ts (Simple Icons, CC0)
+
+BATCH is provided as it is, without any warranty.
+
+To ask for permission: support.batch@gmail.com
