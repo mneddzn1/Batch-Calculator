@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dictionaries } from '../lib/i18n.ts';
-import { THEME_COLOR, toTheme } from '../lib/theme-names.ts';
+import { dictionaries } from '../lib/output/i18n.ts';
+import { THEME_COLOR, toTheme } from '../lib/core/theme-names.ts';
 
 const css = (name: string) => readFileSync(new URL(`../app/${name}.css`, import.meta.url), 'utf8');
 

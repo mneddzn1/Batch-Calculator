@@ -1,5 +1,6 @@
-import { must, notFound, withUser } from '@/lib/api';
-import { parseId, toDraft } from '@/lib/validate';
+import { must, notFound, withUser } from '@/lib/input/api';
+import { toDraft } from '@/lib/core/rows';
+import { parseId } from '@/lib/input/validate';
 
 type Context = { params: Promise<{ id: string }> };
 

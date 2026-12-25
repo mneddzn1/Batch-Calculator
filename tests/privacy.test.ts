@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CONTACT } from '../lib/contact.ts';
-import { PRIVACY, type Privacy } from '../lib/privacy.ts';
+import { CONTACT } from '../lib/output/contact.ts';
+import { PRIVACY, type Privacy } from '../lib/output/privacy.ts';
 
 const { en, ar } = PRIVACY;
 /** Every piece of text on the page, with its place, so a failed test says where to look. */

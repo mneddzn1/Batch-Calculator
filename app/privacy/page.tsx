@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
-import { PRIVACY } from '@/lib/privacy';
+import { getLang } from '@/lib/output/lang';
+import { PRIVACY } from '@/lib/output/privacy';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.privacy });
 

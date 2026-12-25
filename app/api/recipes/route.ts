@@ -1,5 +1,5 @@
-import { must, readJson, withUser } from '@/lib/api';
-import { optionalId, parseRecipe } from '@/lib/validate';
+import { must, readJson, withUser } from '@/lib/input/api';
+import { optionalId, parseRecipe } from '@/lib/input/validate';
 
 export async function GET() {
   return withUser(async ({ db }) => ({

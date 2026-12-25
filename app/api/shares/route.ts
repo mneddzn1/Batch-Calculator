@@ -1,5 +1,5 @@
-import { must, readJson, withUser } from '@/lib/api';
-import { parseId, parseNote, parseUsername } from '@/lib/validate';
+import { must, readJson, withUser } from '@/lib/input/api';
+import { parseId, parseNote, parseUsername } from '@/lib/input/validate';
 
 // Sends a copy of a saved recipe to another user.
 export async function POST(request: Request) {

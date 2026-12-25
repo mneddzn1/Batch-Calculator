@@ -17,7 +17,7 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 - **Saved recipes**, a **price book**, and **batch history** with real sales
 - **Stock:** leftovers from one batch come off the next shopping list
 - **Sharing** recipes by username with a short **message**, and **notifications** for price changes and sales
-- **Newsletter** for accounts with a confirmed email, and a contact section (its phone number and social links are demo ones, change them in `lib/contact.ts`)
+- **Newsletter** for accounts with a confirmed email, and a contact section (its phone number and social links are demo ones, change them in `lib/output/contact.ts`)
 - **English and Arabic**, right to left
 - **Light and dark theme**, with a button at the top
 - **Your data is yours:** the Account page has **Download my data** (one JSON file) and **Delete my account**, which works at once and cannot be undone
@@ -42,17 +42,16 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 |--------|---------------|
 | `app/` | Pages, and the back end in `app/api/` and `app/auth/` |
 | `components/` | The calculator and the other interface parts |
-| `lib/calc.js` | All the math, the same file as version 1 plus profit |
-| `lib/validate.ts` | The server's checks on everything the browser sends |
-| `lib/import/` | Reads uploaded recipe files, and the estimated prices |
-| `lib/i18n.ts` | Every text on the site, in English and Arabic |
-| `lib/motion/` | The light and the movement, see below |
-| `lib/price-alerts.ts` | Works out what a price change does to each recipe |
-| `lib/demo.ts` | The demo drinks |
-| `lib/currency.ts`, `lib/rates.ts` | Currencies and daily exchange rates |
+| `lib/input/` | What comes in: requests, logins, uploaded files, the database connection, daily exchange rates, and the checks on all of it (`validate.ts`) |
+| `lib/core/` | The thinking: all the math (`calc.js`), currencies, price alerts, the demo drinks. It depends on nothing else |
+| `lib/output/` | What goes out: every text in English and Arabic (`i18n.ts`), number formats, exports, the movement (`motion/`) |
 | `skills/` | The AI skill used for the design |
 | `supabase/migrations/` | The database structure |
-| `tests/` | Automated tests |
+| `tests/` | Automated tests, the ones for the database security are in `tests/db/` |
+| `.github/workflows/ci.yml` | Runs all of it on every push: secrets, types, tests, build, database security |
+| `CLAUDE.md`, `.claude/` | The rules and the hooks for working on this project with Claude |
+
+`tests/structure.test.ts` keeps `lib/` in order: input and output may use core, never each other.
 
 ### Database
 
@@ -76,12 +75,12 @@ The site is dark until a visitor presses the button at the top. The choice is ke
 | `app/globals.css` | The layout, and the light colours at the top |
 | `app/dark.css` | The dark colours, under the same names |
 | `app/motion.css` | The light and glow of the dark theme, and the movement both themes share |
-| `lib/motion/`, `components/Motion.tsx` | When it moves, and the light that follows the mouse in the dark theme |
-| `lib/motion/ride.ts`, `components/Ride.tsx` | The long sentence that runs sideways on the landing page. Its words are in `lib/i18n.ts` under `ride` |
+| `lib/output/motion/`, `components/Motion.tsx` | When it moves, and the light that follows the mouse in the dark theme |
+| `lib/output/motion/ride.ts`, `components/Ride.tsx` | The long sentence on the landing page. It runs sideways on a computer. On a phone it runs down and its words light up (`ride-phone.ts`). Its words are in `lib/output/i18n.ts` under `ride` |
 | `components/ThemeButton.tsx` | The button |
-| `lib/theme.ts`, `lib/theme-names.ts` | Reads the cookie, and the colour of the browser's bar on phones |
+| `lib/input/theme.ts`, `lib/core/theme-names.ts` | Reads the cookie, and the colour of the browser's bar on phones |
 
-To change a colour, change its variable, for example `--accent`, once in `globals.css` for light and once in `dark.css` for dark. If you change the colour of the top bar, change `THEME_COLOR` in `lib/theme-names.ts` too. Visitors who ask their device for less motion get both themes without movement.
+To change a colour, change its variable, for example `--accent`, once in `globals.css` for light and once in `dark.css` for dark. If you change the colour of the top bar, change `THEME_COLOR` in `lib/core/theme-names.ts` too. Visitors who ask their device for less motion get both themes without movement.
 
 ### Main API routes
 
@@ -117,7 +116,7 @@ To set up the database, run the files in `supabase/migrations/` in order, in the
 4. `20261223120000_newsletter_accounts_blocks.sql`
 5. `20261224000000_delete_account.sql` (needed for **Delete my account**)
 
-To check the security rules, run `tests/rls.sql`, `tests/rls_sharing.sql`, `tests/rls_newsletter.sql` and `tests/rls_delete.sql` there. They undo everything they do.
+To check the security rules, run `tests/db/rls.sql`, `tests/db/rls_sharing.sql`, `tests/db/rls_newsletter.sql` and `tests/db/rls_delete.sql` there. They undo everything they do.
 
 ## The emails
 

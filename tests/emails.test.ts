@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { linkPath } from '../lib/validate.ts';
+import { linkPath } from '../lib/input/validate.ts';
 
 const read = (name: string) => readFileSync(new URL(`../supabase/templates/${name}`, import.meta.url), 'utf8');
 const actions = readFileSync(new URL('../app/auth/actions.ts', import.meta.url), 'utf8');

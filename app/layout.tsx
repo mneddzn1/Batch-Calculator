@@ -17,9 +17,9 @@ import './motion.css';
 import { I18nProvider } from '@/components/I18n';
 import { Motion } from '@/components/Motion';
 import { Nav } from '@/components/Nav';
-import { getLang } from '@/lib/lang';
-import { visit } from '@/lib/supabase';
-import { getTheme, THEME_COLOR } from '@/lib/theme';
+import { getLang } from '@/lib/output/lang';
+import { visit } from '@/lib/input/supabase';
+import { getTheme, THEME_COLOR } from '@/lib/input/theme';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getLang();

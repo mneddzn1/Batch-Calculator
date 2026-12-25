@@ -1,8 +1,8 @@
 'use server';
 
-import { getLang } from '@/lib/lang';
-import { allow } from '@/lib/rate-limit';
-import { getSession } from '@/lib/supabase';
+import { getLang } from '@/lib/output/lang';
+import { allow } from '@/lib/input/rate-limit';
+import { getSession } from '@/lib/input/supabase';
 
 export type NewsletterState = { on: boolean; changed?: boolean; error?: string };
 

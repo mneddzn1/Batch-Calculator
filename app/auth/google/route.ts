@@ -1,9 +1,9 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { COOKIE_OPTIONS } from '@/lib/config';
-import { TRIP_COOKIE, TRIP_OPTIONS, readForm, readTrip, sameState, staleLoginCookies } from '@/lib/google';
-import { allow, visitorIp } from '@/lib/rate-limit';
-import { getDb } from '@/lib/supabase';
+import { COOKIE_OPTIONS } from '@/lib/input/config';
+import { TRIP_COOKIE, TRIP_OPTIONS, readForm, readTrip, sameState, staleLoginCookies } from '@/lib/input/google';
+import { allow, visitorIp } from '@/lib/input/rate-limit';
+import { getDb } from '@/lib/input/supabase';
 
 /**
  * 303 makes the browser open the next page with a GET. redirect() would answer 307 here, and the

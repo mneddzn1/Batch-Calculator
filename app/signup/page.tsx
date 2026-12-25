@@ -4,9 +4,9 @@ import { AuthForm } from '@/components/AuthForm';
 import { FastLink } from '@/components/FastLink';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
-import { getDb, isUpgraded } from '@/lib/supabase';
-import { safePath } from '@/lib/validate';
+import { getLang } from '@/lib/output/lang';
+import { getDb, isUpgraded } from '@/lib/input/supabase';
+import { safePath } from '@/lib/input/validate';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.signUp });
 

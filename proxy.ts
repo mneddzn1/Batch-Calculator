@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
-import { COOKIE_OPTIONS, supabaseConfig } from './lib/config';
+import { COOKIE_OPTIONS, supabaseConfig } from './lib/input/config';
 
 /** Tells the browser what this site may load. Only scripts with this visit's secret number can run. */
 function contentPolicy(nonce: string) {

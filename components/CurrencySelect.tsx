@@ -1,6 +1,6 @@
 'use client';
 
-import { CURRENCIES, currencyName } from '@/lib/currency';
+import { CURRENCIES, currencyName } from '@/lib/core/currency';
 import { useI18n } from './I18n';
 
 const COMMON = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR'];

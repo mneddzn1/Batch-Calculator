@@ -1,6 +1,6 @@
 'use client';
 
-import type { Item } from '@/lib/types';
+import type { Item } from '@/lib/core/types';
 import { useI18n } from './I18n';
 import { UnitSelect } from './UnitSelect';
 

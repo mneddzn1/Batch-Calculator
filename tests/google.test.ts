@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { TRIP_COOKIE, TRIP_OPTIONS, googleAddress, newTrip, packTrip, readForm, readTrip, sameState, staleLoginCookies } from '../lib/google.ts';
+import { TRIP_COOKIE, TRIP_OPTIONS, googleAddress, newTrip, packTrip, readForm, readTrip, sameState, staleLoginCookies } from '../lib/input/google.ts';
 
 const SITE = 'https://cr8-two.vercel.app';
 const post = (body: BodyInit, type = 'application/x-www-form-urlencoded') =>

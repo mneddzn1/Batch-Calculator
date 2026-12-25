@@ -3,7 +3,7 @@
  
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const calc = require('../lib/calc.js');
+const calc = require('../lib/core/calc.js');
  
 test('toBase converts mg and kg to grams, L to ml, keeps pieces', () => {
   assert.deepEqual(calc.toBase(150, 'mg'), { amount: 0.15, unit: 'g' });

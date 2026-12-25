@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import calc from '../lib/calc.js';
-import { BACKUP_RATES } from '../lib/currency.ts';
-import { firstDemo, translateDemo } from '../lib/demo.ts';
-import { toCsv } from '../lib/export.ts';
-import { money, percent, quantity } from '../lib/format.ts';
-import { dictionaries, errorText } from '../lib/i18n.ts';
-import { findPriceAlerts } from '../lib/price-alerts.ts';
-import { calculateRow, InputError, parseBatch, parseRecipe, parseSold, parseStock, parseUsername } from '../lib/validate.ts';
+import calc from '../lib/core/calc.js';
+import { BACKUP_RATES } from '../lib/core/currency.ts';
+import { firstDemo, translateDemo } from '../lib/core/demo.ts';
+import { toCsv } from '../lib/output/export.ts';
+import { money, percent, quantity } from '../lib/output/format.ts';
+import { dictionaries, errorText } from '../lib/output/i18n.ts';
+import { findPriceAlerts } from '../lib/core/price-alerts.ts';
+import { calculateRow } from '../lib/core/rows.ts';
+import { InputError, parseBatch, parseRecipe, parseSold, parseStock, parseUsername } from '../lib/input/validate.ts';
 
 const sugar = { name: 'Sugar', amount: 30, unit: 'g', packSize: 1, packUnit: 'kg', packPrice: 35 };
 

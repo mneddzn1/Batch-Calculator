@@ -2,8 +2,8 @@
 
 import { useState, type MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/client';
-import { focusFirst } from '@/lib/focus';
+import { api } from '@/lib/output/client';
+import { focusFirst } from '@/lib/output/focus';
 import { useI18n } from './I18n';
 
 /** Asks for a second press before deleting, so one wrong tap never loses data. */

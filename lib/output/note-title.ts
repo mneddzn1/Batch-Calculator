@@ -1,7 +1,7 @@
 import { money, percent } from './format.ts';
 import { dictionaries, type Lang } from './i18n.ts';
-import type { PriceAlert } from './price-alerts.ts';
-import type { Notification } from './types.ts';
+import type { PriceAlert } from '../core/price-alerts.ts';
+import type { Notification } from '../core/types.ts';
 
 /** One line that says what a message or notification is about. */
 export function noteTitle({ type, data }: Pick<Notification, 'type' | 'data'>, lang: Lang): string {

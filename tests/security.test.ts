@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { strToU8, zipSync } from 'fflate';
-import { InputError } from '../lib/errors.ts';
-import { dictionaries } from '../lib/i18n.ts';
-import { parseRecipeRows } from '../lib/import/parse-recipe.ts';
-import { limit, parseText, readFile } from '../lib/import/read-file.ts';
-import { parseBatch, parseId, parseNote, parsePrices, parseRecipe, parseUsername, safePath } from '../lib/validate.ts';
-import { RollingLimit } from '../lib/rolling-limit.ts';
-import { firstDemo } from '../lib/demo.ts';
+import { InputError } from '../lib/core/errors.ts';
+import { dictionaries } from '../lib/output/i18n.ts';
+import { parseRecipeRows } from '../lib/input/import/parse-recipe.ts';
+import { limit, parseText, readFile } from '../lib/input/import/read-file.ts';
+import { parseBatch, parseId, parseNote, parsePrices, parseRecipe, parseUsername, safePath } from '../lib/input/validate.ts';
+import { RollingLimit } from '../lib/core/rolling-limit.ts';
+import { firstDemo } from '../lib/core/demo.ts';
 
 // Files and text made to break the site. Each must be refused or read quickly.
 const words = dictionaries.en.words;

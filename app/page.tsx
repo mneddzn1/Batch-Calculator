@@ -8,12 +8,12 @@ import { FastLink } from '@/components/FastLink';
 import { Ride } from '@/components/Ride';
 import { ScrollEffects } from '@/components/ScrollEffects';
 import { Wordmark } from '@/components/Wordmark';
-import calc from '@/lib/calc.js';
-import { firstDemo } from '@/lib/demo';
-import { money, percent, quantity } from '@/lib/format';
-import type { Dict, Lang } from '@/lib/i18n';
-import { getLang } from '@/lib/lang';
-import { isSubscribed, visit } from '@/lib/supabase';
+import calc from '@/lib/core/calc.js';
+import { firstDemo } from '@/lib/core/demo';
+import { money, percent, quantity } from '@/lib/output/format';
+import type { Dict, Lang } from '@/lib/output/i18n';
+import { getLang } from '@/lib/output/lang';
+import { isSubscribed, visit } from '@/lib/input/supabase';
 
 /** Real numbers for the hero animation, from the same math and demo as the calculator. */
 function example(lang: Lang, t: Dict) {

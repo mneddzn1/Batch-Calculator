@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { DeleteAccount } from '@/components/DeleteAccount';
 import { FastLink } from '@/components/FastLink';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
-import { requireUser } from '@/lib/require-user';
+import { getLang } from '@/lib/output/lang';
+import { requireUser } from '@/lib/input/require-user';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.account.del });
 

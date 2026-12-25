@@ -1,4 +1,4 @@
-import type { Draft } from './types.ts';
+import type { Draft } from '../core/types.ts';
 
 /** Quotes a CSV cell. Text that a spreadsheet would run as a formula is made harmless. */
 const cell = (v: string) => {

@@ -1,6 +1,6 @@
 import currencies from './currencies.json' with { type: 'json' };
 import backup from './rates-backup.json' with { type: 'json' };
-import type { Lang } from './i18n.ts';
+import type { Lang } from './lang-names.ts';
 import type { Draft } from './types.ts';
 
 /** How much of each currency one US dollar buys. */

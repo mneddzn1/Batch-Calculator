@@ -1,4 +1,4 @@
-import type { Lang } from './i18n.ts';
+import type { Lang } from './lang-names.ts';
 import type { Draft, Item } from './types.ts';
 
 // Demo recipes for showing the app quickly. Amounts are realistic for each

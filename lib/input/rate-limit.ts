@@ -1,6 +1,6 @@
 import 'server-only';
 import { headers } from 'next/headers';
-import { RollingLimit } from './rolling-limit';
+import { RollingLimit } from '../core/rolling-limit';
 
 // Slows down anyone who tries something too often, such as guessing passwords.
 // Counts live in memory, so each server counts for itself. Supabase has its own

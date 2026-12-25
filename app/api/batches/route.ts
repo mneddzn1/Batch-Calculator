@@ -1,7 +1,7 @@
-import { must, readJson, withUser } from '@/lib/api';
-import { isUpgraded } from '@/lib/supabase';
-import type { StockItem } from '@/lib/types';
-import { parseBatch } from '@/lib/validate';
+import { must, readJson, withUser } from '@/lib/input/api';
+import { isUpgraded } from '@/lib/input/supabase';
+import type { StockItem } from '@/lib/core/types';
+import { parseBatch } from '@/lib/input/validate';
 
 export async function POST(request: Request) {
   return withUser(async ({ db }) => {

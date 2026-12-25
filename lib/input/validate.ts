@@ -1,6 +1,7 @@
-import calc from './calc.js';
-import { InputError } from './errors.ts';
-import type { Draft, StockItem, Unit } from './types.ts';
+import calc from '../core/calc.js';
+import { InputError } from '../core/errors.ts';
+import { calculateRow, type ItemRow, type PriceRow, type RecipeRow } from '../core/rows.ts';
+import type { StockItem, Unit } from '../core/types.ts';
 
 // The server never trusts the browser: everything is checked again here
 // before it reaches the database.
@@ -40,15 +41,6 @@ function unit(value: unknown): Unit {
   if (!calc.UNITS.includes(value as Unit)) throw bad('unit', 'Unknown unit');
   return value as Unit;
 }
-
-export type RecipeRow = {
-  name: string; bottles: number; bottle_ml: number; overage_pct: number; currency: string; selling_price: number | null;
-  /** Missing until the second database update is installed. */
-  energy_cost?: number; delivery_cost?: number; labor_cost?: number;
-};
-export type ItemRow = {
-  name: string; amount: number | null; unit: Unit; pack_size: number | null; pack_unit: Unit; pack_price: number | null; estimated?: boolean;
-};
 
 export function parseRecipe(body: unknown): { recipe: RecipeRow; items: ItemRow[] } {
   const b = record(body);
@@ -91,23 +83,6 @@ export function parseRecipe(body: unknown): { recipe: RecipeRow; items: ItemRow[
   };
 }
 
-/** Runs the calculator on saved database rows. */
-export function calculateRow(recipe: RecipeRow, items: ItemRow[], stock: StockItem[] = []) {
-  const result = calc.calculateBatch({
-    bottles: recipe.bottles, bottleMl: recipe.bottle_ml, overagePct: recipe.overage_pct, stock,
-    otherCosts: (recipe.energy_cost ?? 0) + (recipe.delivery_cost ?? 0) + (recipe.labor_cost ?? 0),
-    ingredients: items.map((i) => ({
-      name: i.name, amount: i.amount, unit: i.unit,
-      packSize: i.pack_size, packUnit: i.pack_unit, packPrice: i.pack_price,
-    })),
-  });
-  const profit = calc.calculateProfit({
-    costPerBottle: result.costPerBottleExact, sellingPrice: recipe.selling_price,
-    bottles: result.bottles, spend: result.spend + result.otherCosts,
-  });
-  return { result, profit };
-}
-
 /** Works out the batch on the server, so saved history always matches the real math. */
 export function parseBatch(body: unknown, stock: StockItem[] = []) {
   const { recipe, items } = parseRecipe(body);
@@ -140,10 +115,6 @@ export function parseBatch(body: unknown, stock: StockItem[] = []) {
     },
   };
 }
-
-export type PriceRow = {
-  name: string; pack_size: number; pack_unit: Unit; pack_price: number; currency: string; updated_at: string;
-};
 
 export function parsePrices(body: unknown): PriceRow[] {
   const list = record(body).prices;
@@ -215,20 +186,4 @@ export function safePath(value: unknown, fallback = '/'): string {
 export function linkPath(value: string | null): string {
   if (!value?.startsWith('https://')) return safePath(value);
   try { return safePath(new URL(value).searchParams.get('next')); } catch { return '/'; }
-}
-
-/** Turns saved database rows back into form values. */
-export function toDraft(recipe: RecipeRow & { id: string | null }, items: ItemRow[]): Draft {
-  const s = (n: number | null) => (n === null ? '' : String(n));
-  const cost = (n: number | undefined) => (n ? String(n) : '');
-  return {
-    recipeId: recipe.id, name: recipe.name, bottles: s(recipe.bottles), bottleMl: s(recipe.bottle_ml),
-    overage: s(recipe.overage_pct), currency: recipe.currency, sellingPrice: s(recipe.selling_price),
-    energyCost: cost(recipe.energy_cost), deliveryCost: cost(recipe.delivery_cost), laborCost: cost(recipe.labor_cost),
-    ingredients: items.map((i) => ({
-      name: i.name, amount: s(i.amount), unit: i.unit,
-      packSize: s(i.pack_size), packUnit: i.pack_unit, packPrice: s(i.pack_price),
-      ...(i.estimated ? { estimated: true } : {}),
-    })),
-  };
 }

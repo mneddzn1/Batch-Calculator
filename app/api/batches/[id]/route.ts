@@ -1,6 +1,6 @@
-import { must, notFound, readJson, withUser } from '@/lib/api';
-import { isUpgraded } from '@/lib/supabase';
-import { parseId, parseSold } from '@/lib/validate';
+import { must, notFound, readJson, withUser } from '@/lib/input/api';
+import { isUpgraded } from '@/lib/input/supabase';
+import { parseId, parseSold } from '@/lib/input/validate';
 
 type Context = { params: Promise<{ id: string }> };
 

@@ -1,4 +1,4 @@
-import { InputError } from '../errors.ts';
+import { InputError } from '../../core/errors.ts';
 import { readOffice } from './office.ts';
 
 // Runs in the visitor's own browser. Our server never opens an uploaded file,

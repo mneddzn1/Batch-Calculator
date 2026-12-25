@@ -4,9 +4,9 @@
  * the whole sentence, its letters (they stand up from the floor as they come in), and a line
  * that waves along under the words, goes behind each small text on one side and comes out on
  * the other. Everything is counted from the side where reading starts, so Arabic is the same
- * ride in the mirror. Same condition as "The ride" in landing.css.
+ * ride in the mirror. Same condition as "The ride" in landing.css. Phones have ride-phone.ts.
  */
-const CAN_RIDE = '(prefers-reduced-motion: no-preference) and (min-height: 500px)';
+const CAN_RIDE = '(prefers-reduced-motion: no-preference) and (min-height: 500px) and (min-width: 721px) and (min-device-width: 601px)';
 const SPEED = 0.72; // how much you scroll for one pixel sideways
 const POINTS = 2400;
 const HOLD = 0.96; // the ride is over a little before the section ends, so the last box stands still

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { api, ApiError } from '@/lib/client';
+import { api, ApiError } from '@/lib/output/client';
 import { FastLink } from './FastLink';
 import { useI18n } from './I18n';
 

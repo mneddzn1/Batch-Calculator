@@ -1,5 +1,5 @@
-import { must, readJson, withUser } from '@/lib/api';
-import { parseId } from '@/lib/validate';
+import { must, readJson, withUser } from '@/lib/input/api';
+import { parseId } from '@/lib/input/validate';
 
 // Blocks whoever sent me this recipe. The database looks up the sender itself.
 export async function POST(request: Request) {

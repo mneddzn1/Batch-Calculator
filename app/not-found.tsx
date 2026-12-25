@@ -1,6 +1,6 @@
 import { FastLink } from '@/components/FastLink';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
+import { getLang } from '@/lib/output/lang';
 
 export default async function NotFound() {
   const { t } = await getLang();

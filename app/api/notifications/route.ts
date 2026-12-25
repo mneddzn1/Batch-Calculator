@@ -1,6 +1,6 @@
-import { must, withUser } from '@/lib/api';
-import { InputError } from '@/lib/errors';
-import type { Notification } from '@/lib/types';
+import { must, withUser } from '@/lib/input/api';
+import { InputError } from '@/lib/core/errors';
+import type { Notification } from '@/lib/core/types';
 
 // Messages are recipes from friends. Notifications are news about your own prices and sales.
 const KINDS: Record<string, string[]> = { messages: ['share'], notifications: ['price', 'sold'] };

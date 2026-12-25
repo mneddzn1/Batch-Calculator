@@ -2,8 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { startLight } from '@/lib/motion/light';
-import { startMoves } from '@/lib/motion/moves';
+import { startLight } from '@/lib/output/motion/light';
+import { startMoves } from '@/lib/output/motion/moves';
 
 /** Starts the movement of both themes. Only decoration: without it every page simply stands there, finished. */
 export function Motion() {

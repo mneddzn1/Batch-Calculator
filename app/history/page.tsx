@@ -3,11 +3,11 @@ import { DeleteButton } from '@/components/DeleteButton';
 import { FastLink } from '@/components/FastLink';
 import { PageShell } from '@/components/PageShell';
 import { SoldForm } from '@/components/SoldForm';
-import { must } from '@/lib/api';
-import { date, fmt, money, packs, percent } from '@/lib/format';
-import { getLang } from '@/lib/lang';
-import { requireUser } from '@/lib/require-user';
-import type { Batch } from '@/lib/types';
+import { must } from '@/lib/input/api';
+import { date, fmt, money, packs, percent } from '@/lib/output/format';
+import { getLang } from '@/lib/output/lang';
+import { requireUser } from '@/lib/input/require-user';
+import type { Batch } from '@/lib/core/types';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.history });
 

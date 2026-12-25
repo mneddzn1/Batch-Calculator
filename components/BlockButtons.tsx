@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/client';
-import { focusFirst, focusOnShow } from '@/lib/focus';
+import { api } from '@/lib/output/client';
+import { focusFirst, focusOnShow } from '@/lib/output/focus';
 import { useI18n } from './I18n';
 
 /** Stops messages from the person who sent this one. Asks for a second press first. */

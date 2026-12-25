@@ -1,7 +1,7 @@
 import calc from './calc.js';
 import { canConvert, convertPrice, type Rates } from './currency.ts';
 import type { Price } from './types.ts';
-import { calculateRow, type ItemRow, type PriceRow, type RecipeRow } from './validate.ts';
+import { calculateRow, type ItemRow, type PriceRow, type RecipeRow } from './rows.ts';
 
 type SavedPrice = Omit<Price, 'id'>;
 export type SavedRecipe = RecipeRow & { id: string; items: ItemRow[] };

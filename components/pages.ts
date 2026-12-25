@@ -1,4 +1,4 @@
-import type { Dict } from '@/lib/i18n';
+import type { Dict } from '@/lib/output/i18n';
 
 export type Unread = { messages: number; notifications: number };
 export type PageLink = { id: string; href: string; label: string; says: string; icon: string; count: number; phone: boolean };

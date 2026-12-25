@@ -1,7 +1,7 @@
 'use client';
 
-import calc from '@/lib/calc.js';
-import type { Unit } from '@/lib/types';
+import calc from '@/lib/core/calc.js';
+import type { Unit } from '@/lib/core/types';
 import { useI18n } from './I18n';
 
 export function UnitSelect({ id, value, onChange, label }: { id: string; value: Unit; onChange: (u: Unit) => void; label?: string }) {

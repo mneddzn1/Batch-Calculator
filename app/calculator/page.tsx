@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { Calculator } from '@/components/Calculator';
 import { ScrollEffects } from '@/components/ScrollEffects';
-import { getLang } from '@/lib/lang';
-import { getRates } from '@/lib/rates';
-import { visit } from '@/lib/supabase';
-import type { StockItem } from '@/lib/types';
+import { getLang } from '@/lib/output/lang';
+import { getRates } from '@/lib/input/rates';
+import { visit } from '@/lib/input/supabase';
+import type { StockItem } from '@/lib/core/types';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getLang();

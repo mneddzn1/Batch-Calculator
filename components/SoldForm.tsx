@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/client';
+import { api } from '@/lib/output/client';
 import { useI18n } from './I18n';
 
 /** How many bottles of a batch were really sold. */

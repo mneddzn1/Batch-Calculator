@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState, type CSSProperties } from 'react';
-import calc from '@/lib/calc.js';
-import { firstDemo } from '@/lib/demo';
+import calc from '@/lib/core/calc.js';
+import { firstDemo } from '@/lib/core/demo';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
 import { Pour } from './Pour';

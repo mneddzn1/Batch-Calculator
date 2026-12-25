@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { sendReset } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
+import { getLang } from '@/lib/output/lang';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.auth.forgot });
 

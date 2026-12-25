@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 import type { EmailOtpType } from '@supabase/supabase-js';
-import { allow, visitorIp } from '@/lib/rate-limit';
-import { getDb } from '@/lib/supabase';
-import { linkPath } from '@/lib/validate';
+import { allow, visitorIp } from '@/lib/input/rate-limit';
+import { getDb } from '@/lib/input/supabase';
+import { linkPath } from '@/lib/input/validate';
 
 // Email links land here (confirm account, reset password).
 export async function GET(request: Request) {

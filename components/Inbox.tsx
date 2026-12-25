@@ -1,10 +1,10 @@
-import { must } from '@/lib/api';
-import { date } from '@/lib/format';
-import { getLang } from '@/lib/lang';
-import { noteTitle, soldText } from '@/lib/note-title';
-import type { PriceAlert } from '@/lib/price-alerts';
-import { getUsername, requireUser } from '@/lib/require-user';
-import type { Notification } from '@/lib/types';
+import { must } from '@/lib/input/api';
+import { date } from '@/lib/output/format';
+import { getLang } from '@/lib/output/lang';
+import { noteTitle, soldText } from '@/lib/output/note-title';
+import type { PriceAlert } from '@/lib/core/price-alerts';
+import { getUsername, requireUser } from '@/lib/input/require-user';
+import type { Notification } from '@/lib/core/types';
 import { DeleteButton } from './DeleteButton';
 import { FastLink } from './FastLink';
 import { MarkRead, PriceDetails, ShareActions } from './NotificationCards';

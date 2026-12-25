@@ -1,5 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate';
-import { InputError } from '../errors.ts';
+import { InputError } from '../../core/errors.ts';
 
 // Reads Excel and Word files without any outside parser. Both are zip files with
 // XML inside. Every step has a limit, so a hostile file is refused, not obeyed.

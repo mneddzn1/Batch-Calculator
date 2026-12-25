@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { THEME_COLOR, THEME_COOKIE, type Theme } from '@/lib/theme-names';
+import { THEME_COLOR, THEME_COOKIE, type Theme } from '@/lib/core/theme-names';
 import { useI18n } from './I18n';
 
 let wanted: Theme | undefined; // chosen, but not painted yet

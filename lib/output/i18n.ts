@@ -1,8 +1,8 @@
 // Every word on the site, in English and Arabic. The Arabic is written as Arabic,
 // not translated word by word.
-export type Lang = 'en' | 'ar';
-export const LANG_COOKIE = 'lang';
-export const toLang = (v: unknown): Lang => (v === 'ar' ? 'ar' : 'en');
+import type { Lang } from '../core/lang-names.ts';
+
+export { LANG_COOKIE, toLang, type Lang } from '../core/lang-names.ts';
 
 type P = Record<string, string | number>;
 

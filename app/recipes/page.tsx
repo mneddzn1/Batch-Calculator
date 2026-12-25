@@ -3,11 +3,11 @@ import { DeleteButton } from '@/components/DeleteButton';
 import { FastLink } from '@/components/FastLink';
 import { PageShell } from '@/components/PageShell';
 import { ShareButton } from '@/components/ShareButton';
-import { must } from '@/lib/api';
-import { date, money, packs } from '@/lib/format';
-import { getLang } from '@/lib/lang';
-import { getUsername, requireUser } from '@/lib/require-user';
-import type { RecipeSummary } from '@/lib/types';
+import { must } from '@/lib/input/api';
+import { date, money, packs } from '@/lib/output/format';
+import { getLang } from '@/lib/output/lang';
+import { getUsername, requireUser } from '@/lib/input/require-user';
+import type { RecipeSummary } from '@/lib/core/types';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.recipes });
 

@@ -1,7 +1,8 @@
-import { must, notFound, withUser } from '@/lib/api';
-import { newItemPrice, type PriceAlert } from '@/lib/price-alerts';
-import { getRates } from '@/lib/rates';
-import { parseId, type ItemRow } from '@/lib/validate';
+import { must, notFound, withUser } from '@/lib/input/api';
+import { newItemPrice, type PriceAlert } from '@/lib/core/price-alerts';
+import { getRates } from '@/lib/input/rates';
+import type { ItemRow } from '@/lib/core/rows';
+import { parseId } from '@/lib/input/validate';
 
 type Context = { params: Promise<{ id: string }> };
 

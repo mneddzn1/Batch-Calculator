@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
-import { allow } from '@/lib/rate-limit';
-import { getSession } from '@/lib/supabase';
+import { allow } from '@/lib/input/rate-limit';
+import { getSession } from '@/lib/input/supabase';
 
 const PAGE = 500; // the database never gives more than 1000 rows at once
 

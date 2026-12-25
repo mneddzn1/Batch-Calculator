@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AuthState, Field } from '@/app/auth/actions';
-import { focusOnShow } from '@/lib/focus';
+import { focusOnShow } from '@/lib/output/focus';
 import { FastLink } from './FastLink';
 import { useI18n } from './I18n';
 import { Resend } from './Resend';

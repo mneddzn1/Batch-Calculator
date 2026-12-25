@@ -1,4 +1,4 @@
-import { currencyShort, decimals } from './currency.ts';
+import { currencyShort, decimals } from '../core/currency.ts';
 import { dictionaries, type Lang } from './i18n.ts';
 
 /** Keeps a number reading left to right inside an Arabic sentence. */

@@ -3,10 +3,10 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
-import { COOKIE_OPTIONS, supabaseConfig } from '@/lib/config';
-import { getLang } from '@/lib/lang';
-import { allow, visitorIp } from '@/lib/rate-limit';
-import { getSession } from '@/lib/supabase';
+import { COOKIE_OPTIONS, supabaseConfig } from '@/lib/input/config';
+import { getLang } from '@/lib/output/lang';
+import { allow, visitorIp } from '@/lib/input/rate-limit';
+import { getSession } from '@/lib/input/supabase';
 
 export type DeleteState = { error?: string; email?: string };
 

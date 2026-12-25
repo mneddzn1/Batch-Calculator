@@ -1,7 +1,7 @@
 import { googleSignIn } from '@/app/auth/actions';
-import { supabaseConfig } from '@/lib/config';
-import { GOOGLE_LOGO } from '@/lib/google-logo';
-import { getLang } from '@/lib/lang';
+import { supabaseConfig } from '@/lib/input/config';
+import { GOOGLE_LOGO } from '@/lib/output/google-logo';
+import { getLang } from '@/lib/output/lang';
 
 /** Is Google sign-in switched on in Supabase? The button appears by itself once it is. */
 async function googleIsOn() {

@@ -1,6 +1,6 @@
-import calc from '../calc.js';
-import { canConvert, convertPrice, type Rates } from '../currency.ts';
-import type { Item, Price } from '../types.ts';
+import calc from '../../core/calc.js';
+import { canConvert, convertPrice, type Rates } from '../../core/currency.ts';
+import type { Item, Price } from '../../core/types.ts';
 import { lookUp } from './catalog.ts';
 
 const base = (unit: string) => calc.toBase(1, unit).unit;

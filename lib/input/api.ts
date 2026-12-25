@@ -1,6 +1,6 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { InputError } from './errors';
+import { InputError } from '../core/errors';
 import { allow } from './rate-limit';
 import { getSession } from './supabase';
 

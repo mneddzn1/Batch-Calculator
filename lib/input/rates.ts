@@ -1,5 +1,5 @@
 import 'server-only';
-import { BACKUP_RATES, CURRENCIES, type Rates } from './currency';
+import { BACKUP_RATES, CURRENCIES, type Rates } from '../core/currency';
 
 // Free daily rates (public domain): https://github.com/fawazahmed0/exchange-api
 const SOURCES = [

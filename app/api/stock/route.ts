@@ -1,5 +1,5 @@
-import { must, readJson, withUser } from '@/lib/api';
-import { parseStock } from '@/lib/validate';
+import { must, readJson, withUser } from '@/lib/input/api';
+import { parseStock } from '@/lib/input/validate';
 
 // Sets how much of an item is in stock. Saving the same item again corrects it.
 export async function POST(request: Request) {

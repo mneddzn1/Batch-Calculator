@@ -2,18 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import calc from '@/lib/calc.js';
-import { api, ApiError } from '@/lib/client';
-import { canConvert, convertDraft, convertPrice, decimals, type Rates } from '@/lib/currency';
-import { firstDemo, randomDemo, translateDemo } from '@/lib/demo';
-import { downloadRecipe } from '@/lib/export';
-import type { Dict } from '@/lib/i18n';
-import type { Draft, Item, Price, StockItem } from '@/lib/types';
+import calc from '@/lib/core/calc.js';
+import { api, ApiError } from '@/lib/output/client';
+import { canConvert, convertDraft, convertPrice, decimals, type Rates } from '@/lib/core/currency';
+import { firstDemo, randomDemo, translateDemo } from '@/lib/core/demo';
+import { downloadRecipe } from '@/lib/output/export';
+import type { Dict } from '@/lib/output/i18n';
+import type { Draft, Item, Price, StockItem } from '@/lib/core/types';
 import { CurrencySelect } from './CurrencySelect';
 import { FastLink } from './FastLink';
 import { Heading } from './Heading';
 import { useI18n } from './I18n';
-import { focusFirst } from '@/lib/focus';
+import { focusFirst } from '@/lib/output/focus';
 import { ItemRow } from './ItemRow';
 import { Pour } from './Pour';
 import { Roll } from './Roll';
@@ -168,11 +168,11 @@ export function Calculator({ signedIn, rates, stock }: { signedIn: boolean; rate
     try {
       if (file.size > 3 * 1024 * 1024) throw new ApiError('fileBig', 'Too big');
       // The file is read here, in this browser. It is never sent to the server.
-      const { importRecipe } = await import('@/lib/import');
+      const { importRecipe } = await import('@/lib/input/import');
       const book = signedIn ? await api<{ prices: Price[] }>('/api/prices').then((r) => r.prices).catch(() => []) : [];
       const currency = draft.currency.trim();
       const { draft: next, notes } = await importRecipe({
-        bytes: new Uint8Array(await file.arrayBuffer()), fileName: file.name.slice(0, 120), lang, rates, book,
+        bytes: new Uint8Array(await file.arrayBuffer()), fileName: file.name.slice(0, 120), words: t.words, rates, book,
         currency: rates.rates[currency] ? currency : 'EGP',
       });
       replace(next, false, [c.imported(next.name, next.ingredients.length), ...notes.map((n) => c.notes[n.code]?.(n) ?? '').filter(Boolean)]);

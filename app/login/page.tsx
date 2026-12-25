@@ -6,8 +6,8 @@ import { ForgetList } from '@/components/DeleteAccount';
 import { FastLink } from '@/components/FastLink';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
-import { safePath } from '@/lib/validate';
+import { getLang } from '@/lib/output/lang';
+import { safePath } from '@/lib/input/validate';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.auth.logIn });
 

@@ -3,12 +3,12 @@
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { AuthError } from '@supabase/supabase-js';
-import { TRIP_COOKIE, TRIP_OPTIONS, googleAddress, newTrip, packTrip } from '@/lib/google';
-import { errorText } from '@/lib/i18n';
-import { getLang } from '@/lib/lang';
-import { allow, visitorIp } from '@/lib/rate-limit';
-import { getDb, getSession, isUpgraded } from '@/lib/supabase';
-import { parseUsername, safePath } from '@/lib/validate';
+import { TRIP_COOKIE, TRIP_OPTIONS, googleAddress, newTrip, packTrip } from '@/lib/input/google';
+import { errorText } from '@/lib/output/i18n';
+import { getLang } from '@/lib/output/lang';
+import { allow, visitorIp } from '@/lib/input/rate-limit';
+import { getDb, getSession, isUpgraded } from '@/lib/input/supabase';
+import { parseUsername, safePath } from '@/lib/input/validate';
 
 export type MailKind = 'signup' | 'reset';
 /** Which box an error is about, so screen readers can say it. */

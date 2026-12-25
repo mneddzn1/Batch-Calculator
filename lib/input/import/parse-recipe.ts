@@ -1,5 +1,5 @@
-import calc from '../calc.js';
-import type { Draft, Item, Unit } from '../types.ts';
+import calc from '../../core/calc.js';
+import type { Draft, Item, Unit } from '../../core/types.ts';
 import { isPackaging, isWater, lookUp } from './catalog.ts';
 import { limit } from './read-file.ts';
 

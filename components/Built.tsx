@@ -1,4 +1,4 @@
-import type { Dict } from '@/lib/i18n';
+import type { Dict } from '@/lib/output/i18n';
 import { Heading } from './Heading';
 import { Pour } from './Pour';
 

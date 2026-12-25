@@ -1,4 +1,4 @@
-import type { Unit } from '../types.ts';
+import type { Unit } from '../../core/types.ts';
 
 // Rough small-shop prices in Egypt, in EGP. They are estimates to start from,
 // never quotes, and the app marks every price that comes from here as estimated.

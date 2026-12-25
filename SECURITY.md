@@ -5,8 +5,8 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 | Threat | What stops it | Tested in |
 |--------|---------------|-----------|
 | SQL injection | Values are never joined into SQL. Every input is checked by type first. | `tests/security.test.ts` |
-| Reading other people's data | Row level security in the database itself, so even a bug in the app cannot leak it | `tests/rls.sql`, `tests/rls_sharing.sql` |
-| Stolen emails and passwords | They live in Supabase's own area, which the app cannot read. Passwords are stored as bcrypt hashes. | `tests/rls.sql` |
+| Reading other people's data | Row level security in the database itself, so even a bug in the app cannot leak it | `tests/db/rls.sql`, `tests/db/rls_sharing.sql` |
+| Stolen emails and passwords | They live in Supabase's own area, which the app cannot read. Passwords are stored as bcrypt hashes. | `tests/db/rls.sql` |
 | Password guessing | 10 tries per email and 30 per address every 10 minutes | by hand |
 | Zip, XML, Excel and PDF bombs | Files are opened in the uploader's own browser and never reach the server. Every step also has a size limit. | `tests/security.test.ts` |
 | Harmful scripts (XSS) | React shows text as text. A strict content policy blocks any script that is not ours. | by hand |
@@ -17,16 +17,16 @@ No website can promise to be impossible to hack. These are the walls BATCH has, 
 | Finding out who has an account | Login, sign-up and email forms give the same answer, after the same waiting time, whether or not an address has an account. Failed emails are only written in the server log. | by hand |
 | Look-alike usernames (Unicode) | Only `a-z`, `0-9` and `_`, checked in the app and again in the database | `tests/security.test.ts` |
 | Faked visitor address | Read from the one header Vercel always overwrites | code review |
-| Signing up someone else for the newsletter | Only a logged-in account can subscribe, only with its own confirmed email, and it can leave with one press. Nobody can read the list. **This needs "Confirm email" to be on in Supabase.** | `tests/rls_newsletter.sql` |
-| Unwanted messages | 30 a day per sender, and anyone can block a sender. A block follows the account, not the username. | `tests/rls_newsletter.sql` |
+| Signing up someone else for the newsletter | Only a logged-in account can subscribe, only with its own confirmed email, and it can leave with one press. Nobody can read the list. **This needs "Confirm email" to be on in Supabase.** | `tests/db/rls_newsletter.sql` |
+| Unwanted messages | 30 a day per sender, and anyone can block a sender. A block follows the account, not the username. | `tests/db/rls_newsletter.sql` |
 | Trying confirmation links or password changes again and again | 20 links per address every 10 minutes, 5 password changes an hour | by hand |
-| Filling the database | Limits per account in the database, and per minute in the app. Nothing here can cost money: the app calls no paid service. | `tests/rls_sharing.sql` |
+| Filling the database | Limits per account in the database, and per minute in the app. Nothing here can cost money: the app calls no paid service. | `tests/db/rls_sharing.sql` |
 
 ## Rules for anyone changing this code
 
 - Never put the Supabase secret key in this project. It is not needed.
 - Every new table needs `enable row level security`, a policy, and a test.
-- Check every input in `lib/validate.ts` before it reaches the database.
+- Check every input in `lib/input/validate.ts` before it reaches the database.
 - Run `npm audit` and `npm test` before every release.
 
 ## Known limits

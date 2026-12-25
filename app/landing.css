@@ -72,7 +72,8 @@ html[lang='ar'] .unlock h3 { font-size: 32px; line-height: 1.45; }
 .perks b, .perks small { display: block; line-height: 1.4; }
 .perks small { font-size: 14px; color: var(--muted); }
 
-@media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (scripting: enabled) {
+/* Computers and tablets: the sentence runs sideways */
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (scripting: enabled) and (min-width: 721px) and (min-device-width: 601px) {
   /* ride.ts sets the exact height. This one is close, so little moves when it does. */
   .ride { --u: calc(18 * var(--vh)); height: calc(var(--vh) * 1150); }
   html[lang='ar'] .ride { --u: calc(16 * var(--vh)); height: calc(var(--vh) * 900); }
@@ -94,6 +95,8 @@ html[lang='ar'] .unlock h3 { font-size: 32px; line-height: 1.45; }
   [data-ride] .ride-line { opacity: 1; }
   [dir='rtl'] .ride-line { transform: scaleX(-1); }
   .ride-line svg { display: block; width: 100%; height: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .ride-line path { fill: none; stroke: var(--lemon); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .ride-head { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--tip); box-shadow: 0 0 5px 1px var(--tip-glow), 0 0 12px 3px var(--tip-glow); }
   /* The shapes are alive, but only while you can see them */
@@ -102,8 +105,8 @@ html[lang='ar'] .unlock h3 { font-size: 32px; line-height: 1.45; }
   /* The line reaches the last box: its perks switch on one by one */
   .unlock::before { content: ''; position: absolute; inset-inline-start: -1px; top: 50%; width: 3px; height: 0; background: var(--lemon); transition: height .5s cubic-bezier(.2, .8, .2, 1), top .5s cubic-bezier(.2, .8, .2, 1); }
   .unlock.on::before { top: 0; height: 100%; }
-  [data-ride] .perks li { opacity: .42; transition: opacity .35s calc(.1s + var(--n) * 90ms); }
-  [data-ride] .on .perks li { opacity: 1; }
+  :is([data-ride], [data-fall]) .perks li { opacity: .42; transition: opacity .35s calc(.1s + var(--n) * 90ms); }
+  :is([data-ride], [data-fall]) .on .perks li { opacity: 1; }
 }
 @keyframes tk-jump { 0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(.8, 0, 1, 1); } 50% { transform: none; animation-timing-function: cubic-bezier(0, 0, .2, 1); } }
 @keyframes tk-turn { to { transform: rotate(1turn); } }
@@ -131,16 +134,27 @@ html[lang='ar'] .built h3 { font-size: 21px; line-height: 1.5; }
   .try-money { grid-template-columns: 1fr 1fr; gap: 12px 16px; } .try-money dt { font-size: 15px; } .try-money dd { font-size: 24px; }
   .ride-pin { padding: 76px var(--side) 110px; }
   .built p { font-size: 16.5px; }
-  .perks { grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 16px 0 20px; } .perks small { display: none; } .perks li { align-items: center; }
+  .perks { grid-template-columns: 1fr 1fr; gap: 12px 8px; margin: 16px 0 20px; } .perks small { display: none; } .perks li { align-items: center; gap: 8px; }
   .built { grid-template-columns: 1fr; gap: 22px; }
 }
-@media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (scripting: enabled) and (max-width: 720px),
-  (prefers-reduced-motion: no-preference) and (scripting: enabled) and (max-device-width: 600px) and (min-width: 960px) {
-  .ride { --u: calc(13 * var(--vh)); height: calc(var(--vh) * 850); }
-  html[lang='ar'] .ride { --u: calc(11.5 * var(--vh)); height: calc(var(--vh) * 700); }
-  .ride-pin { height: calc(var(--vh) * 100 - var(--dock-room)); padding: 0; }
-  .tk-way { width: calc(var(--vw) * 64); }
-  .ride-track { padding: 0 calc(var(--vw) * 5); }
+/* Phones: the sentence is a big text. Its words light up as you scroll, and the line runs down beside it. */
+@media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
+  .ride { --u: calc(var(--vw) * 11.4); }
+  .ride-pin { position: relative; padding: 72px var(--side) 84px; }
+  .ticker { display: block; margin: 0 0 52px; padding-inline-start: 30px; line-height: calc(var(--u) * 1.3); }
+  .tk { display: inline; line-height: inherit; letter-spacing: -.035em; }
+  .tk-word { display: inline-block; margin-inline-end: .22em; white-space: nowrap; }
+  .tk-shape { display: inline-block; vertical-align: -.1em; margin-inline: 2px 12px; font-size: var(--u); }
+  .tk-shape:has(.tk-way) { display: none; }
+  .tk-card { border-radius: 10px; }
+  .tk-line { letter-spacing: .01em; }
+  .tk-small { display: inline-block; font-size: calc(var(--u) * .46); letter-spacing: 0; white-space: nowrap; } /* a note never splits over two rows */
+  .unlock { position: relative; }
+  [data-fall] :is(.tk-word, .tk-shape) { opacity: .16; transition: opacity .4s; }
+  [data-fall] :is(.tk-word, .tk-shape).on { opacity: 1; }
+  [data-fall] .ride-line { display: block; position: absolute; inset-block: 0; inset-inline-start: var(--side); width: 12px; pointer-events: none; }
+  [dir='rtl'] [data-fall] .ride-line { transform: scaleX(-1); }
+  .ride-line svg { display: block; width: 100%; height: 100%; overflow: visible; }
 }
 @media (max-width: 720px), (max-device-width: 600px) and (min-width: 960px) {
   .unlock { padding: 20px 18px; } .unlock h3 { font-size: 29px; } html[lang='ar'] .unlock h3 { font-size: 25px; }

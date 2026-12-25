@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import calc from '../lib/calc.js';
-import { DEMOS, firstDemo, randomDemo } from '../lib/demo.ts';
-import { BACKUP_RATES, CURRENCIES, convertDraft, convertPrice, decimals } from '../lib/currency.ts';
-import { InputError, parseBatch, parseId, parsePrices, parseRecipe, safePath, toDraft } from '../lib/validate.ts';
-import type { Draft } from '../lib/types.ts';
+import calc from '../lib/core/calc.js';
+import { DEMOS, firstDemo, randomDemo } from '../lib/core/demo.ts';
+import { BACKUP_RATES, CURRENCIES, convertDraft, convertPrice, decimals } from '../lib/core/currency.ts';
+import { InputError, parseBatch, parseId, parsePrices, parseRecipe, safePath } from '../lib/input/validate.ts';
+import { toDraft } from '../lib/core/rows.ts';
+import type { Draft } from '../lib/core/types.ts';
 
 const run = (d: Draft) => {
   const batch = calc.calculateBatch({

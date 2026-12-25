@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { startRide } from '@/lib/motion/ride';
+import { startRide } from '@/lib/output/motion/ride';
+import { startRidePhone } from '@/lib/output/motion/ride-phone';
 import { FastLink } from './FastLink';
 import { useI18n } from './I18n';
 import { icon, type IconName } from './pages';
@@ -22,13 +23,18 @@ const SHAPES: Record<string, React.ReactNode> = {
  * Landing page, part 2: what BATCH does, in one very long sentence. You scroll down and it runs
  * sideways like a ticker tape. Its letters stand up from the floor as they come in (whole words
  * in Arabic, where letters connect), and a thin line with a small light at its head runs along.
- * Without motion, or on a very low screen, it is a normal text. See lib/motion/ride.ts.
+ * On a phone it is a big text whose words light up as you scroll. Without motion, or on a very
+ * low screen, it is a normal text. See ride.ts and ride-phone.ts in lib/output/motion.
  */
 export function Ride({ signedIn }: { signedIn: boolean }) {
   const { t, lang } = useI18n();
   const l = t.landing;
   const ref = useRef<HTMLElement>(null);
-  useEffect(() => (ref.current ? startRide(ref.current) : undefined), []);
+  useEffect(() => {
+    if (!ref.current) return;
+    const stops = [startRide(ref.current), startRidePhone(ref.current)]; // each one only works on its own kind of screen
+    return () => stops.forEach((stop) => stop());
+  }, []);
   const letters = (word: string) => (lang === 'ar' ? [word] : [...word]).map((ch, i, all) => (
     <span key={i} className="tk-char" style={{ '--i': i, '--len': Math.max(1, all.length - 1) } as CSSProperties}>{ch}</span>
   ));

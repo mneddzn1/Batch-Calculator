@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { fmt, money, packs, percent, quantity } from '@/lib/format';
-import { dictionaries, errorText, type Lang } from '@/lib/i18n';
+import { fmt, money, packs, percent, quantity } from '@/lib/output/format';
+import { dictionaries, errorText, type Lang } from '@/lib/output/i18n';
 
 const LangContext = createContext<Lang>('en');
 

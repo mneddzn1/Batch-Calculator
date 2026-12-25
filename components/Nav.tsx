@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { LANG_COOKIE } from '@/lib/i18n';
+import { LANG_COOKIE } from '@/lib/output/i18n';
 import { Dock } from './Dock';
 import { FastLink } from './FastLink';
 import { useI18n } from './I18n';

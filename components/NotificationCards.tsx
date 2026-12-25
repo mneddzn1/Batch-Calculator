@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/client';
-import { focusOnShow } from '@/lib/focus';
-import { downloadRecipe } from '@/lib/export';
-import type { PriceAlert } from '@/lib/price-alerts';
-import type { Draft } from '@/lib/types';
+import { api } from '@/lib/output/client';
+import { focusOnShow } from '@/lib/output/focus';
+import { downloadRecipe } from '@/lib/output/export';
+import type { PriceAlert } from '@/lib/core/price-alerts';
+import type { Draft } from '@/lib/core/types';
 import { BlockButton } from './BlockButtons';
 import { useI18n } from './I18n';
 

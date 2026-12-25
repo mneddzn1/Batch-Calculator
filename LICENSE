@@ -19,7 +19,7 @@ notice does not cover them:
 
   - the skill in skills/superdesign (MIT, see the LICENSE file in that folder)
   - the packages and fonts listed in package.json
-  - the social media logo shapes in lib/contact.ts (Simple Icons, CC0)
+  - the social media logo shapes in lib/output/contact.ts (Simple Icons, CC0)
 
 BATCH is provided as it is, without any warranty.
 

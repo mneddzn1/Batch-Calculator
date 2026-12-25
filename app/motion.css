@@ -164,7 +164,7 @@
   [data-going]:root[data-theme] .stage { opacity: .75; transition: opacity .1s cubic-bezier(.4,0,.8,1); }
 }
 
-/* ---------- Rows and fields that come, go and close up: lib/motion/moves.ts ---------- */
+/* ---------- Rows and fields that come, go and close up: lib/output/motion/moves.ts ---------- */
 
 /* Lines belong to their own row, so a row that moves takes its line along. Same picture as before. */
 :root[data-theme] table { border-collapse: separate; border-spacing: 0; }

@@ -1,9 +1,9 @@
-import { must, readJson, withUser } from '@/lib/api';
-import { findPriceAlerts, type SavedRecipe } from '@/lib/price-alerts';
-import { getRates } from '@/lib/rates';
-import { isUpgraded } from '@/lib/supabase';
-import type { Price } from '@/lib/types';
-import { parsePrices } from '@/lib/validate';
+import { must, readJson, withUser } from '@/lib/input/api';
+import { findPriceAlerts, type SavedRecipe } from '@/lib/core/price-alerts';
+import { getRates } from '@/lib/input/rates';
+import { isUpgraded } from '@/lib/input/supabase';
+import type { Price } from '@/lib/core/types';
+import { parsePrices } from '@/lib/input/validate';
 
 export async function GET() {
   return withUser(async ({ db }) => ({

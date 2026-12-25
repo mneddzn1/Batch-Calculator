@@ -5,9 +5,9 @@ import { BlockedList } from '@/components/BlockButtons';
 import { FastLink } from '@/components/FastLink';
 import { Newsletter } from '@/components/Newsletter';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
-import { getUsername, requireUser } from '@/lib/require-user';
-import { isSubscribed } from '@/lib/supabase';
+import { getLang } from '@/lib/output/lang';
+import { getUsername, requireUser } from '@/lib/input/require-user';
+import { isSubscribed } from '@/lib/input/supabase';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.account });
 

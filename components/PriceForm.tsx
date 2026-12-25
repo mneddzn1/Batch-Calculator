@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/client';
-import type { Unit } from '@/lib/types';
+import { api } from '@/lib/output/client';
+import type { Unit } from '@/lib/core/types';
 import { CurrencySelect } from './CurrencySelect';
 import { useI18n } from './I18n';
 import { UnitSelect } from './UnitSelect';

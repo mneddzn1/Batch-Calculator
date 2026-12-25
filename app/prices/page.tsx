@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { DeleteButton } from '@/components/DeleteButton';
 import { PageShell } from '@/components/PageShell';
 import { PriceForm } from '@/components/PriceForm';
-import { must } from '@/lib/api';
-import { money, quantity } from '@/lib/format';
-import { getLang } from '@/lib/lang';
-import { requireUser } from '@/lib/require-user';
-import type { Price } from '@/lib/types';
+import { must } from '@/lib/input/api';
+import { money, quantity } from '@/lib/output/format';
+import { getLang } from '@/lib/output/lang';
+import { requireUser } from '@/lib/input/require-user';
+import type { Price } from '@/lib/core/types';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.nav.prices });
 

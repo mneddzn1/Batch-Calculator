@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { changePassword } from '@/app/auth/actions';
 import { AuthForm } from '@/components/AuthForm';
 import { PageShell } from '@/components/PageShell';
-import { getLang } from '@/lib/lang';
-import { requireUser } from '@/lib/require-user';
+import { getLang } from '@/lib/output/lang';
+import { requireUser } from '@/lib/input/require-user';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getLang()).t.auth.change });
 
