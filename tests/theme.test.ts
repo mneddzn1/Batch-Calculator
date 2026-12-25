@@ -6,9 +6,9 @@ import { THEME_COLOR, toTheme } from '../lib/theme-names.ts';
 
 const css = (name: string) => readFileSync(new URL(`../app/${name}.css`, import.meta.url), 'utf8');
 
-test('only the word dark switches the dark theme on', () => {
-  assert.equal(toTheme('dark'), 'dark');
-  for (const value of [undefined, '', 'light', 'DARK', ' dark', 'dark"><script>', '__proto__']) assert.equal(toTheme(value), 'light');
+test('the site is dark, only the word light switches it to light', () => {
+  assert.equal(toTheme('light'), 'light');
+  for (const value of [undefined, '', 'dark', 'LIGHT', ' light', 'light"><script>', '__proto__']) assert.equal(toTheme(value), 'dark');
 });
 
 test('the theme button has a different name for each theme, in both languages', () => {

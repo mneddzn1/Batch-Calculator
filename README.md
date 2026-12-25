@@ -65,7 +65,7 @@ How it is protected: see [SECURITY.md](SECURITY.md).
 
 ### Light and dark theme
 
-The site is light until a visitor presses the button at the top. The choice is kept for a year in a cookie called `theme`. The server reads it and writes `data-theme` into the page, so the page never flashes in the wrong colours.
+The site is dark until a visitor presses the button at the top. The choice is kept for a year in a cookie called `theme`. The server reads it and writes `data-theme` into the page, so the page never flashes in the wrong colours.
 
 | File | What is in it |
 |------|---------------|
