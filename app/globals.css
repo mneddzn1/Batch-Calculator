@@ -200,6 +200,7 @@ button.danger { color: var(--warn); border-color: var(--warn); }
 .page-title { font-size: 48px; line-height: 1.1; margin: 8px 0 24px; }
 .wrap.narrow { max-width: 440px; }
 .auth-form { display: grid; gap: 20px; }
+.agree { margin: -16px 0 24px; }
 .auth-form .error { margin: 0; }
 .resend { margin-top: 20px; }
 .resend .note, .resend .error { margin: 10px 0 0; }
@@ -453,7 +454,7 @@ textarea::placeholder { color: var(--muted); }
 .setting h2 { margin: 0 0 12px; font-size: 26px; line-height: 1.3; }
 .blocked { list-style: none; margin: 0; padding: 0; }
 .blocked li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
-/* The privacy page: lines short enough to read comfortably */
+/* The privacy page and the terms: lines short enough to read comfortably */
 .policy { max-width: 640px; }
 .policy p { margin: 0 0 14px; }
 html[lang='ar'] .policy p { line-height: 1.85; }

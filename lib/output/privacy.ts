@@ -1,10 +1,11 @@
 import { CONTACT } from './contact.ts';
 import { PRIVACY_AR } from './privacy.ar.ts';
 
-/** The privacy policy. Every sentence describes what the code really does, so change both together. */
-export type Privacy = { updated: string; title: string[]; intro: string; parts: { title: string; text: string[] }[] };
+/** A page of rules: the privacy policy here, and the terms of use in terms.ts. */
+export type Policy = { updated: string; title: string[]; intro: string; parts: { title: string; text: string[] }[] };
 
-const PRIVACY_EN: Privacy = {
+/** The privacy policy. Every sentence describes what the code really does, so change both together. */
+const PRIVACY_EN: Policy = {
   updated: 'Last updated: 24 December 2026',
   title: ['Your data, ', 'in plain words.'],
   intro: 'BATCH is a free calculator for people who make drinks in small batches. This page says what we keep about you, why we keep it, and how to download it or delete it.',

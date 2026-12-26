@@ -2,6 +2,7 @@ import { googleSignIn } from '@/app/auth/actions';
 import { supabaseConfig } from '@/lib/input/config';
 import { GOOGLE_LOGO } from '@/lib/output/google-logo';
 import { getLang } from '@/lib/output/lang';
+import { FastLink } from './FastLink';
 
 /** Is Google sign-in switched on in Supabase? The button appears by itself once it is. */
 async function googleIsOn() {
@@ -17,7 +18,8 @@ async function googleIsOn() {
   }
 }
 
-export async function GoogleButton({ next }: { next: string }) {
+/** On the login page (`login`), it also says that Google makes an account for someone who has none. */
+export async function GoogleButton({ next, login }: { next: string; login?: boolean }) {
   if (!(await googleIsOn())) return null;
   const { t } = await getLang();
   return (
@@ -29,6 +31,7 @@ export async function GoogleButton({ next }: { next: string }) {
           <span>{t.auth.google}</span>
         </button>
       </form>
+      {login && <p className="note">{t.auth.agreeGoogle[0]}<FastLink className="text-link" href="/terms">{t.terms}</FastLink>{t.auth.agreeGoogle[1]}</p>}
       <p className="or">{t.auth.or}</p>
     </>
   );

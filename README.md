@@ -21,7 +21,7 @@ A web app for people who make and sell drinks in small batches. Enter what goes 
 - **English and Arabic**, right to left
 - **Light and dark theme**, with a button at the top
 - **Your data is yours:** the Account page has **Download my data** (one JSON file) and **Delete my account**, which works at once and cannot be undone
-- **Privacy policy** at `/privacy`, in both languages
+- **Privacy policy** at `/privacy` and **terms of use** at `/terms`, in both languages. People agree to the terms when they create an account
 
 ## How it is built
 
