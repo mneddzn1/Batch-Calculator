@@ -128,6 +128,9 @@ const en = {
   auth: {
     eyebrow: 'Account', welcome: ['Welcome ', 'back.'], keep: ['Keep your ', 'recipes.'],
     signupText: 'Save recipes, build your own price book and see what every batch earned, on any device.',
+    // The names of the two pages go between the pieces, as links
+    agree: ['By creating an account, you agree to the ', '. The ', ' says what we keep about you.'],
+    agreeGoogle: ['First time here with Google? This creates an account, and you agree to the ', '.'],
     email: 'Email', password: 'Password', newPassword: 'Password (8 characters or more)', currentPassword: 'Current password', nextPassword: 'New password (8 characters or more)', username: 'Username',
     usernameHint: 'Small letters, numbers and _ only. Friends use it to share recipes with you.',
     logIn: 'Log in', create: 'Create account', wait: 'Please wait...', google: 'Continue with Google', or: 'or',
@@ -202,7 +205,7 @@ const en = {
     title: 'Blocked people', undo: 'Unblock', undoLabel: (n: string) => `Unblock ${n}`,
   },
   lost: { title: ['This page is ', 'empty.'], text: 'The link may be old, or the address has a typo.' },
-  skip: 'Skip to content', actions: 'Actions', privacy: 'Privacy policy',
+  skip: 'Skip to content', actions: 'Actions', privacy: 'Privacy policy', terms: 'Terms of use',
   del: { idle: 'Delete', sure: 'Sure?', busy: '...', failed: 'Try again', label: (n: string) => `Delete ${n}`, confirm: (n: string) => `Confirm: delete ${n}` },
   words: { bottle: 'Bottle', can: 'Can', lid: 'Lid', label: 'Label', water: 'Filtered water', recipe: 'My recipe', main: 'Main ingredient', sweetener: 'Sweetener', flavor: 'Flavor' },
   notUpgraded: 'This part is almost ready. It needs one database update first.',
@@ -341,6 +344,8 @@ const ar: Dict = {
   auth: {
     eyebrow: 'الحساب', welcome: ['أهلًا ', 'بعودتك.'], keep: ['احفظ ', 'وصفاتك.'],
     signupText: 'احفظ وصفاتك وأسعارك، واعرف كم كسبت من كل كمية جهّزتها، ومن أي جهاز.',
+    agree: ['إذا أنشأت حسابًا، فأنت توافق على ', '. وتوضح لك ', ' ما نحتفظ به من بياناتك.'],
+    agreeGoogle: ['أول مرة تدخل هنا بحساب Google؟ سننشئ لك حسابًا، وبذلك توافق على ', '.'],
     email: 'البريد الإلكتروني', password: 'كلمة المرور', newPassword: 'كلمة المرور (8 أحرف على الأقل)', currentPassword: 'كلمة المرور الحالية', nextPassword: 'كلمة المرور الجديدة (8 أحرف على الأقل)', username: 'اسم المستخدم',
     usernameHint: 'حروف إنجليزية صغيرة وأرقام وعلامة _ فقط. به يشاركك أصدقاؤك وصفاتهم.',
     logIn: 'دخول', create: 'أنشئ الحساب', wait: 'لحظة واحدة...', google: 'المتابعة بحساب Google', or: 'أو',
@@ -415,7 +420,7 @@ const ar: Dict = {
     title: 'المحظورون', undo: 'ألغِ الحظر', undoLabel: (n) => `ألغِ حظر ${n}`,
   },
   lost: { title: ['لا شيء ', 'هنا.'], text: 'ربما الرابط قديم أو فيه خطأ في الكتابة.' },
-  skip: 'انتقل إلى المحتوى', actions: 'إجراءات', privacy: 'سياسة الخصوصية',
+  skip: 'انتقل إلى المحتوى', actions: 'إجراءات', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام',
   del: { idle: 'احذف', sure: 'متأكد؟', busy: '...', failed: 'حاول مجددًا', label: (n) => `احذف ${n}`, confirm: (n) => `تأكيد حذف ${n}` },
   words: { bottle: 'زجاجة', can: 'علبة معدنية', lid: 'غطاء', label: 'ملصق', water: 'ماء مفلتر', recipe: 'وصفتي', main: 'المكوّن الأساسي', sweetener: 'سكر', flavor: 'نكهة' },
   notUpgraded: 'هذا الجزء شبه جاهز، وينقصه تحديث واحد لقاعدة البيانات.',

@@ -17,10 +17,13 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   return (
     <PageShell eyebrow={t.auth.eyebrow} title={t.auth.keep} narrow>
       <p className="hint">{t.auth.signupText}</p>
+      <p className="note agree">
+        {t.auth.agree[0]}<FastLink className="text-link" href="/terms">{t.terms}</FastLink>
+        {t.auth.agree[1]}<FastLink className="text-link" href="/privacy">{t.privacy}</FastLink>{t.auth.agree[2]}
+      </p>
       <GoogleButton next={upgraded && next === '/' ? '/account' : next} />
       <AuthForm action={signUp} button={t.auth.create} password="new-password" next={next} username={upgraded ? '' : undefined} />
       <p className="note">{t.auth.have} <FastLink className="text-link" href={next === '/' ? '/login' : `/login?next=${encodeURIComponent(next)}`}>{t.auth.logIn}</FastLink></p>
-      <p className="note"><FastLink className="text-link" href="/privacy">{t.privacy}</FastLink></p>
     </PageShell>
   );
 }

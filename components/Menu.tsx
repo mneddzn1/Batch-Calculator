@@ -47,6 +47,7 @@ export function Menu({ dialog, open, onClose, items, early, signedIn, onLogOut, 
         <div className="menu-end">
           <FastLink href="/#contact" onClick={close}>{t.menu.contact}</FastLink>
           <FastLink href="/privacy" onClick={close}>{t.privacy}</FastLink>
+          <FastLink href="/terms" onClick={close}>{t.terms}</FastLink>
           {signedIn && <form action={logOut} onSubmit={() => { onLogOut(); close(); }}><button type="submit" className="link">{t.nav.logOut}</button><FormGoing /></form>}
         </div>
       </div></div>

@@ -1,8 +1,8 @@
 import { CONTACT } from './contact.ts';
-import type { Privacy } from './privacy.ts';
+import type { Policy } from './privacy.ts';
 
 /** The Arabic privacy policy. Same parts and paragraphs as PRIVACY_EN, so change both together. */
-export const PRIVACY_AR: Privacy = {
+export const PRIVACY_AR: Policy = {
   updated: 'آخر تحديث: 24 ديسمبر 2026',
   title: ['بياناتك ', 'بكلام واضح.'],
   intro: 'BATCH حاسبة مجانية لمن يصنع المشروبات بكميات صغيرة. في هذه الصفحة نوضح لك ما نحتفظ به من بياناتك، ولماذا نحتفظ به، وكيف تنزّله أو تحذفه.',
